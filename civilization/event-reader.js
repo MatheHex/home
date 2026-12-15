@@ -17,12 +17,15 @@ const branchToggle=$('#evBranchToggle'),branchMenu=$('#evBranchMenu')
 function branches(open){
  branchToggle.setAttribute('aria-expanded',String(open))
  branchMenu.hidden=!open
- if(open)branchMenu.scrollTop=0
+ if(open){
+  const here=branchMenu.querySelector('[data-index="'+state.i+'"]')
+  branchMenu.scrollTop=here?Math.max(0,here.offsetTop-branchMenu.clientHeight/2+here.offsetHeight/2):0
+ }
 }
 function branchIndex(e){
  if(!branchToggle||!branchMenu)return
  branches(false)
- const links=Object.entries(e.children)
+ const links=Object.entries(e.children).sort(([a],[b])=>Number(a)-Number(b))
  branchToggle.hidden=!links.length
  branchToggle.textContent='分支 '+links.length+' ▴'
  branchMenu.innerHTML=links.map(([k,id])=>{
@@ -129,6 +132,7 @@ function launchAt(p,id,fromMap=false){
 const info=e=>e.tracks.length+' 条线索 · '+e.nodes.length+' 节'
 const button=(e,inner,cls,i=0)=>'<button class="'+cls+'" data-eventstory="'+e.id+'" data-beat="'+i+'" aria-haspopup="dialog">'+inner+'</button>'
 const captions={
+ 'covid-notices':'疫情初报','covid-emergency':'警报始末','covid-omicron':'奥密克戎','covid-vaccine-review':'疫苗审批','covid-mortality':'超额死亡','covid-school-math':'两份成绩单','covid-relief':'纾困金','bear-weekend':'贝尔斯登','aig-collateral':'AIG救助','housing-conservatorship':'两房接管','fed-bond-purchases':'量化宽松','bank-holiday':'银行假日','deposit-insurance':'存款保险','bank-scenarios':'压力测试','svb-run':'硅谷银行','trade-rebound':'贸易反弹',
  'fanshan-jade':'反山玉器','liangzhu-dams':'良渚水网','shimao-gates':'石峁城门','unas-offering-ritual':'开口礼','giza-royal-sculptors':'吉萨王像',
  'augustus-two-faces':'奥古斯都','suez-unef':'蓝盔部队','sinai-peace':'西奈和谈','british-womens-franchise':'女性选票','petrograd-and-peace':'单独媾和','ussr-pact-partition':'苏德密约','ussr-invasion-and-occupation':'苏德战事','european-common-market':'共同市场',
  'baghdad-completing-squares':'配方法','baghdad-bridge-and-books':'观星译书','baghdad-sinan-physicians':'医生考试','ueno-machines-and-medals':'上野博览会','meiji-public-telephone':'公用电话',
