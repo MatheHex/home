@@ -27,64 +27,43 @@ const Plates=(()=>{
   [6,1890,'美国',1,true],[1,-1750,'爱琴青铜时代',-1],
   [1,1140,'中世纪',1,true],[0,1085,'北宋',1],[0,-1140,'商',1]
  ]
- function places(m,enabled,avoid,primary){
+ function places(m,enabled,avoid){
   if(m.lens)return []
-  const {z,b,w,h,R,X}=m,{smooth,mix,point,toT,clamp,rect,overlap}=Atlas
-  const out=[],reveal=smooth(.66,1,z),fade=1-smooth(1.13,1.82,z)
+  const {z,b,w,h}=m,{smooth,mix,point,toT,clamp,rect,overlap}=Atlas
+  const reveal=smooth(.66,1,z),fade=1-smooth(1.13,1.82,z)
   if(!fade)return []
-  const bars=avoid.slice()
-  // Preserve the four original motifs. The first row fits beneath the toolbar.
-  for(const a of primary){
-   const ratio=[.51,.535,.63,.517][a.k]
-   const q=point(m,a.t),sign=a.k===0?-1:1
-   const edge=(a.k===2?.665:.583)
-   const y=q.y-b*edge*reveal
-   let width=a.iw
-   const cap=a.k===3?Math.max(0,y-(bars[0]?.y+bars[0]?.h+3||0)):R*.80
-   if(a.k===3&&cap<width*ratio)width=clamp(cap/ratio,0,width)
-   const fs=Math.min(a.fs,Math.max(14,w*.04)),tw=fs*mix(2.3,a.title.length*1.02,reveal)
-   let xx=a.xx
-   if(a.k===3&&w<720)xx=m.cx-X*.53
-   if(a.k===2&&w<720)xx=m.cx+X*.39
-   if(a.k===2&&m.z<1.05)xx=Math.min(xx,w-width-tw/2-15)
-   const ix=xx+sign*(width*.5+tw/2+7)
-   const hh=Math.max(fs*1.4,width*ratio)
-   const box=rect(xx+sign*(width+7)/2,y-hh*.5+fs*.65*(1-reveal),width+tw+7,hh)
-   if(a.k===3&&reveal>.82&&y<bars[0].y+bars[0].h+fs*1.42)continue
-   out.push({...a,fs,y,xx,ix,box,iw:width})
-  }
-  if(reveal<.03)return out
-  const blocked=avoid.concat(out.map(a=>a.box))
-  for(const [k,year,title,dir,below] of features){
+  const out=[],blocked=avoid.slice()
+  // Keep labels on their year. Alternate banks when two drawings share space.
+  const original=[[0,-214,'秦',1],[1,-401,'古典希腊',-1,true],[3,-2543,'古王国',1],[2,1632,'莫卧儿',-1,true]]
+  for(const [k,year,title,dir,below] of original.concat(reveal>.55?features:[])){
    if(!enabled.has(k))continue
-   const t=toT(year),p=point(m,t),a=periods[k].find(e=>e.ta<=t&&t<e.tb)
-   if(!a||p.x<0||p.x>w||p.j%2)continue
-   const y=p.y+(below?1:-1)*b*(p.j===4&&(!below||k>3)?.68:.598)
-   const cut=below?h-6-y:p.j===0?y-6:y-(p.y-2*R+b*.61)
-   const img=key(a),ratio=ratios[img]
-   const fs=clamp(.164*b,13,m.mobile?15:20),tw=fs*title.length*1.03
-   let aim=Math.min(b*1.03,w*(m.mobile?.175:.12),142)
-   if(below)aim*=.81
+   const t=toT(year),p=point(m,t),era=periods[k].find(e=>e.ta<=t&&t<e.tb)
+   if(!era||p.x<0||p.x>w)continue
+   const primary=out.length<4&&original.some(v=>v[1]===year)
+   const img=primary?null:key(era),ratio=primary?[.51,.535,.63,.517][k]:ratios[img]
+   const fs=clamp(b*(primary?.135:.108),13,m.mobile?16:primary?23:19)
+   const tw=fs*mix(2.3,title.length*1.04,reveal)
+   const aim=Math.min(b*.87,w*(m.mobile?.168:.113),primary?157:126)*reveal
    let found
-   for(const sign of [dir,-dir]){
-    for(const size of [1,.81,.64]){
-     let iw=Math.min(aim*size,cut/ratio)
-     const xx=p.x,ix=xx+sign*(tw/2+iw/2+6)
-     if(p.j===0&&Math.min(xx-tw/2,ix-iw/2)<bars[0].x+bars[0].w)iw=Math.min(iw,(y-bars[0].y-bars[0].h-4)/ratio)
-     if(iw<Math.max(39,aim*.42))continue
-     const ih=iw*ratio,my=y+(below?ih:0)
-     const box=rect(xx+sign*(iw+6)/2,my-ih/2,tw+iw+6,ih)
-     if(box.x<6||box.x+box.w>w-6||box.y<4||box.y+box.h>h-4||blocked.some(v=>overlap(v,box,m.mobile?6:14)))continue
-     // Keep the two curved returns free of captions.
-     if((p.j===2&&box.x+box.w>m.cx+X+5)||(p.j===4&&box.x<m.cx-X-3))continue
-     const alpha=fade*reveal
-     found={k,t,title,xx,ix:xx+sign*(tw/2+iw/2+6),y:my,fs,iw,ih,img,box,reveal:1,alpha}
-     break
+   for(const lower of [!!below,!below]){
+    const bank=p.y+(lower?1:-1)*b*(.63+smooth(3620,3760,t)*.1)
+    for(const scale of [1,.77,.58]){
+     const iw=aim*scale,ih=iw*ratio,hh=Math.max(fs*1.68,ih)
+     const y=bank+(lower?hh:0)
+     const xx=clamp(p.x,tw/2+8,w-tw/2-8)
+     for(const sign of [dir,-dir]){
+      const gap=7*reveal,ix=xx+sign*(tw/2+iw/2+gap)
+      const box=rect(xx+sign*(iw+gap)/2,y-hh/2+fs*.62*(1-reveal),tw+iw+gap,hh+4)
+      if(box.x<5||box.x+box.w>w-5||box.y<6||box.y+box.h>h-5||blocked.some(v=>overlap(v,box,9)))continue
+      found={k,t,title,xx,ix,y,fs,iw,ih,img,box,reveal,alpha:fade}
+      break
+     }
+     if(found)break
     }
     if(found)break
    }
    if(found){out.push(found);blocked.push(found.box)}
-   if(out.length>=(m.mobile?6:w<1050?8:10))break
+   if(out.length>=(m.mobile?4:w<1050?6:8))break
   }
   return out
  }
@@ -94,18 +73,16 @@ const Plates=(()=>{
   const {smooth,overlap,point,rect,clamp}=Atlas
   const alpha=.83*(m.lens?1:smooth(1.34,2.15,m.z))
   if(alpha<.01||m.h<395)return []
-  const out=[],seen=new Set(),margin=7,choices=[]
+  const out=[],seen=new Set(),margin=7,choices=[],spans=Atlas.segments(m)
   for(const lane of civs)for(const a of periods[lane]){
    const img=key(a)
-   for(const [l,r] of m.lens?[[m.lo-.5,m.hi+.5]]:[[0,1510],[1690,3210],[3390,5025]]){
+   for(const [l,r] of spans){
     const lo=Math.max(l,a.ta-(m.lens?.5:0)),hi=Math.min(r,a.tb-(m.lens&&a.tb!==5025?.5:0))
     if(hi<=lo)continue
-    const mid=(lo+hi)/2,p=point(m,mid)
-    if(p.y<0||p.y>m.h)continue
-    const half=(hi-lo)*(m.lens?m.px:m.X/(r-l))
-    const left=Math.max(0,p.x-half),right=Math.min(m.w,p.x+half)
+    const left=Math.max(0,point(m,lo).x),right=Math.min(m.w,point(m,hi).x)
     if(right-left<42)continue
-    const x=(left+right)/2
+    const x=(left+right)/2,mid=Atlas.nearest(m,x,0).t,p=point(m,mid)
+    if(p.y<0||p.y>m.h)continue
     choices.push({k:lane,img,x,t:mid,p,score:Math.min(right-left,265)-Math.abs(x-m.w/2)*.04+(lane>=4?40:0)})
    }
   }

@@ -24,7 +24,7 @@ const ICONS={
 }
 const icon=n=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICONS[n]+'"/></svg>'
 $$('[data-i]').forEach(i=>i.innerHTML=icon(i.dataset.i))
-const {toT,toY,T,clamp,frame,point,nearest,band,segments,turns,places,ticks,arrange,overlap,rect}=Atlas
+const {toT,toY,T,clamp,frame,point,nearest,band,segments,ticks,arrange,overlap,rect}=Atlas
 const names=['中国','欧洲','印度','埃及'],colors=['#c3563c','#187d79','#c98723','#8060a4'],inks=['#a53721','#10635e','#995a09','#694b90'],tints=['#ed8769','#52afa3','#f2b854','#ab8bce']
 const {books:volumes,regions:extraRegions,labels:legacyKeys}=window.StoryShelf
 const regionFor=k=>extraRegions[k-4]
@@ -140,7 +140,7 @@ function asEvent([j,y,k,t,n,c,f,s]){
  return {id:1000000+j,k,year:y,t:toT(y),theme:t,title:n,code:c,url,src,detail,ref:met?s:cma?c:bank?c:(exam?'ENTRY_DATA':'POSTED_TO_OFFICE_DATA #'+c.slice(2))+' · '+f+' · '+s,priority:3,rank:300,order:0,approx:+(t==='馆藏断代'),cat:met||cma||bank?'文化':'人物'}
 }
 
-let M=null,visible=[],hits=[],hover=null,target=null,w=0,h=0,dpr=1,focusT=toT(-221),marker=null,raf=0,anim=0,moveState=null,shown=null
+let M=null,visible=[],hits=[],hover=null,target=null,w=0,h=0,dpr=1,focusT=Math.round(T/2),marker=null,raf=0,anim=0,moveState=null,shown=null
 const motionOK=!matchMedia('(prefers-reduced-motion: reduce)').matches
 let artCrops=[[0,199,627,320],[627,184,627,335],[0,730,627,394],[627,793,627,324]]
 const iconPaths=Object.fromEntries(cats.map(k=>[k,new Path2D(ICONS[k])]))
@@ -225,7 +225,7 @@ function cutPeriod(m,a,b,steps,era){
  ctx.lineWidth=hotPeriod===periods[k][era.i]?1.65:Math.min(.95,extent*.09)
  ctx.lineJoin='round'
  ctx.strokeStyle=colors[k]
- // Stroke only actual period boundaries. A bend or viewport clip is not an era boundary.
+ // Stroke only actual period boundaries. A viewport clip is not an era boundary.
  ctx.beginPath();ctx.moveTo(...left[0])
  for(let pt of left)ctx.lineTo(...pt)
  if(b!==era.tb)ctx.moveTo(...right.at(-1))
@@ -256,12 +256,13 @@ function waves(m){
   ctx.strokeStyle='#564d3cba';ctx.lineWidth=1.13;ctx.stroke()
  }
  ctx.globalAlpha=smooth(.6,.99,m.z)
- for(let j=0;!m.lens&&j<5;j++){
-  const d=turns[j+1]-turns[j],n=j%2?1:4
-  for(let i=0;i<n;i++){
-   const t=turns[j]+d*(i+.5)/n,p=point(m,t)
+ if(!m.lens){
+  const count=Math.max(3,Math.round((m.w-2*m.sx)/195))
+  for(let i=0;i<count;i++){
+   const t=T*(i+.5)/count,p=point(m,t)
    if(p.x<0||p.x>w)continue
-   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(p.nx,-p.ny))
+   const ahead=point(m,t+1)
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(ahead.y-p.y,m.px))
    ctx.beginPath();ctx.moveTo(-4,-3.5);ctx.lineTo(4,0);ctx.lineTo(-4,3.5);ctx.lineTo(-2,0);ctx.closePath()
    ctx.fillStyle='#645742';ctx.fill();ctx.restore()
   }
@@ -321,59 +322,30 @@ function eraNames(m,blocked,decorations=[]){
  if(!amount)return res
  const size=mix(m.mobile?12:14,m.mobile?14:16,detail)
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+size+'px '+serif
- const occupied=new Set()
  const arts=decorations.filter(a=>a.alpha>.46)
  for(let k of civs){
   for(let era of periods[k]){
    const {ta,tb,label,yr}=era
    if(arts.some(a=>a.k===k&&a.t>=ta&&a.t<tb))continue
-   let chunks=[]
-   if(m.lens){
-     const a=Math.max(ta-.5,m.lo-.5),b=Math.min(tb+(tb===T?.5:-.5),m.hi+.5)
-     if(b>a){
-       const left=point(m,a),right=point(m,b)
-       chunks.push({a,b,left,right,l:left.x,r:right.x})
-     }
-   }
-   for(let j=0;!m.lens&&j<5;j+=2){
-    const a=Math.max(ta,turns[j]),b=Math.min(tb,turns[j+1])
-    if(b<=a)continue
-    const left=point(m,a),right=point(m,b)
-    let l=Math.max(4,Math.min(left.x,right.x)),r=Math.min(w-4,Math.max(left.x,right.x))
-    if(r<=l||left.y< -m.b||left.y>h+m.b)continue
-    chunks.push({l,r,left,right,a,b})
-   }
-   chunks.sort((a,b)=>(b.r-b.l)-(a.r-a.l))
+   const a=m.lens?Math.max(ta-.5,m.lo-.5):ta,b=m.lens?Math.min(tb+(tb===T?.5:-.5),m.hi+.5):tb
+   if(b<=a)continue
+   const left=point(m,a),right=point(m,b)
+   const l=Math.max(4,left.x),r=Math.min(w-4,right.x)
+   if(r<=l)continue
    const s=label==='夏（传统断代）'&&m.z<1.65?'夏（传）':label
    const wid=ctx.measureText(s).width
-   const labelSize=Math.max(12,wid)
-   for(const {l,r,left,right,a,b} of chunks){
-    if(occupied.has(era))break
-    const clear=(r-l)-labelSize
-    const alpha=amount*smooth(3,12,clear)*smooth(31,59,m.b)
-    if(alpha<.015)continue
-    for(let off of [0,-.21,.21,-.37,.37]){
-     const x=(l+r)/2+off*clear
-     const t=a+(b-a)*(x-left.x)/(right.x-left.x),q=band(m,t,k)
-     const y=q.y+Math.sign(q.y-left.y)*Math.min(m.b*.058,9)
-     const box=rect(x,y,wid+9,size+4)
-     if(y<9||y>h-9||blocked.some(b=>overlap(b,box,2)))continue
-     ctx.globalAlpha=alpha
-     halo(s,x,y,inks[k],3.25,'#fffaf1dd')
-     res.push({...era,box,t});blocked.push(box);occupied.add(era);break
-    }
-   }
-   if(!occupied.has(era)&&!m.lens){
-    for(let j of [1,3]){
-     let a=Math.max(ta,turns[j]),b=Math.min(tb,turns[j+1])
-     if(b<=a)continue
-     const t=(a+b)/2,q=band(m,t,k)
-     const box=rect(q.x,q.y,wid+8,size+4)
-     const alpha=amount*smooth(12,36,(b-a)*m.R*.017)*smooth(wid*.9,wid*1.5,m.rx)
-     if(alpha<.05||box.x<4||box.x+box.w>w-4||box.y<8||box.y+box.h>h-6||blocked.some(b=>overlap(b,box,3)))continue
-     ctx.globalAlpha=alpha;halo(s,q.x,q.y,inks[k],3,'#fffaf1da')
-     res.push({...era,box,t});blocked.push(box);break
-    }
+   const clear=r-l-Math.max(12,wid)
+   const alpha=amount*smooth(3,12,clear)*smooth(31,59,m.b)
+   if(alpha<.015)continue
+   for(let off of [0,-.21,.21,-.37,.37]){
+    const x=(l+r)/2+off*clear
+    const t=a+(x-left.x)/m.px,q=band(m,t,k)
+    const y=q.y-Math.sign(q.mid)*Math.min(m.b*.058,9)
+    const box=rect(x,y,wid+9,size+4)
+    if(y<9||y>h-9||blocked.some(b=>overlap(b,box,2)))continue
+    ctx.globalAlpha=alpha
+    halo(s,x,y,inks[k],3.25,'#fffaf1dd')
+    res.push({...era,box,t});blocked.push(box);break
    }
   }
  }
@@ -616,7 +588,7 @@ function draw(){
  if(w>720&&h>540)blocked.push({x:w-129,y:8,w:120,h:103})
  blocked.push(...years.map(a=>a.box))
  updateRange(m,blocked)
- const items=Plates.places(m,civs,blocked,places(m,civs))
+ const items=Plates.places(m,civs,blocked)
  art(items)
  blocked.push(...items.map(a=>a.box))
  hits.push(...eraNames(m,blocked,items))
@@ -667,9 +639,10 @@ function drawRuler(){
   rc.fillStyle='#50584f'
   rc.fillText(n===1?'公元1年':n<0?'前'+Math.abs(n):n,x(toT(n)),y+17)
  }
- if(M.lens){
+ if(M.lens||M.z>1||M.dx){
+  const lo=M.lens?M.lo:nearest(M,0,0).t,hi=M.lens?M.hi:nearest(M,M.w,0).t
   rc.fillStyle='#21766235'
-  rc.fillRect(x(M.lo)-2,y-12,4+x(M.hi)-x(M.lo),17)
+  rc.fillRect(x(lo)-2,y-12,4+x(hi)-x(lo),17)
  }
  rc.fillStyle='#1f554a'
  let f=x(focusT)
@@ -845,7 +818,7 @@ function resize(){
  dpr=Math.min(devicePixelRatio||1,2)
  if(M?.lens)M=lens(w,h,M.mid,M.count,(M.dy||0)*h/oh)
  else if(!M||M.z===1&&!M.dx&&!M.dy)M=frame(w,h,1)
- else M=frame(w,h,M.z,(M.dx||0)*w/ow,(M.dy||0)*h/oh)
+ else M=frame(w,h,M.z,M.dx*frame(w,h,M.z).px/M.px,M.dy*h/oh)
  for(let c of [map,ruler]){
    c.width=Math.round(c.clientWidth*dpr);c.height=Math.round(c.clientHeight*dpr)
    c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)
@@ -885,8 +858,8 @@ function scaled(m,z,x,y,tx=x,ty=y){
   return lens(w,h,t-(tx-w/2)*scale/m.px,span,m.dy+ty-y)
  }
  z=clamp(z,m.mobile?.57:.36,100)
- const t=nearest(m,x,y).t,base=point(m,t),zero=frame(w,h,z),p=point(zero,t),r=zero.R/m.R
- return frame(w,h,z,tx-p.x-(x-base.x)*r,ty-p.y-(y-base.y)*r)
+ const t=nearest(m,x,y).t,base=point(m,t),zero=frame(w,h,z),p=point(zero,t),r=zero.b/m.b
+ return frame(w,h,z,tx-p.x-(x-base.x)*z/m.z,ty-p.y-(y-base.y)*r)
 }
 function zoom(f,x=w/2,y=h/2+20){
  wheelGoal=null;hideTip();const goal=scaled(M,M.z*f,x,y)
@@ -895,9 +868,9 @@ function zoom(f,x=w/2,y=h/2+20){
 }
 function home(){
  resetBubbleLocks()
- cancel();hideTip();preferred=null;query.value='';$('#clear').hidden=true;$('kbd').hidden=false;marker=null;target=null;focusT=toT(-221);animate(frame(w,h,1))
+ cancel();hideTip();preferred=null;query.value='';$('#clear').hidden=true;$('kbd').hidden=false;marker=null;target=null;focusT=Math.round(T/2);animate(frame(w,h,1))
 }
-function go(t,z=3.6,id=null,smooth=true){
+function go(t,z=9,id=null,smooth=true){
  cancel();hideTip();focusT=clamp(Math.round(t),0,T);target=id;marker=focusT
  const a=frame(w,h,z),p=point(a,t)
  const f=frame(w,h,z,w*.5-p.x,h*.5+24-p.y)
@@ -1151,7 +1124,7 @@ function compare(t=focusT,span=100){
  $('.periodForm').onsubmit=update;$('#span').onchange=update;$('#bc').onchange=()=>{$('#yr').max=$('#bc').value==='-1'?3000:2026};update()
 }
 function help(){
- showPanel('help','读图指南','<h3>先看转折，再读细节</h3><p>世界总图保留 '+milestones.length+' 个决定性事件。无论放大多少倍，其他事件都留在各自的时期里。点任一色块、时期名或地标，直接展开多线时间图。在时期页点时间线上带 ↗ 的色带，可以沿多条线索读一件事的前因后果。专题里再遇到 ↗，还能继续深入。也可以从「时期目录」查找全部 '+EraLibrary.entries.size+' 个分期。</p><h3>在时期内阅读</h3><p>点线索名可单独跟读。点气泡查看事件和出处，点密集的圆点可选择同年记录。下方可以切换实际年距和节点等距。考古材料常用约年定位，详情保留断代说明。分期按代表性年代划分，政权可能并存。</p><h3>浏览世界总图</h3><p>沿上排向右、中排向左、下排向右读。滚轮或双指缩放，拖动画布平移，点区间设置起止年份。点年份进入同期对照。巴格达、日本、美国、苏联在相应时段加入。</p><h3>检索与档案</h3><p>搜索覆盖所有分期。点击具体细节会直接读到对应节点。「档案」保留独立馆藏、履历和其他记录。资料密度因地区而异。</p>')
+ showPanel('help','读图指南','<h3>先看转折，再读细节</h3><p>沿长卷从左向右读，向左拖动查看更晚的年代。世界总图保留 '+milestones.length+' 个决定性事件。无论放大多少倍，其他事件都留在各自的时期里。点任一色块、时期名或地标，直接展开多线时间图。在时期页点时间线上带 ↗ 的色带，可以沿多条线索读一件事的前因后果。专题里再遇到 ↗，还能继续深入。也可以从「时期目录」查找全部 '+EraLibrary.entries.size+' 个分期。</p><h3>在时期内阅读</h3><p>点线索名可单独跟读。点气泡查看事件和出处，点密集的圆点可选择同年记录。下方可以切换实际年距和节点等距。考古材料常用约年定位，详情保留断代说明。分期按代表性年代划分，政权可能并存。</p><h3>浏览世界总图</h3><p>沿上排向右、中排向左、下排向右读。滚轮或双指缩放，拖动画布平移，点区间设置起止年份。点年份进入同期对照。巴格达、日本、美国、苏联在相应时段加入。</p><h3>检索与档案</h3><p>搜索覆盖所有分期。点击具体细节会直接读到对应节点。「档案」保留独立馆藏、履历和其他记录。资料密度因地区而异。</p>')
 }
 function parseYear(q){
  let a=q.trim().replace(/\s/g,'').match(/^(公元前|前|-|公元)?([0-9]{1,4})年?$/)
@@ -1216,7 +1189,7 @@ function startSearch(){
 function locate(e){
  if(!e.major){const p=EraLibrary.forEvent(e);EraLibrary.launch(p.key,e.id>=1000000?'':e.extra?e.code:'e'+e.id);return}
  if(!civs.has(e.k)||!kinds.has(e.cat)){civs.add(e.k);kinds.add(e.cat);sync()}
- go(e.t,Math.max(3.8,Math.min(10,M.z)),e.id)
+ go(e.t,Math.max(9,Math.min(25,M.z)),e.id)
 }
 query.onfocus=search;query.oninput=search
 query.onkeydown=e=>{

@@ -240,39 +240,43 @@ function open(e,i,p,under){
   view.scrollLeft=resume.left;view.scrollTop=resume.top;article.scrollTop=resume.article
  }
 }
-// Three time bands turn together. Dates remain in chronological reading order
-// even when the second row runs from right to left.
-function folds(count,width,height,zoom){
- const cols=Math.ceil(count/3),pad=34
- const step=Math.max(115,(width-2*pad)/cols)*zoom
- const W=Math.round(2*pad+step*cols),H=Math.max(height,318),dy=H/3,r=dy/2
- const x0=pad+step/2,x1=W-x0,y0=dy*.62+19
+// A shared, gently undulating line keeps each date to the right of its predecessor.
+function ribbon(count,width,height,zoom){
+ const pad=16,step=Math.max(width<530?125:151,(width-2*pad)/count)*zoom
+ const W=Math.round(2*pad+step*count),H=Math.max(height,132)
+ const amplitude=Math.min(21,H*.075),center=Math.max(98,H*.55)
+ const wave=x=>center+amplitude*Math.sin((x-pad)/step*1.03-.6)
  const locs=Array.from({length:count},(_,i)=>{
-  const row=Math.floor(i/cols),col=i%cols
-  return {x:Math.round(row===1?x1-col*step:x0+col*step),y:Math.round(y0+row*dy)}
+  const x=pad+(i+.5)*step
+  return {x,y:wave(x)}
  })
- const path='M'+(x0-24)+' '+y0+'H'+x1+' a'+(x0-18)+' '+r+' 0 0 1 0 '+dy+'H'+x0+' a'+(x0-18)+' '+r+' 0 0 0 0 '+dy+'H'+(locs.at(-1).x+24)
- return {width:W,height:H,locs,path,w:Math.min(step-13,151)}
+ let path='M'+pad+' '+wave(pad)
+ for(let i=1;i<=count*16;i++){
+  const x=pad+i*step/16
+  path+='L'+x.toFixed(2)+' '+wave(x).toFixed(2)
+ }
+ return {width:W,height:H,locs,path,w:Math.min(step-13,151),wave}
 }
 function drawMap(e){
- const d=folds(e.nodes.length,view.clientWidth,view.clientHeight,state.zoom)
+ const d=ribbon(e.nodes.length,view.clientWidth,view.clientHeight,state.zoom)
  chart.style.width=d.width+'px';chart.style.height=d.height+'px'
  chart.style.setProperty('--item',d.w+'px')
- const city=chart.querySelector('.evCity'),available=d.width-d.locs.at(-1).x-d.w/2-28
- city.style.width=Math.round(Math.min(available,243))+'px'
- city.style.height=Math.round(d.height*.29)+'px'
- city.style.bottom=Math.round(d.height*.03)+'px'
+ const city=chart.querySelector('.evCity')
+ city.style.height=Math.max(0,d.height*.34-12)+'px'
+ city.style.width=Math.min(245,d.height*.51)+'px'
+ city.style.bottom='5px'
  const lines=e.tracks.map((t,j)=>'<path d="'+d.path+'" stroke="'+hues[j]+'" stroke-width="8.5" stroke-linecap="round" opacity=".5" transform="translate(0 '+((j-(e.tracks.length-1)/2)*5.55)+')"/>').join('')
  const arrows=d.locs.map((p,i)=>{
   const next=d.locs[i+1]
-  if(!next||next.y!==p.y)return ''
-  return '<path d="M-3 -3L2 0L-3 3" transform="translate('+((p.x+next.x)/2)+' '+p.y+') scale('+(next.x>p.x?1:-1)+' 1)" stroke="#605543" stroke-linecap="round" stroke-width="1.45"/>'
+  if(!next)return ''
+  const x=(p.x+next.x)/2,angle=Math.atan(d.wave(x+1)-d.wave(x))*180/Math.PI
+  return '<path d="M-3 -3L2 0L-3 3" transform="translate('+x+' '+d.wave(x)+') rotate('+angle+')" stroke="#605543" stroke-linecap="round" stroke-width="1.45"/>'
  }).join('')
  chart.querySelector('.evRiver').innerHTML='<svg viewBox="0 0 '+d.width+' '+d.height+'" fill="none" preserveAspectRatio="none">'+lines+'<path d="'+d.path+'" stroke="#594c39" stroke-dasharray="2 4"/>'+arrows+'</svg>'
  for(const b of chart.querySelectorAll('[data-seq]')){
   const p=d.locs[+b.dataset.seq];b.style.left=p.x+'px';b.style.top=p.y+'px'
  }
- $('#evMethod').textContent='按年代折返 · 节点等距'
+ $('#evMethod').textContent='从左向右 · 节点等距'
  nav('out').disabled=state.zoom<=1
  nav('in').disabled=state.zoom>=3.5
 }
@@ -315,7 +319,7 @@ function ensureVisible(smooth){
  if(left-6<r||left+w+6>r+view.clientWidth)view.scrollTo({left:left+w/2-view.clientWidth/2,behavior:smooth&&motionOK?'smooth':'instant'})
  if(state.entry.folded){
   const top=b.offsetTop
-  if(top-66<view.scrollTop)view.scrollTop=top-66
+  if(top-b.offsetHeight-19<view.scrollTop)view.scrollTop=top-b.offsetHeight-19
   else if(top+12>view.scrollTop+view.clientHeight)view.scrollTop=top+12-view.clientHeight
  }
 }
@@ -439,5 +443,5 @@ room.onkeydown=ev=>{
  if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();const d=ev.key==='ArrowLeft'?-1:1,list=trackList();if(list.includes(state.i)&&list[list.indexOf(state.i)+d]!=null)step(d)}
 }
 new ResizeObserver(()=>{if(room.open){redraw();ensureVisible(false)}}).observe(view)
-return {byId,launchAt,folds,parentPage,openNow,open,dismiss,at,ribbons,caption,link,directory,results,launch,positions}
+return {byId,launchAt,ribbon,parentPage,openNow,open,dismiss,at,ribbons,caption,link,directory,results,launch,positions}
 })()
