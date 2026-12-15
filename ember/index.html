@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1014">
+<title>余烬工坊 · 锻造模拟器</title>
+<link href="style.css" rel="stylesheet"><link href="lab.css" rel="stylesheet">
+<link href="journey.css" rel="stylesheet"><link href="fold.css" rel="stylesheet"><link href="gauge.css" rel="stylesheet"><link href="bath.css" rel="stylesheet"><link href="gallery.css" rel="stylesheet">
+<script defer src="journey.js"></script><script defer src="fold.js"></script><script defer src="gauge.js"></script><script defer src="heat.js"></script><script defer src="bath-art.js"></script><script defer src="bath.js"></script><script defer src="gallery.js"></script>
+<script defer src="sound.js"></script><script defer src="forge.js"></script><script defer src="aura.js"></script><script defer src="solid.js"></script><script defer src="scene.js"></script><script defer src="hands.js"></script><script defer src="viewer.js"></script><script defer src="studio.js"></script>
+<script defer src="thermal.js"></script><script defer src="lab-scene.js"></script><script defer src="lab.js"></script>
+<link rel="stylesheet" href="workbench.css">
+</head>
+<body>
+<header><div class="wrap top">
+ <div class="brand"><svg class="mark" viewBox="0 0 38 34" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ff7631" d="M13 1h3v4h-3zM6 5h3v2h2v3H8V8H6zm18 2h3V4h3v3h-2v3h-4zM18 4h3v6h-3zM2 13h34v4h-4v3h-6v3h-3v4h5v2h3v3H9v-3h3v-2h4v-4h-3v-2H8v-2H5v-2H2z"/><path fill="#ffd076" d="M1 12h35v3H1zM18 6h3v4h-3zm-5 21h4v2h-4z"/><path fill="#bb4619" d="M23 22h-4v4h4zm-8 8h16v2H15z"/></svg>
+ <h1>余烬工坊</h1><span class="desc">锻造模拟器</span></div>
+ <nav id="rooms" aria-label="切换玩法"><a href="#forge">工作台</a><a href="#lab">咨询室</a><button id="shelf"><i data-icon="book"></i>收藏<span id="shelfCount">0</span></button></nav>
+ <div class="tools" id="labTools" hidden><div class="clock"><i data-icon="clock"></i><span id="labTime">0.0 s</span></div><button class="mini" id="labHelp" aria-label="实验说明"><i data-icon="help"></i></button></div>
+ <div class="tools" id="forgeTools">
+  <div class="clock" aria-label="模拟时间"><i data-icon="clock"></i><span id="elapsed">00:08</span></div>
+  <button class="mini" id="pause" title="暂停" aria-label="暂停"><i data-icon="pause"></i></button>
+  <button id="speed" title="切换速度">1×</button>
+  <div class="sep"></div>
+  <button class="mini" id="sound" aria-label="开启音效" title="开启音效"><i data-icon="mute"></i></button>
+  <button class="mini" id="help" title="操作说明" aria-label="操作说明"><i data-icon="help"></i></button>
+ </div>
+</div></header>
+<main class="wrap" id="lab" hidden>
+ <div class="consultHead"><h2>材料咨询室</h2><div class="switch" id="consultNav"><button>游戏材料</button><button>试样对比</button><button>传热实验</button></div></div>
+ <section id="guide" class="panel consult">
+  <div class="heading"><h2>选材料，查看各温度档的效果</h2><a href="#forge">回工作台</a></div>
+  <p class="note">游戏温标 0–100，无摄氏度换算。选择材料即可带回工作台，已完成的锤击不受影响。</p>
+  <div id="oreCards"></div>
+  <div class="guideRead"><b id="guideNow"></b><span id="guideBenefit"></span></div>
+  <section id="heatGuide" aria-label="材料热处理目标"></section>
+  <section id="lensGuide"><h3>眼镜色谱 · 落点读数</h3><div id="guideTabs"></div><div id="guideKey"></div>
+<p>白线是当前值，白框是推荐区间。打开叠加后，按选择顺序从上到下显示最多三层。剑面亮边和阴影只表示立体光照。</p><p>六项均为游戏分数。热处理用两面中最低的韧性鉴定，强度供观察。出现裂纹会限制最终品级。温度两档奖励相同，低温两档范围缩至 70%，高温两档扩大范围。</p></section><div id="advantages"></div>
+  <details><summary>在推荐区间，为什么还提示暂缓？</summary><p>温度白框表示星火奖励最高。下锤提示还会看当前落点的应力和裂纹风险。两者分别告诉你能得到多少星火、这一锤能否降低游戏应力。</p></details>
+  <details><summary>为什么应力镜和鉴定显示不同？</summary><p>应力镜能看到锤击引起的短时波动。鉴定只看正反两面共 194 个位置的残余应力。神剑要求平均值不超过 7，最高点不超过 12。点工作台的「峰值」可以定位到对应的一面。</p></details>
+  <details><summary>星火和估价有什么关系？</summary><p>星火是本局的额外收集记录，鉴定时显示总数。估价看双面残余应力、融合后塑形、双面印记和热处理。每锤按下锤时的落点温度结算星火。</p></details>
+ </section>
+ <section id="consultSamples" class="panel consult" hidden>
+  <div class="heading"><h2>六种试样，同条件对比</h2><a href="roadmap.html#data">数据来源</a></div>
+  <p class="note">此处使用独立的传热模型，温度以 °C 表示。选择试样和情景可查看它在六种试样中的位置。</p>
+  <div class="query"><select id="whichSample" aria-label="关注试样"></select><select id="whichCase" aria-label="咨询情景"><option>同温导热率</option><option>同温比热容</option><option>同温热扩散率</option><option>加热 10 秒后</option><option>冷却 10 秒后</option></select></div>
+  <label for="queryTemp"><span id="queryLabel">对比温度</span><output id="queryOut"></output></label><input id="queryTemp" type="range" min="25" max="200" value="100">
+  <div id="answer" role="status"></div><div id="rankList"></div><p class="note" id="assume"></p>
+  <button class="big" id="trySample">带入传热实验作为试样 A</button>
+ </section>
+ <div id="experiment" hidden>
+ <section class="panel chamberPanel" aria-label="双试样测温台">
+  <div class="labView">
+   <canvas id="labBench" width="480" height="208" aria-label="两块同尺寸试样从左侧传热，中央白线标出测温点"></canvas>
+   <div class="sample id0"><b>A</b><span id="mName0"></span><strong id="read0"></strong></div>
+   <div class="sample id1"><b>B</b><span id="mName1"></span><strong id="read1"></strong></div>
+   <div class="labScale"><span>25</span><i></i><span>200 °C</span><span>温度着色</span></div>
+  </div>
+  <div class="therm">
+   <div class="heading"><h2><i data-icon="thermo"></i>中心温度计</h2><span class="target">推荐观察区间 90–110 °C</span></div>
+   <div class="meter"><div class="band"></div>
+    <div class="meterRow id0"><b>A</b><div><div id="bar0"></div></div></div>
+    <div class="meterRow id1"><b>B</b><div><div id="bar1"></div></div></div>
+    <div class="meterScale"><span>25</span><span>50</span><span>75</span><span>100</span><span>125</span><span>150</span><span>175</span><span>200</span></div>
+   </div>
+  </div>
+ </section>
+ <aside class="panel labControls">
+  <div class="heading"><h2><i data-icon="control"></i>实验控制</h2><button id="labReset" class="text"><i data-icon="reset"></i>重置</button></div>
+  <div class="materials">
+   <label class="id0"><b>A</b><select id="mat0" aria-label="试样 A"></select></label>
+   <label class="id1"><b>B</b><select id="mat1" aria-label="试样 B"></select></label>
+  </div>
+  <p class="sampleNote">C 表示碳的质量分数。换样会重新模拟前 10 秒。</p>
+  <div class="sourceSettings">
+   <label for="source"><i data-icon="thermo"></i>左端温度<output id="sourceLabel">180 °C</output></label>
+   <input type="range" id="source" min="25" max="200" step="1" value="180">
+   <div class="presets"><button data-temp="25">冷却</button><button data-temp="100">100 °C</button><button data-temp="150">150 °C</button><button data-temp="200">200 °C</button></div>
+  </div>
+  <div class="labActions"><button class="primary big" id="labPlay"><i data-icon="play"></i><span>开始实验</span></button><button class="big" id="labSpeed" aria-label="切换实验速度">2×</button></div>
+  <section class="challenge">
+   <div class="heading"><h2><i data-icon="target"></i>双样控温挑战</h2><strong id="keepTime">0.0 / 5 s</strong></div>
+   <p>调节左端温度，让两个中心同时保持在绿区 5 秒。</p>
+   <div class="track"><div id="runLength"></div></div>
+   <div id="taskResult" role="status"></div>
+  </section>
+  <div class="measures">
+   <div class="heading"><h2><i data-icon="pulse"></i>中心热学数据</h2><button class="text" id="labInfo">数据依据</button></div>
+   <table><thead><tr><th>指标</th><th class="id0">A</th><th class="id1">B</th></tr></thead><tbody>
+    <tr><td>导热率 <small>W/(m·K)</small></td><td id="k0"></td><td id="k1"></td></tr>
+    <tr><td>比热容 <small>J/(kg·K)</small></td><td id="c0"></td><td id="c1"></td></tr>
+    <tr><td>热扩散率 <small>mm²/s</small></td><td id="d0"></td><td id="d1"></td></tr>
+    <tr><td>首次 ≥ 100 °C</td><td id="at0">—</td><td id="at1">—</td></tr>
+   </tbody></table>
+  </div>
+ </aside>
+ <section class="panel graph labGraph">
+  <div class="heading"><h2><i data-icon="graph"></i>试样对比</h2>
+   <div id="labCharts" class="switch"><button aria-pressed="true">升降温</button><button aria-pressed="false">同温导热率</button></div>
+  </div>
+  <div class="labLegend"><span class="id0" id="lg0"></span><span class="id1" id="lg1"></span><span id="labUnit">°C</span></div>
+  <div class="plot"><canvas id="labPlot" aria-label="两块试样中心温度随时间的变化"></canvas></div>
+  <p id="labCaption"></p>
+ </section>
+ <div class="labFoot"><span>热传导演示 · 绿区以文献的 100 °C 数据点为中心，仅供游戏观察。</span><a href="roadmap.html">查看数据与玩法说明</a></div>
+</div></main>
+<dialog id="labSources">
+ <div class="heading"><h2>数据与实验规则</h2><button class="mini" id="closeLab" aria-label="关闭"><i data-icon="close"></i></button></div>
+ <div class="dialogBody">
+  <p>两块试样各长 40 mm，默认起始温度为 25 °C。左端接触同一恒温面，右端及侧面假设绝热。白线表示中心探头，颜色表示温度，非金属的真实外观。</p>
+  <h3>为什么标出 90–110 °C？</h3>
+  <p>五种碳钢都有 100 °C 的文献数据。以此为中心，各放宽 10 °C 作为游戏目标。两块试样的中心同时在区间内停留 5 模拟秒即可完成挑战。此区间只适用于本关。</p>
+  <h3>哪些数字来自文献？</h3>
+  <p>碳钢导热率取自 <a href="https://www.journals.pan.pl/Content/124793/PDF/art02_int.pdf#page=6" target="_blank" rel="noopener">Wyczółkowski 等（2022）表 1</a>，中间温度按相邻数据点线性插值。高纯铁采用 <a href="https://srd.nist.gov/JPCRD/jpcrdS1Vol3.pdf#page=377" target="_blank" rel="noopener">Ho 等（1974）表 78</a>。试样间还存在其他差别，不能把全部差异归因于含碳量。</p>
+  <p>碳钢共用结构钢的密度与比热容近似值。图中的升降温时间和中心读数由一维模型计算。数据没有用于推算强度、脆度、锤击或成品价值。</p>
+  <p><a href="roadmap.html#data">查看全部数据表与误差说明</a></p>
+ </div>
+</dialog>
+<main class="wrap" id="main">
+ <section class="panel visuals" aria-label="锻造场景">
+  <div class="stage" id="stage">
+   <canvas id="scene" width="480" height="224" aria-label="煤炉与锻造台。在剑胚上拖动定位，另一指按下锤。" role="img"></canvas>
+   <div id="sceneTop"><div id="status"><i data-icon="flame"></i><span id="stageTitle">炉中加热</span><span id="phase">8.0 s</span></div>
+    <div class="switch" id="modes" role="group" aria-label="剑胚着色">
+     <button id="cycleLens" aria-pressed="true">换眼镜</button>
+    </div>
+   </div>
+   <div id="lenses" aria-hidden="true"><svg viewBox="0 0 300 112"><defs><linearGradient id="lensGlass" x2=".2" y2="1"><stop stop-color="#fff" stop-opacity=".7"/><stop offset=".24" stop-color="currentColor" stop-opacity=".76"/><stop offset="1" stop-color="#081227" stop-opacity=".84"/></linearGradient></defs>
+ <path d="M4 52H296" stroke="#0c1018" stroke-width="32"/><path d="M4 52H296" stroke="#cb9867" stroke-width="17"/>
+ <g id="oneLens"><path d="M26 24L45 9H114L138 27L131 76L108 97H53L29 77Z" fill="url(#lensGlass)" stroke="#100f17" stroke-width="16"/><path d="M26 24L45 9H114L138 27L131 76L108 97H53L29 77Z" fill="none" stroke="currentColor" stroke-width="6"/><path d="M48 49L72 25M63 51L89 25" stroke="#fff" opacity=".75" stroke-width="6"/><path d="M39 62H121" stroke="currentColor" stroke-width="2"/></g><use href="#oneLens" transform="translate(300 0) scale(-1 1)"/></svg><strong></strong></div>
+   <div id="cue" hidden>
+    <div class="cueTag" id="cueAction" aria-describedby="cueDetail"><i data-icon="hammer"></i><strong id="cueTitle" role="status"></strong><span id="cueDetail"></span></div>
+   </div>
+   <div id="sceneBottom">
+    <b id="lensOrder"></b>
+    <div id="hint"><i data-icon="tap"></i><span>拖动定位 · 按住喷火</span></div>
+    <button id="inspect" title="旋转查看剑胚模型" aria-haspopup="dialog"><i data-icon="cube"></i>模型</button>
+    <button class="mini" id="expand" title="放大场景" aria-label="放大场景"><i data-icon="zoom"></i></button>
+   </div>
+   <div class="overlay" id="overlay" hidden><button id="resume"><i data-icon="play"></i>继续模拟</button></div>
+   <div id="toast" hidden role="status"></div>
+  </div>
+  <div class="heatDesk">
+   <select id="ore" aria-label="游戏材料"></select>
+   <span id="heatGain"></span><button id="stack" aria-pressed="false">叠加 ＋</button>
+   <a href="#lab" aria-label="材料温度咨询"><b id="sparks"></b> ›</a>
+  </div>
+  <div class="playRow"><div class="slider" id="aimPad"><label for="pos"><i data-icon="target"></i>拖动定位<output id="posText">50%</output></label>
+   <input type="range" min="0" max="100" value="50" id="pos"></div><button id="jet" aria-label="按住喷火枪局部加热" aria-keyshortcuts="Space J" aria-pressed="false"><i data-icon="flame"></i><span id="jetLabel">按住喷火</span><kbd>空格</kbd></button><button class="big" id="hit"><i data-icon="hammer"></i><span>下锤</span><kbd id="hitKey" hidden>空格</kbd></button></div>
+  <div id="mobileTools"></div>
+  <div class="dimensionLine"><b id="stockType">单层坯</b><span>厚 <strong id="atDepth"></strong></span><span>宽 <strong id="atWidth"></strong></span><span>长 <strong id="atLength"></strong></span></div>
+  <section id="thickness" aria-label="全坯厚度监控"></section>
+  <div id="readHead"><b>落点 · 0–100</b><span>白线当前　白框推荐</span><a href="#lab" id="lookup">查颜色 ›</a></div>
+  <div id="meters"></div>
+  <div class="quick"><button class="big primary" id="transfer"><i data-icon="tongs"></i><span>取出剑胚</span></button><button class="big" id="auto" aria-pressed="false"><i data-icon="repeat"></i><span>连续锤击</span></button></div>
+  <div id="quest">
+   <div class="qIntro">
+    <div class="qLabel"><span id="faceName">正面</span><span>双面印记</span><strong id="pairCount">0 / 5</strong></div>
+    <span id="questHint" aria-live="polite">点亮印记，再翻面配对</span>
+   </div>
+   <div id="seals" role="group" aria-label="点击印记定位"></div>
+   <div id="missions">
+    <button id="turnFace" title="翻面 (F)"><i data-icon="turn"></i>翻面</button>
+    <button id="foldGame"><i data-icon="fold"></i><span>对折融合</span></button>
+    <button id="beatGame" title="淬火与回火"><i data-icon="wave"></i><span>淬火</span></button>
+   </div>
+   <div id="cleared" hidden><strong id="finishName"></strong><button id="seeResult">查看成品</button><button class="primary" id="nextRound">再来一局</button></div>
+  </div>
+  <div id="mobileHunt"></div>
+  <section class="solid" aria-label="剑胚形变">
+   <div class="solidHead">
+    <button id="foldShape" aria-expanded="true">剑胚侧剖</button><span id="upperFace">正面朝上</span>
+    <button id="showSide" aria-pressed="false">侧视</button>
+    <button id="shapeInfo" aria-label="体积与形变说明"><i data-icon="help"></i></button>
+   </div>
+   <div class="solidBody">
+    <div class="solidPlot">
+     <canvas id="solidTrace" aria-hidden="true"></canvas>
+     <input id="solidPoint" type="range" min="0" max="100" value="50" aria-label="沿剑胚移动观察区">
+    </div>
+    <div class="solidRead">
+     <span>局部厚度<b id="thickNow"></b></span><span>局部宽度<b id="wideNow"></b></span><span>全长<b id="longNow"></b></span>
+    </div>
+   </div>
+   <div class="solidLegend"><span>选区体积 <b id="partNow"></b></span><span>总体积 <b id="wholeNow"></b></span></div>
+  </section>
+
+ </section>
+ <aside class="panel controls">
+  <div class="heading"><h2><i data-icon="control"></i>锻造控制</h2><button class="text" id="reset"><i data-icon="reset"></i>重置</button></div>
+  <div id="huntHome"></div><section id="hunt" aria-label="神剑鉴定进度">
+    <div class="targetHead">
+     <button id="goalInfo" aria-label="查看神剑鉴定条件"><i data-icon="gem"></i>神剑鉴定<i data-icon="help"></i></button>
+     <b id="goalState"></b>
+    </div>
+    <div id="goalNumbers">
+     <button id="meanSpot" title="切换应力镜"><span>平均残余</span><strong>—</strong><small>≤ 7</small></button>
+     <button id="peakSpot" title="定位双面最高应力"><span>峰值定位</span><strong>—</strong><small>≤ 12</small></button>
+     <button id="thickSpot" title="定位融合后的最厚处"><span>最厚处</span><strong>—</strong><small>≤ 105%</small></button>
+    </div>
+    <div class="burden" aria-label="双面残余应力图，点击定位">
+     <button id="map0" aria-label="正面残余应力"><b>正</b><canvas width="600" height="28"></canvas></button>
+     <button id="map1" aria-label="背面残余应力"><b>背</b><canvas width="600" height="28"></canvas></button>
+    </div>
+    <button id="heatReady" title="查看入水条件，定位温差最大处"><span></span><b></b><span></span></button>
+    <div class="forgeLine"><span id="goalTip"></span><button id="goalAction"></button></div>
+   </section>
+   <div class="burn section">
+   <label for="air"><i data-icon="flame"></i>炉火强度<output id="airText">80%</output></label>
+   <input type="range" min="0" max="100" value="80" id="air">
+
+  </div>
+  <div class="section hammerpane">
+   <div class="label"><i data-icon="hammer"></i>锻造工具<small id="toolHint"></small></div>
+   <div id="toolsHome"></div>
+   <div id="weights" role="group" aria-label="选择锻造工具">
+    <button data-w="0" aria-pressed="true"><canvas width="62" height="56"></canvas>小锤</button>
+    <button data-w="1" aria-pressed="false"><canvas width="62" height="56"></canvas>大锤</button>
+    <button data-w="2" disabled title="融合后解锁液压锤" aria-pressed="false"><canvas width="62" height="56"></canvas>液压锤</button>
+   </div>
+
+   <div class="slider"><label for="width"><i data-icon="focus"></i>锤击范围<output id="widthText">较集中</output></label>
+   <input type="range" min="0" max="100" value="34" id="width"></div>
+  </div>
+
+  <div class="hits">
+   <div class="heading"><h2><i data-icon="history"></i>锤击记录<span class="count" id="count">0</span></h2><button class="text" id="log">查看全部</button></div>
+   <div id="latest" aria-live="polite"><div class="empty">锤击后可在这里查看应力变化</div></div>
+  </div>
+ </aside>
+ <section class="panel keyPanel"><div class="keyTitle"><b id="keyTitle"></b><a href="#lab" id="lookup2">全部图例 ›</a></div><div id="keyBody"></div></section>
+</main>
+<dialog id="dialog"><div class="heading"><h2 id="dialogTitle"></h2><button class="mini" id="close" aria-label="关闭"><i data-icon="close"></i></button></div><div class="dialogBody" id="body"></div></dialog>
+<template id="instructions">
+ <p>这是一个虚构的锻造沙盘。六项指标均用 0–100 的游戏数值表示，时间按模拟时钟计算。所有结果仅供互动演示，不能用于实际锻造。</p>
+ <p><a href="v14-demo.mp4">观看 24 秒整坯融合演示</a></p>
+ <h3>观察形变</h3>
+ <p>点场景下方的「模型」可暂停查看剑胚。拖动旋转，放大后左右拖动看细节，上下拖动旋转。可以切换金属本色和当前指标色。这里的转动只改变观察角度，关闭后回到原来的位置和朝向。</p>
+ <p>厚度图的绿区为初始厚度的 80%–105%，蓝色偏薄，橙色和红色偏厚。可直接点最薄或最厚读数定位。点「侧视」看厚度，拖动剑胚侧剖图选择位置。金线是正面，蓝线是背面，虚线是原始轮廓。翻面后两条线交换上下位置，凹陷保留在原来的一面。</p>
+ <h3>如何完成一局</h3>
+ <p>点印记定位，再点「下锤」敲亮。点击「翻面」、按 F 或在场景上双指旋转，点亮另一面的同一印记就能配成一对。两条短线分别表示正面和背面。配对后印记变绿。</p>
+ <p>点击「对折融合」，整块钢坯会弯成 U 形。放入模具，撒上融合粉，确认融合。新坯变短、变厚，继承原来的应力和裂纹。每局只能融合一次。融合前可以退出重来。</p>
+ <p>小锤适合局部调整，大锤覆盖更宽。融合后会解锁液压锤，能同时压薄两面，但释压很少。看落点的厚、宽变化，再比较侧剖图与初始轮廓。可点击「最厚处」定位。</p>
+ <p>点「峰值定位」找到残余应力最高的一段。点正、背两行色带可以换面定位。绿色表示符合峰值要求，紫色、橙色和红色表示仍有较高的应力。</p>
+ <p>点「淬火」检查双面和芯部温度。开始后会锁定入水温区覆盖率。冷却结束，再调节回火强度，观察最低韧性和残余应力。点击「结束回火」预览鉴定。返回工作台会保留当前状态，下次需重新淬火。</p>
+ <p>释压占 50%，塑形占 20%，双面印记占 10%，热处理占 20%。神剑要求平均残余应力 ≤ 7、峰值 ≤ 12、融合后每段厚度在 80%–105% 内、无裂纹、五对印记集齐。入水和回火温区覆盖率均需达到 95%，最低韧性达到该材料的目标。</p>
+ <p>浏览器会在本机保存当前一局和最近 12 件作品。每局回放最多保留 600 个关键事件，优先精简重复锤击。清除网站数据会清空存档。</p>
+ <p><a href="roadmap.html#value">试算成品价值与品级</a>　<a href="roadmap.html#plan">融合与热处理玩法</a>　<a href="replays.html">旧版双局录像</a></p>
+ <h3>加热与冷却</h3><p>在炉中按住空格或 J 键喷火，松开即停。拖动剑胚上的落点，蓝色火焰会跟着移动。手机上可用一根手指按住喷火按钮，另一根手指拖动定位。切换到温度镜可观察变化。</p>
+ <p>打开时已经加热 8 秒。调节炉火，观察剑胚各段的颜色变化。取出后开始冷却，可随时送回炉中。重置会清空记录，从冷态重新开始。</p>
+ <h3>选择落点</h3>
+ <p>在剑胚或定位条上拖动只会瞄准。另一根手指点「下锤」敲一次，按住连击，松开停止。两指也能先后单独操作。点读数条只换眼镜。锤击范围越小，白色标记越窄。</p>
+ <h3>什么时候下锤？</h3>
+ <p>看落点下方的提示。绿色「现在下锤」表示游戏预计落点的基础应力能下降至少 3 点，且不会新增裂纹。点右侧下锤键确认。黄色表示降幅较小，红色表示可能开裂或应力上升。提示会随时间、落点和锤击设置更新。</p>
+ <p>应力镜包含短暂冲击，提示中的增减值只看基础应力。点击「查颜色」可查看每档的数值和含义。</p>
+ <h3>观察每一锤</h3>
+ <p>剑胚由 97 个相连的区段组成。每锤都会产生短暂的应力波，并改变落点及附近的应力、形状和脆度。脆度高时可能出现裂纹。融合时凹痕会计入双层厚度，裂纹一直保留到重置。</p>
+ <p>横条从左到右表示 0 到 100。点击任一横条切换整剑视角。打开叠加可同时显示三项，重按取消该层。</p>
+ <h3>时间与操作</h3>
+ <p>点倍速可循环切换 0.5×、1× 和 2×。炉中按住空格喷火，到了砧台按一次空格下锤一次。按 P 暂停，按 Esc 退出放大。离开页面时模拟自动停下。</p>
+</template>
+</body></html>

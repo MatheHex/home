@@ -1,0 +1,57 @@
+#thickness{
+ --tg-ok:#60edbc;
+ padding:4px var(--pad) 8px;
+ container-type:inline-size;
+ background:#141820;
+ border-bottom:1px solid #30353e;
+ font-variant-numeric:tabular-nums;
+ user-select:none;
+ -webkit-user-select:none
+}
+#thickness .tg-head{display:flex;align-items:center;gap:9px;white-space:nowrap;margin-bottom:5px}
+#thickness h3{margin:0;font-size:15px;font-weight:650}
+#thickness .tg-pass{margin-right:auto;color:#c1cddd;font-size:13px}
+#thickness .tg-head b{font:600 14px var(--mono)}
+#thickness .tg-pass b{color:#e7ebf3}
+#thickness .tg-pass b.all{color:var(--tg-ok)}
+#thickness .tg-hint{font-size:13px;color:#a7b5c8}
+#thickness button{
+ border-radius:6px;
+ border:1px solid #384252;
+ background:#202732;
+ color:#d7dfea;
+ min-height:32px;
+ padding:1px 9px;
+ font-size:13px;
+ gap:6px
+}
+#thickness button b{color:var(--tg-tone)}
+@media(hover:hover){#thickness button:hover{border-color:var(--tg-tone);background:#283241}}
+#thickness .tg-band{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:stretch;gap:10px}
+#thickness .tg-scale{display:grid;grid-template-rows:31% 38% 31%;text-align:right;font-size:13px;line-height:1;align-items:center;color:#ffb653}
+#thickness .tg-scale b{font:600 13px var(--mono);color:var(--tg-ok)}
+#thickness .tg-scale span:last-child{color:#75bcff}
+#thickness .tg-plot{position:relative;height:55px;border-radius:5px;outline:1px solid #33404f;overflow:hidden}
+#thickness .tg-plot:focus-within{outline:2px solid #ffae75;outline-offset:2px}
+#thickness canvas,#thickness input{position:absolute;inset:0;width:100%;height:100%;margin:0;display:block}
+#thickness input{opacity:0;cursor:ew-resize;touch-action:none;-webkit-touch-callout:none}
+@container (max-width:495px){
+ #thickness .tg-hint{display:none}
+ #thickness .tg-plot{height:46px}
+ #thickness .tg-band{gap:7px}
+ #thickness .tg-head{gap:5px;margin-bottom:4px}
+ #thickness h3{font-size:14px}
+ #thickness .tg-scale,#thickness .tg-scale b{font-size:12px}
+ #thickness button{gap:4px;padding-inline:6px}
+ #thickness .tg-head b{font-size:13px}
+}
+@container (max-width:338px){
+ #thickness .tg-head{gap:4px}
+ #thickness h3{font-size:13px}
+ #thickness button,#thickness .tg-pass,#thickness .tg-head b{font-size:12px}
+ #thickness button{gap:3px;padding-inline:4px}
+}
+@container (max-width:281px){
+ #thickness .tg-head{flex-wrap:wrap;justify-content:space-between}
+ #thickness .tg-pass{margin-right:0}
+}

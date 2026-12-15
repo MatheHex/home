@@ -1,0 +1,88 @@
+dialog.ember-fold {
+ --ef-gold:#ffb86c;--ef-mint:#7af4de;--ef-dim:#b7bfcc;
+ font-size:16px;line-height:1.45;color:#f9f7f2;
+ width:min(690px,95vw);max-width:none;max-height:95vh;max-height:95dvh;
+ margin:auto;padding:12px 20px 20px;
+ border:1px solid #4a4751;border-radius:16px;background:#191c25;
+ box-shadow:0 26px 90px #000b;overflow:auto;overscroll-behavior:contain;
+}
+dialog.ember-fold::backdrop {background:#080913d9;backdrop-filter:blur(5px)}
+.ember-fold .ef-title,.ember-fold .ef-actions {display:flex;align-items:center;gap:10px}
+.ember-fold .ef-title {justify-content:space-between}
+.ember-fold h2 {font-size:21px;letter-spacing:.06em}
+.ember-fold button {
+ height:46px;min-width:0;padding:0 18px;touch-action:manipulation;font-size:16px;
+ border-radius:9px;border:1px solid #414757;background:#242935;color:#e9eef5;
+ font-weight:600;
+}
+.ember-fold #ef-cancel {
+ width:44px;height:44px;padding:0;margin-right:-10px;
+ background:transparent;border:0;color:#c9d1e2;
+}
+.ember-fold #ef-cancel svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8}
+.ember-fold .ef-steps {
+ display:flex;justify-content:space-between;gap:8px;padding:0;margin:7px 0 16px;
+ white-space:nowrap;list-style:none;color:#b6becf;font-size:14px;
+}
+.ember-fold .ef-steps li,.ember-fold .ef-steps span {display:flex;align-items:center;gap:8px}
+.ember-fold .ef-steps li:not(:last-child) {flex:1}
+.ember-fold .ef-steps li:not(:last-child)::after {content:"";height:1px;background:#3a4252;flex:1}
+.ember-fold .ef-steps span::before {
+ content:"";display:block;width:7px;height:7px;transform:rotate(45deg);
+ border:1px solid #757e8f;
+}
+.ember-fold .ef-steps [data-state=active] {color:var(--ef-gold)}
+.ember-fold .ef-steps [data-state=done] {color:var(--ef-mint)}
+.ember-fold .ef-steps li:not([data-state=pending]) span::before {
+ background:currentColor;border-color:currentColor;box-shadow:0 0 8px currentColor;
+}
+.ember-fold #ef-tile {
+ width:100%;height:auto;display:block;aspect-ratio:480/236;image-rendering:pixelated;
+ background:#171420;border:1px solid #49404b;border-radius:9px;user-select:none;-webkit-user-select:none;
+}
+.ember-fold[data-step="0"] #ef-tile {touch-action:none;cursor:grab}
+.ember-fold[data-step="0"] #ef-tile:active {cursor:grabbing}
+.ember-fold #ef-hint {display:grid;gap:3px;padding:15px 0 17px}
+.ember-fold #ef-state {font-size:17px;letter-spacing:.03em;color:var(--ef-gold)}
+.ember-fold #ef-help {color:#d0d7e0}
+.ember-fold #ef-undo {flex:1}
+.ember-fold #ef-commit {
+ flex:2.1;color:#2a1307;background:linear-gradient(#ffb166,#ff8a3d);border-color:#ffb766;
+}
+.ember-fold[data-step="4"] #ef-state {color:var(--ef-mint)}
+.ember-fold[data-step="4"] #ef-commit {
+ background:linear-gradient(#82f4df,#60d5c4);color:#0b2928;border-color:#94f2dc;
+}
+.ember-fold #ef-commit[aria-disabled=true] {filter:saturate(.63);cursor:progress;opacity:.85}
+@media(hover:hover) {
+ .ember-fold button:not(:disabled):not([aria-disabled=true]):hover {filter:brightness(1.15)}
+ .ember-fold #ef-cancel:hover {background:#262c38}
+}
+@media(max-width:540px),(max-height:680px) {
+ dialog.ember-fold {padding:6px 13px 14px;border-radius:13px}
+ .ember-fold h2 {font-size:19px}
+ .ember-fold .ef-steps {margin:5px 0 12px}
+ .ember-fold .ef-steps,.ember-fold .ef-steps li,.ember-fold .ef-steps span {gap:6px}
+ .ember-fold .ef-steps span::before {width:6px;height:6px}
+ .ember-fold #ef-hint {padding:12px 0 13px;gap:3px}
+ .ember-fold #ef-help {font-size:15px;min-height:2.9em}
+ .ember-fold button {padding-inline:8px}
+}
+@media(max-width:360px) {
+ .ember-fold .ef-steps {font-size:13px}
+ .ember-fold .ef-steps,.ember-fold .ef-steps li {gap:4px}
+}
+@media (max-height:610px) and (min-width:575px) {
+ dialog.ember-fold {
+  width:min(815px,97vw);padding:4px 14px 14px;
+  grid-template-columns:minmax(0,1fr) 212px;grid-template-rows:auto auto 1fr auto;
+  column-gap:16px;
+ }
+ dialog.ember-fold[open] {display:grid}
+ .ember-fold .ef-title {grid-column:1/-1}
+ .ember-fold .ef-steps {grid-area:2/1}
+ .ember-fold #ef-tile {grid-area:3/1/5;align-self:center;max-height:calc(95vh - 105px);max-height:calc(95dvh - 105px);object-fit:contain}
+ .ember-fold #ef-hint {grid-area:2/2/4;align-content:center}
+ .ember-fold .ef-actions {grid-area:4/2;flex-direction:column-reverse;gap:6px}
+ .ember-fold .ef-actions button {width:100%;flex:none!important;height:40px}
+}

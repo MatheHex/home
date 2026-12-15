@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1014">
+<title>余烬工坊 · 玩法与材料数据</title>
+<link href="style.css" rel="stylesheet">
+<link href="roadmap.css" rel="stylesheet">
+<script defer src="thermal.js"></script>
+<script defer src="journey.js"></script>
+<script defer src="roadmap.js"></script>
+</head>
+<body>
+<header><div class="sheet"><a href="./#forge">余烬工坊</a><nav><a href="#plan">玩法</a><a href="#value">估价</a><a href="#data">材料数据</a><a href="#validation">验证</a><a href="#refs">来源</a></nav></div></header>
+<main class="sheet">
+<section class="intro">
+ <div class="overline">余烬工坊　/　V15 玩法指南</div>
+ <h1>怎样拿到神剑？</h1>
+ <p>鉴定会检查正反两面共 194 个位置。释放应力占一半分数，想拿到神剑还要看每段厚度、五对印记、两次温区覆盖率和整把剑最弱一处的韧性。</p>
+ <a class="open" href="./#forge">进入锻造沙盘</a>　<a href="#value">试算成品价值</a>
+</section>
+<section id="plan">
+ <h2>第一局怎么玩</h2>
+ <article>
+  <div class="symbol"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 20Q18 12 30 22T58 20M6 44Q18 36 30 46T58 44M6 32h11l5-8 6 16 8-26 7 18h15"/><circle cx="36" cy="14" r="4"/></svg></div>
+  <div><em>应力释放占 50%</em><h3>留意两面的最高点</h3>
+   <p>点「峰值定位」找出两面应力最高的一段，点正、背两行色带可以换面查看。每面有 97 段，鉴定看两面的残余应力均值和峰值。应力镜中的短暂冲击波不计入残余应力。</p>
+   <p>神剑要求均值不超过 7、峰值不超过 12，整把剑无裂纹。比如均值只有 5，背面却有一段高达 16，这局就还差一步。</p>
+   <p class="test"><b>游戏提示</b> 小锤适合微调，大锤一次覆盖更宽。移动落点时留意应力变化提示，看到开裂预警可以换工具或位置。</p>
+  </div>
+ </article>
+ <article>
+  <div class="symbol"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 10v19a22 22 0 0 0 44 0V10H43v19a11 11 0 0 1-22 0V10zM32 7v14M25 14h14M26 8l12 12M38 8 26 20M8 57h48"/></svg></div>
+  <div><em>坯形占 20%</em><h3>整坯对折与融合</h3>
+   <p>点「对折融合」，向下拖动钢坯，看两端抬起形成 U 形。依次点「放入模具」「撒入融合粉」「融合成厚坯」。每局只能融合一次，新坯比原来短，也更厚。</p>
+   <p>下锤时，落点附近会变薄、变宽，侧剖图能看到厚度变化。神剑要求完成融合，每一段的厚度都在初始厚度的 80%–105% 之间。即使最厚处合格，只要有一段过薄，也会限制评级。</p>
+   <p class="test"><b>新工具</b> 融合后解锁液压锤，能迅速压扁厚坯，但释放的应力较少。厚度达标后，仍要检查两面的残余应力。</p>
+  </div>
+ </article>
+ <article>
+  <div class="symbol"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 19 33 9 52 19 33 30ZM14 20v21l19 12 19-12V20M33 30v22M25 34l-4-2v5M6 36Q0 24 6 16M5 23l1-7 6 3M58 23q6 13-2 22m-5-4 5 4 2-7"/></svg></div>
+  <div><em>双面印记占 10%</em><h3>集齐五对印记</h3>
+   <p>点印记定位，再按「下锤」点亮它。图标下的金线代表正面，蓝线代表背面。两面相同的印记都亮起时，图标会变绿。每对贡献 2 分，五对共 10 分。</p>
+   <p class="test"><b>快捷操作</b> 按 F 或在场景上双指旋转即可翻面。手机上可以一指拖动定位，另一指按住下锤键连击。</p>
+  </div>
+ </article>
+ <article>
+  <div class="symbol"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 28q7 5 13 0t13 0 13 0 13 0l-5 24H11ZM13 38q7 5 13 0t13 0 13 0M20 20q6-3 0-8M32 20q6-3 0-12M44 20q6-3 0-8"/></svg></div>
+  <div><em>热处理占 20%</em><h3>读懂两次覆盖率</h3>
+   <p>游戏检查正反两面共 194 个位置。表温和对应芯温同时落入所选材料的游戏温区，该位置才计入覆盖率。淬火开始时，游戏记下第一次覆盖率。冷却结束后进入回火，你可以调整强度，自己决定何时结束。游戏在结束时记下第二次覆盖率。</p>
+   <p>热处理的 20 分里，淬火开始时的覆盖率占 8 分，回火结束时的覆盖率和最低韧性各占 6 分。神剑要求两次覆盖率都达到 95%，最终韧性最低的一处也要达标。霞纹铁的目标是 65，霜蓝钢是 62，日耀钢是 70。</p>
+   <p class="test"><b>练习</b> 跳过热处理，这一项记 0 分，整局最高 80 分。以上均为虚构游戏读数。</p>
+  </div>
+ </article>
+ <h3>收藏和回放</h3>
+ <p>点顶部「收藏」，打开成品卡查看得分明细。「过程回放」可以播放、暂停，也可以跳到某个操作。回放按事件顺序重现操作，显示沙盘模拟时间。</p>
+ <p>本机浏览器保存当前一局和最近 12 件作品。每局保留最多 600 个关键事件，优先精简重复锤击。清除网站数据会清空记录，切换浏览器或设备不会同步。</p>
+ <p><a href="replays.html">V13 双局解说存档</a>　两局录像采用了当时的旧版规则。</p>
+</section>
+<section id="value">
+ <div class="overline">成品鉴定　/　试算</div>
+ <h2>这件作品值多少金币？</h2>
+ <p>选「韧性差一点」，把霞纹铁换成霜蓝钢，看看同样的 64 点韧性会得到什么评级。试算只改变这里的游戏数值，不影响工作台和存档。</p>
+ <div class="dataPanel assess">
+  <div class="examples" role="group" aria-label="估价示例">
+   <button type="button" data-example="weak">韧性差一点</button>
+   <button type="button" data-example="miss">回火覆盖不足</button>
+   <button type="button" data-example="thin">局部过薄</button>
+   <button type="button" data-example="peak">应力偏高</button>
+   <button type="button" data-example="perfect">神剑</button>
+  </div>
+  <div class="appraisal" aria-live="polite" aria-atomic="true">
+   <div class="verdict">
+    <div id="rating"></div>
+    <strong id="price"></strong>
+    <div id="subtotal" hidden></div>
+    <div id="distance"></div>
+   </div>
+   <div id="math"></div>
+  </div>
+  <div class="parameters">
+   <div class="conditions">
+    <label class="skip"><input type="checkbox" id="fused" checked>已融合</label>
+    <label class="skip"><input type="checkbox" id="cracked">有裂纹</label>
+   </div>
+   <label for="mean">残余应力均值 <small>目标 ≤ 7</small><output id="nMean"></output></label>
+   <input id="mean" type="range" min="0" max="100" step="0.1" value="5">
+   <label for="peak">残余应力峰值 <small>目标 ≤ 12</small><output id="nPeak"></output></label>
+   <input id="peak" type="range" min="0" max="100" step="0.1" value="12">
+   <label for="minThickness">最薄处 <small>目标 ≥ 80%</small><output id="nMinThickness"></output></label>
+   <input id="minThickness" type="range" min="70" max="200" step="0.1" value="88">
+   <label for="thickness">最厚处 <small>目标 ≤ 105%</small><output id="nThickness"></output></label>
+   <input id="thickness" type="range" min="70" max="200" step="0.1" value="99">
+   <label for="pairs">印记配对 <small>目标 5 对</small><output id="nPairs"></output></label>
+   <input id="pairs" type="range" min="0" max="5" value="5">
+  </div>
+  <div class="parameters">
+   <div class="conditions">
+    <strong>热处理</strong>
+    <label class="skip"><input type="checkbox" id="practice">练习 · 跳过热处理</label>
+   </div>
+   <div class="ores" role="group" aria-label="游戏材料与韧性目标">
+    <button type="button" data-goal="65" aria-pressed="true">霞纹铁 <b>65</b></button>
+    <button type="button" data-goal="62" aria-pressed="false">霜蓝钢 <b>62</b></button>
+    <button type="button" data-goal="70" aria-pressed="false">日耀钢 <b>70</b></button>
+   </div>
+   <label for="coverage">淬火开始覆盖率 <small>目标 ≥ 95%</small><output id="nCoverage"></output></label>
+   <input id="coverage" type="range" min="0" max="100" step="0.1" value="100">
+   <label for="temperCoverage">回火结束覆盖率 <small>目标 ≥ 95%</small><output id="nTemperCoverage"></output></label>
+   <input id="temperCoverage" type="range" min="0" max="100" step="0.1" value="100">
+   <label for="toughMin">最低韧性 <small id="toughTarget">目标 ≥ 65</small><output id="nToughMin"></output></label>
+   <input id="toughMin" type="range" min="0" max="100" step="0.1" value="64">
+  </div>
+ </div>
+ <p class="test capNote"><b>分数上限</b> 四项合计后四舍五入，再应用评分上限。未融合最高 59 分，练习最高 80 分，有裂纹或厚度不合格最高 84 分，应力或热处理未达标最高 94 分。同时触发多项时按最低上限计算。</p>
+ <table id="grades"><thead><tr><th>总分</th><th>品级</th><th>估价（金币）</th></tr></thead><tbody></tbody></table>
+ <a class="open" href="./#forge">回工坊试试</a>
+</section>
+<section id="data">
+ <div class="overline">已上线　/　材料实验</div>
+ <h2>同一温度，六种试样</h2>
+ <p>想观察温度变化，可以进入<a href="./?mode=lab">双试样实验</a>。实验独立显示摄氏温度，不参与沙盘的成品评分。</p>
+ <p>拖动温度滑杆，比较各试样在同一温度下的热学性质。导热率描述给定温度梯度下的传热能力。热扩散率还考虑密度和比热容，影响温度变化在试样中传播的快慢。</p>
+ <div class="dataPanel">
+  <label for="compare">对比温度 <output id="current">100 °C</output></label>
+  <input type="range" min="25" max="200" step="1" value="100" id="compare">
+  <div class="snap"><button>25 °C</button><button>100 °C</button><button>200 °C</button></div>
+  <table id="allData"><thead><tr><th>试样</th><th>导热率</th><th>比热容</th><th>热扩散率</th></tr></thead><tbody></tbody></table>
+  <p class="units">单位按列依次为 W/(m·K)、J/(kg·K)、mm²/s。色条按同一尺度比较导热率。</p>
+  <p id="origin"></p>
+ </div>
+ <h3>碳钢的原始数据点</h3>
+ <p>下表摘录文献 [1] 表 1 的三行导热率，单位 W/(m·K)。0 °C 数据只作为插值端点，互动范围为 25–200 °C。含碳量按质量分数表示。</p>
+ <table id="values"><thead><tr><th>含碳量</th><th>0 °C</th><th>100 °C</th><th>200 °C</th></tr></thead><tbody></tbody></table>
+ <p>100 °C 时，0.1% C 和 0.6% C 两个试样相差 11.2 W/(m·K)。但 0.5% C 样本的值又比 0.6% C 低 1.7。原作者绘图时假定了约 5% 的测量不确定度。两者的差小于这个量级，不能据此确定两种材料稳定的先后顺序。</p>
+ <p>高纯铁另用文献 [2] 表 78 的推荐值，不给它虚构一个精确含碳量。原表温度为 K，减去 273.15 换成 °C。导热率原单位为 W/(cm·K)，数值乘以 100。原表 373.2 K 处为 0.720，换算后约为 100 °C 时的 72.0 W/(m·K)。</p>
+ <h3>模型里哪些数值是估算？</h3>
+ <p>相邻温度点之间做线性插值，不在不同含碳量之间插值。五组碳钢共用结构钢近似值，密度取 7,850 kg/m³，比热容取 NIST TN 1681 式 5.6a [3]。高纯铁密度取 7,874 kg/m³，比热容采用 NIST 的固态铁 Shomate 方程，再按摩尔质量换算 [4–5]。</p>
+ <div class="formula">热扩散率 α = 导热率 k ÷ (密度 ρ × 比热容 c<sub>p</sub>)</div>
+ <p>例如，100 °C 时 0.1% C 试样的比热容约为 487.6 J/(kg·K)，导热率为 57.6 W/(m·K)，所以热扩散率约为 15.05 mm²/s。同温下所有碳钢的比热容相同，是共用模型带来的结果。</p>
+</section>
+<section id="validation">
+ <h2>怎样判断模拟可信到哪一步</h2>
+ <h3>1　固定条件，先看差异</h3>
+ <p>虚拟试样长 40 mm，沿长度分 20 段，左端温度可变，其余表面绝热。每 0.05 模拟秒按相邻节点间的热流更新温度。默认从 25 °C 开始，左端设为 180 °C，打开时已演算前 10 秒。图中颜色代表温度，不代表金属的外观。</p>
+ <p>默认两块试样第 10 秒的中心读数分别为 65.0 °C 和 57.5 °C。挑战区间围绕已知的 100 °C 数据点设置，90–110 °C 和连续 5 秒都是游戏规则。判定和首次到达记录采用屏幕显示的 0.1 °C 精度。</p>
+ <h3>2　把数据误差和数值误差分开</h3>
+ <p>只把 0.1% C 试样整条导热率曲线分别调低和调高 5%，保持其他输入不变，第 10 秒的中心温度从基准 65.0 °C 变为 63.1 °C 和 66.7 °C。这是敏感性分析，不是置信区间。</p>
+ <p>相同试样的两条曲线应完全重合，交换 A 和 B 后只交换标签。已检查 36 种有序组合。另对六种试样各运行恒温、先升后降、分段切换和线性升温四组 120 秒测试。对照 0.5 mm 网格、0.003125 秒步长的参考计算，中心温度最大偏差为 0.171 °C。这个数字反映网格差异，不能代表实物测量误差。绝热假设、接触条件及材料批次都可能让实物偏离游戏曲线。</p>
+ <h3>3　进入工业验证前还缺什么</h3>
+ <ul>
+  <li>记录每个试样的牌号、批次、成分报告、尺寸、状态、测温点和传感器校准记录。没有实测值的字段保留空白。</li>
+  <li>对照 ASTM E1461 和 E2585 的公开说明，核验热扩散率参考数据与仪器验证记录。比热容可对照 ASTM E1269 的独立量热数据 [6–8]。</li>
+  <li>保存独立批次作为验证集，逐个温度点报告偏差、最大误差、平均绝对误差和测量不确定度。按 NIST TN 1297 第 7 节列明来源与覆盖因子 [9]。预先确定用途和容差，再决定能否通过。</li>
+ </ul>
+ <p class="notice">当前版本可以比较试样的传热趋势。没有取得对应批次的实验报告，也未做工业认证。这里的温度计不输出制剑工艺窗口，沙盘分数不代表工业强度、韧性或实际残余应力。</p>
+</section>
+<section id="refs">
+ <h2>数据与方法来源</h2>
+ <ol>
+  <li><a href="https://www.journals.pan.pl/Content/124793/PDF/art02_int.pdf#page=6">Wyczółkowski、Strychalska 与 Bagdasaryan（2022）</a>，Archives of Thermodynamics 43(3)，第 34 页表 1 及第 35 页的不确定度假设。</li>
+  <li><a href="https://srd.nist.gov/JPCRD/jpcrdS1Vol3.pdf#page=377">Ho、Powell 与 Liley（1974）</a>，Thermal Conductivity of the Elements，表 78，高纯铁。</li>
+  <li><a href="https://nvlpubs.nist.gov/nistpubs/TechnicalNotes/NIST.TN.1681.pdf#page=143">NIST Technical Note 1681</a>，第 5.2.1 节，结构钢密度及比热容。</li>
+  <li><a href="https://webbook.nist.gov/cgi/cbook.cgi?ID=C7439896&amp;Mask=2#Thermo-Condensed">NIST Chemistry WebBook</a>，固态铁 298–700 K 的比热方程和摩尔质量。</li>
+  <li><a href="https://physics.nist.gov/cgi-bin/Star/compos.pl?matno=026">NIST Composition of Iron</a>，铁的参考密度。</li>
+  <li><a href="https://store.astm.org/standards/e1461">ASTM E1461-13(2022)</a>，闪光法测热扩散率。</li>
+  <li><a href="https://store.astm.org/standards/e2585">ASTM E2585-09(2022)</a>，闪光法测试实践与验证。</li>
+  <li><a href="https://store.astm.org/e1269-24.html">ASTM E1269-24</a>，差示扫描量热法测比热容。</li>
+  <li><a href="https://www.nist.gov/pml/nist-technical-note-1297/nist-tn-1297-7-reporting-uncertainty">NIST Technical Note 1297 §7</a>，不确定度报告。</li>
+ </ol>
+ <p>ASTM 部分采用标准公开摘要，仅用于确定验证工作范围。</p>
+ <a class="open" href="./?mode=lab">返回材料实验</a>
+</section>
+</main>
+</body></html>

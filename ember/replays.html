@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0e1014">
+<title>余烬工坊 · V13 双局解说</title>
+<link rel="stylesheet" href="replays.css">
+<script defer src="replays.js"></script>
+</head>
+<body data-take="0">
+<div class="wrap">
+<header>
+<svg class="mark" viewBox="0 0 38 34" aria-hidden="true" shape-rendering="crispEdges"><path fill="#ff7631" d="M13 1h3v4h-3zM6 5h3v2h2v3H8V8H6zm18 2h3V4h3v3h-2v3h-4zM18 4h3v6h-3zM2 13h34v4h-4v3h-6v3h-3v4h5v2h3v3H9v-3h3v-2h4v-4h-3v-2H8v-2H5v-2H2z"/><path fill="#ffd076" d="M1 12h35v3H1zM18 6h3v4h-3zm-5 21h4v2h-4z"/><path fill="#bb4619" d="M23 22h-4v4h4zm-8 8h16v2H15z"/></svg>
+<h1>双局解说</h1><span>V13 旧版录像</span>
+<a href="./">回工作台</a>
+</header>
+<main>
+<section class="choices" hidden role="group" aria-label="选择录像">
+<button type="button" class="take" aria-pressed="true" data-id="0">
+    <span class="num">01</span><strong>高分速通</strong><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="result"><b>99</b> 分<span class="dot"></span>用时 13.2 秒</span>
+    <span class="tag">节奏 96 分，快 25.4 秒</span></button>
+<button type="button" class="take" aria-pressed="false" data-id="1">
+    <span class="num">02</span><strong>机制满分</strong><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="result"><b>100</b> 分<span class="dot"></span>用时 38.6 秒</span>
+    <span class="tag">印记、对折、节奏全满</span></button>
+</section>
+<section class="movie" id="player" aria-label="录像播放器">
+<div class="stage">
+<video id="film" controls src="v13-speed.mp4" poster="v13-speed.jpg" preload="metadata" playsinline webkit-playsinline aria-label="高分速通录像"></video>
+<div id="fail" role="alert" hidden>视频暂时无法播放。请点下方的 MP4 链接直接观看。</div>
+
+</div>
+<div class="controls" hidden>
+<div id="chapters"><button type="button">印记</button><button type="button">对折</button><button type="button">节奏</button><button type="button">鉴定</button><button id="rate" title="切换正常速度与半速回看" type="button">1× 播放</button></div>
+<input id="seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="播放进度">
+<div class="row">
+<button type="button" id="play" title="播放或暂停（空格）">
+<svg viewBox="0 0 20 20" aria-hidden="true"><path id="playIcon" d="M4 2 18 10 4 18Z"/></svg><span id="label">播放</span></button>
+<button type="button" id="back" title="后退 5 秒" aria-label="后退 5 秒"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2 3 7l5 5M4 7h9a8 8 0 1 1-7.5 11"/><path d="M15 11h-4v4h2a2 2 0 1 1-2 3"/></svg></button>
+<button type="button" id="next" title="前进 5 秒" aria-label="前进 5 秒"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 2l5 5-5 5m4-5h-9a8 8 0 1 0 7.5 11"/><path d="M15 11h-4v4h2a2 2 0 1 1-2 3"/></svg></button>
+<span id="clock"><b id="now">00:00</b> / <span id="total">00:00</span></span>
+<button type="button" id="sound" aria-pressed="true" title="游戏音效" aria-label="游戏音效"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="wave" d="M16 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/><path class="silent" d="m16 9 6 6m0-6-6 6"/></svg></button>
+<button type="button" id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+</div>
+</div>
+</section>
+<section class="voice" aria-label="解说与原片">
+<div id="settings" hidden>
+<button type="button" id="voice" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4m4-7v10m4-14v18m4-14v10m4-7v4"/></svg><strong>普通话旁白</strong><span class="toggle" aria-hidden="true"><b></b></span></button>
+<p id="note" role="status">正在检查本机的普通话语音…</p>
+</div>
+<div class="archive">
+<p>两局均为 V13 自动操作实录。旧版按印记、对折和节奏计分，新版神剑还要看整坯的残余应力。</p>
+<nav aria-label="直接观看原片"><a href="v13-speed.mp4">速通 MP4</a><a href="v13-mastery.mp4">满分 MP4</a></nav>
+</div>
+<div class="shortcut" hidden><span><kbd>空格</kbd> 播放或暂停</span><span><kbd>←</kbd> <kbd>→</kbd> 跳转 5 秒</span><span><kbd>1</kbd> <kbd>2</kbd> 切换录像</span></div>
+</section>
+</main>
+<noscript>
+<section class="alt">
+<h2>第二局 · 机制满分</h2>
+<video controls src="v13-mastery.mp4" poster="v13-mastery.jpg" playsinline preload="none" aria-label="机制满分录像"></video>
+</section>
+</noscript>
+</div>
+
+</body></html>

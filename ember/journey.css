@@ -1,0 +1,121 @@
+#shelf{gap:6px;border-left:1px solid #3c414d;margin-left:6px;padding:0 12px 0 14px;color:#dfe2e9;font-size:15px;line-height:24px;align-self:center}
+#shelf i{width:16px;color:#efb678}#shelfCount{font:13px var(--mono);color:#ffb868}
+#quest{--face:#ffb762;display:flex;align-items:center;justify-content:space-between;gap:10px;background:linear-gradient(110deg,#252429,#1b202a);border-block:1px solid #383a44;padding:15px var(--pad);min-height:77px}
+#quest.back{--face:#7ed6ff;background:linear-gradient(110deg,#192936,#1b202a)}
+.qIntro{display:flex;flex-direction:column;gap:5px}
+.qLabel{display:flex;gap:7px;align-items:center;font-size:15px;font-weight:600;white-space:nowrap}
+#faceName{font-weight:600;color:var(--face);font-size:13px;line-height:20px;padding:0 6px;background:#101319bf;border:1px solid #44444d;border-radius:5px}
+#pairCount{font:600 15px var(--mono);color:var(--face)}
+#questHint{font-size:13px;color:#bdc3ce;line-height:1.4;white-space:nowrap}
+#seals,#missions,#cleared{display:flex;gap:7px;align-items:center}
+#seals button{--ink:#abb4c6;position:relative;width:clamp(39px,3.2vw,50px);height:45px;background:#14171f;border:1px solid #424755;border-radius:8px;padding:0 0 5px;display:flex}
+#seals canvas{width:24px;height:24px;image-rendering:pixelated;pointer-events:none}
+#seals button.on{border-color:var(--face);box-shadow:0 0 12px #ffc06614;background:#282631}
+#seals button.both{border-color:#6ae6b2;box-shadow:inset 0 0 14px #56e0ae1f;background:#1a3736}
+#seals button:before,#seals button:after{content:'';position:absolute;bottom:4px;width:22%;border-radius:3px;height:3px;background:#42495b}
+#seals button:before{right:53%}#seals button:after{left:53%}
+#seals button.frontLit:before{background:#ffb762}#seals button.backLit:after{background:#7ed6ff}
+#seals button.waiting{border-color:#f3d398;opacity:.7}
+#missions button,#cleared button{color:#e3e7f0;background:#2d323d;border:1px solid #444956;border-radius:8px;height:43px;line-height:1.25;gap:6px;padding:0 clamp(10px,1vw,16px);font-size:15px;font-weight:550}
+#missions i{width:17px;height:17px}
+#missions #turnFace i{color:var(--face)}
+#missions #foldGame i{color:#d2b3ff}
+#missions #beatGame i{color:#83cdff}
+#missions button.suggest,#cleared #nextRound{background:#ff944e;color:#1f1611;border-color:#ffb463}
+#missions button.suggest i{color:#211713!important}
+#missions button:active{transform:scale(.96)}
+#cleared{width:100%}
+#finishName{color:#fcd696;margin-right:auto}
+#main.completed .controls{opacity:.65}
+#main.completed .stage #scene{cursor:default}
+#main.completed .stage #hint{color:#fbd997}
+#quest.done>:not(#cleared){display:none}
+#main.busy .stage,#main.busy .controls,#main.busy .stats{pointer-events:none}
+@media(hover:hover){
+ #seals button:hover,#missions button:hover,#cleared button:hover{border-color:#ffba81;filter:brightness(1.25)}
+ #shelf:hover{color:white}
+}
+@media(max-width:1250px){
+ #quest{display:grid;grid-template-columns:1fr auto;gap:11px 10px;padding:13px var(--pad)}
+ .qIntro{grid-column:span 2;flex-direction:row;justify-content:space-between;align-items:center}
+ #seals{gap:6px}#seals button{width:clamp(36px,4vw,45px);height:40px}
+ #missions button{height:40px;padding:0 12px;font-size:14px}
+ #cleared{grid-column:span 2}
+}
+@media(max-width:1000px){
+ #shelf{font-size:14px;padding:0 8px;margin-left:2px}
+ #missions,#seals{gap:5px}#missions button{padding:0 8px}#missions i{width:15px;height:15px}
+ #quest{padding-inline:12px}
+}
+@media(min-width:801px) and (max-width:870px){
+ #missions i{display:none}
+ #rooms a{padding-inline:6px}
+ #shelfCount{display:none}
+}
+@media(min-width:721px) and (max-width:800px){
+ .clock i,#shelfCount,#rooms a:before{display:none}
+ #rooms a{padding:0 9px}#shelf{font-size:13px}
+ .clock{margin-right:2px}
+}
+@media(max-width:720px){
+ #shelf{flex:.88;line-height:24px;gap:6px}
+ #shelf i{height:15px;width:15px}
+ #seals{justify-content:space-between}
+ #missions button{padding:0 12px}
+ #rooms a{padding-inline:4px}
+ #quest{padding:12px 14px}
+}
+@media(max-width:560px){
+ #quest{--sideWidth:70px;grid-template-columns:minmax(0,1fr) var(--sideWidth);gap:10px;align-items:center}
+ #missions{display:contents}
+ #missions button{font-size:14px;height:39px;padding:0 7px;gap:5px}
+ #seals button{flex:1;max-width:60px;min-width:29px}
+ #seals{grid-column:1}
+ #missions #turnFace{grid-column:2;grid-row:2}
+ .qIntro{grid-column:1/-1;grid-row:1}
+ .qLabel{font-size:14px;gap:5px}#questHint{font-size:12px}#pairCount{font-size:14px}
+ #missions #foldGame,#missions #beatGame{grid-row:3;grid-column:1/-1;width:calc(50% - 5px)}
+ #missions #beatGame{justify-self:end}
+ #cleared{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+ #finishName{grid-column:1/-1;font-size:15px}
+}
+@media(max-width:380px){
+ #quest{--sideWidth:64px;gap:8px;padding:10px}
+ #questHint{font-size:11px;white-space:normal;text-align:right}
+ #faceName{font-size:12px}#pairCount{font-size:13px}
+ #rooms a:before{display:none}
+ #missions button i{width:14px}
+}
+.dialogBody a {color:#ffb16c;text-underline-offset:4px}
+.solid{background:#141820;padding:12px var(--pad);border-bottom:1px solid #313743;font-size:13px;color:#acb6c7}
+.solidHead,.solidLegend,.solidBody,.solidRead{display:flex;align-items:center;gap:10px}
+.solidHead strong{font-size:15px;color:#eff3ff}
+#upperFace{color:#ffbc72}
+.solid.back #upperFace{color:#81d6ff}
+#showSide{margin-left:auto;background:#282e39;border:1px solid #444d5c;color:#e2eaf7;padding:5px 13px;border-radius:7px;min-width:68px}
+#showSide[aria-pressed=true]{background:#16373a;border-color:#60cfca;color:#83fff1}
+#shapeInfo{width:30px;height:30px}
+.solidBody{gap:20px;margin:8px 0}
+.solidPlot{position:relative;flex:1;height:57px;border-radius:6px;background:#0c1119;overflow:hidden;border:1px solid #2a3341}
+#solidTrace,#solidPoint{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#solidPoint{opacity:0;cursor:ew-resize;touch-action:pan-y}
+.solidPlot:focus-within{outline:1px solid #8adedb}
+.solidRead{justify-content:space-between;gap:clamp(12px,2vw,32px)}
+.solidRead b,.solidLegend b{font:600 14px var(--mono);color:#d8e1f0}
+.solidRead b{display:block;margin-top:5px;font-size:16px;min-width:6.1ch}
+.solidLegend{justify-content:space-between}
+#partNow{color:#7debd1}
+@media(max-width:1090px){
+ .solidBody{flex-direction:column;gap:7px;align-items:stretch}
+ .solidPlot{flex:auto;height:50px}
+ .solidRead{gap:6px}
+ .solidRead b{font-size:14px}
+ .solidLegend{border-top:1px solid #2a3341;padding-top:7px}
+}
+@media(max-width:560px){
+ .solid{padding:9px 12px;font-size:12px}
+ .solidHead{gap:7px}.solidHead strong{font-size:14px}
+ .solidLegend b{font-size:12px}
+ .solidRead b{font-size:13px}
+ #showSide{min-height:34px}
+}
