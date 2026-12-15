@@ -63,10 +63,12 @@ window.Panorama=(()=>{
   $('#panEmpty').hidden=!!all.length
   labels.replaceChildren();ink.replaceChildren()
   sheet.onclick=sheet.onpointermove=null
-  if(!all.length)return
-  const cross=tall?W:height,center=cross/2
-  const amp=tall?Math.min(14,W*.026):Math.min(height*.073,38)
-  const breadth=tall?Math.min(6,W*.012):clamp(height*.021,4,13)
+  if(!all.length){scope.update([]);return}
+  const glass=scope.open
+  const cross=tall?W:height
+  const center=glass?(tall?(W<355?22:30):height<315?27:Math.min(138,height*.235)):cross/2
+  const amp=glass?(tall?4:Math.min(height*.023,14)):tall?Math.min(14,W*.026):Math.min(height*.073,38)
+  const breadth=glass?(tall?Math.min(5,W*.011):clamp(height*.013,3.3,9)):tall?Math.min(6,W*.012):clamp(height*.021,4,13)
   const curve=u=>center+amp*(.81*Math.sin(u*9.6-.7)+.19*Math.cos(u*15.2))
   const xy=(along,across)=>tall?[across,top+along]:[along,top+across]
   const point=(u,offset=0)=>xy(pad+length*u,curve(u)+offset)
@@ -98,15 +100,44 @@ window.Panorama=(()=>{
    spots.set(e,[x,y])
    svg+=dot(x,y,tall?1.5:2,colors[e.k],'#fff9ed',.5)
   }
+  if(!glass)scope.update(all,spots,tall,top,W,H,center,breadth,amp)
   for(const u of [0,1]){
    const [x,y]=point(u)
    svg+=dot(x,y,5,'#fffdf5','#8b6937',1.3)+dot(x,y,2.5,'#9b6838')
    const stamp=document.createElement('div')
    stamp.className='panEnd';stamp.textContent=u?'2026 年':'前 3000 年'
-   stamp.style.left=(tall?x:u?W-pad/2:pad/2)+'px'
+   stamp.style.left=(tall?(glass?53:x):u?W-pad/2:pad/2)+'px'
    stamp.style.top=(y+(tall?(u?20:-20):0))+'px'
    if(!tall)stamp.textContent=u?'2026':'前3000'
    ink.append(stamp)
+  }
+  if(glass){
+   // Keep the entire ribbon visible alongside the lens, including the magnified dots.
+   const guides=groups(all,Math.max(2,Math.floor(length/(tall?68:155))))[0]
+   const tiles=['giza','athens','changan','baghdad','frigate','liberty','pudong']
+   if(tall||height>=365)guides.forEach((e,i)=>{
+    const [x,y]=spots.get(e)
+    const u=(i+.5)/guides.length
+    const X=tall?center+51:pad+u*length,Y=tall?top+pad+u*length:top+34
+    svg+='<g class="guideWire">'+stroke('M'+x+','+y+' Q'+(tall?x+20:X)+' '+(tall?Y:y-18)+' '+(tall?X-5:X)+' '+(tall?Y:Y+23),colors[e.k],1,.7)
+    svg+=dot(x,y,3.3,colors[e.k],'white',1)+'</g>'
+    const guide=document.createElement('div')
+    guide.className='lensGuide';guide.dataset.anchor=e.id
+    guide.innerHTML='<time>'+esc(short(e.year,e.approx))+'</time>'+esc(briefs[e.uid]||e.title)
+    guide.style.cssText='left:'+X+'px;top:'+Y+'px;--tone:'+inks[e.k]
+    labels.append(guide)
+   })
+   const artCount=tall?Math.max(2,Math.floor(length/170)):Math.max(3,Math.floor(W/230))
+   if(tall||height>=315)for(let i=0;i<artCount;i++){
+    const tile=document.createElement('img')
+    tile.alt='';tile.src=Plates.url(tiles[Math.round(i*(tiles.length-1)/(artCount-1))])
+    const u=(i+.5)/artCount
+    tile.style.cssText='width:'+(tall?W*.24:W/artCount*.87)+'px;height:'+(tall?77:height*.28)+'px;top:'+(top+(tall?pad+u*length:height*.68))+'px;left:'+(tall?W*.853:W*u)+'px'
+    ink.append(tile)
+   }
+   ink.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 '+W+' '+H+'">'+svg+'</svg>')
+   scope.update(all,spots,tall,top,W,H,center,breadth,amp)
+   return
   }
   const count=Math.max(1,Math.ceil(page.length/2))
   const width=tall?Math.floor(W/2-amp-4*breadth-20):Math.min(200,Math.floor(room/count-10))
@@ -202,7 +233,8 @@ window.Panorama=(()=>{
   root.classList.toggle('panoramic',on)
   shortMap.setAttribute('aria-pressed',String(on))
   longMap.setAttribute('aria-pressed',String(!on))
-  $('#panPager').hidden=$('#panNote').hidden=!on
+  $('#panPager').hidden=$('#scopeSwitch').hidden=!on
+  if(!on)scope.close()
   if(write)history.replaceState(null,'',on?'#overview':'#world')
   refreshRegions(M,true)
   if(on)render()
@@ -211,19 +243,222 @@ window.Panorama=(()=>{
  // A deliberate one-finger swipe changes labels, never the time scale.
  let swipe=null
  sheet.addEventListener('touchstart',e=>{
-  swipe=e.touches.length===1?e.touches[0]:null
+  swipe=!scope.open&&e.touches.length===1?e.touches[0]:null
  },{passive:true})
  sheet.addEventListener('touchcancel',()=>{swipe=null})
  sheet.addEventListener('touchend',e=>{
   const start=swipe
   swipe=null
-  if(!start||!active||e.touches.length||pages.length<2)return
+  if(!start||!active||scope.open||e.touches.length||pages.length<2)return
   const end=e.changedTouches[0]
   const dx=end.clientX-start.clientX,dy=end.clientY-start.clientY
   if(Math.abs(dx)<Math.max(48,Math.abs(dy)*1.6))return
   if(e.cancelable)e.preventDefault()
   change(index+(dx<0?1:-1))
  },{passive:false})
+ // The lens reads the full filtered sequence, independently of the overview's title groups.
+ const scope=(()=>{
+  const box=$('#scope'),items=$('#scopeItems'),toggle=$('#scopeSwitch'),nav=$('#scopeNav')
+  const slider=$('#scopeRange'),band=$('#scopeBand'),marks=$('#scopeMarks')
+  const back=$('#scopeBack'),forward=$('#scopeForward')
+  let data=[],axis=[],wires=[],vertical,top,w,h,width,height,capacity,rows,columns
+  let focus=-1,first=-1,drag=null,frameId=0,pending=0,rail,extent
+  const aim=document.createElement('div')
+  aim.id='scopeAim'
+  sheet.append(aim)
+  function update(all,spots,tall,start,W,H,center,breadth,amp){
+   const anchor=data[focus]
+   data=all
+   toggle.disabled=!data.length
+   if(!data.length){focus=-1;close();return}
+   vertical=tall;top=start;w=W;h=H;rail=center;extent=amp+breadth*3.1+4
+   axis=data.map(e=>spots.get(e)[vertical?1:0])
+   if(anchor)focus=data.reduce((i,e,j)=>e.id===anchor.id||Math.abs(e.t-anchor.t)<Math.abs(data[i].t-anchor.t)?j:i,0)
+   if(!box.hidden){
+    wires=ink.querySelectorAll('.guideWire')
+    layout()
+   }
+  }
+  function layout(){
+   stop()
+   const room=h-top,compact=room<315||w<360
+   const row=compact?30:w<600?34:36
+   const head=compact?34:41
+   // Leave the region filters and both map controls outside the viewing glass.
+   width=Math.floor(vertical?Math.min(w-rail-extent-16,Math.max(660,w*.80)):Math.min(w-20,Math.max(640,w*.61)))
+   columns=Math.max(1,Math.floor((width-18)/(compact?263:300)))
+   const goal=innerHeight*w*.345/width
+   rows=Math.max(1,Math.floor((Math.min(vertical?room-64:room-rail-extent-16,goal+row*.55)-head-12)/row))
+   rows=Math.min(rows,Math.ceil(data.length/columns))
+   capacity=rows*columns
+   height=rows*row+head+12
+   box.style.cssText='width:'+width+'px;height:'+height+'px;--rows:'+rows+';--cols:'+columns+';--bar:'+head+'px'
+   box.classList.toggle('narrow',width/columns<372)
+   box.classList.toggle('mini',width/columns<297)
+   box.classList.toggle('compact',compact)
+   slider.max=data.length-1
+   marks.innerHTML=data.map((e,i)=>'<i style="left:'+((i+.5)/data.length*100)+'%;background:'+colors[e.k]+'"></i>').join('')
+   first=-1
+   show(focus)
+  }
+  function nearestIndex(at){
+   let lo=0,hi=axis.length-1
+   while(lo<hi){
+    const mid=(lo+hi)>>1
+    if(at>(axis[mid]+axis[mid+1])/2)lo=mid+1
+    else hi=mid
+   }
+   return lo
+  }
+  function show(i){
+   focus=clamp(i,0,data.length-1)
+   const begin=clamp(focus-Math.floor(capacity/2),0,Math.max(0,data.length-capacity))
+   const end=Math.min(data.length,begin+capacity)
+   const x=vertical?(w+rail+extent-width)/2:clamp(axis[focus]-width/2,8,w-width-8)
+   const y=vertical?clamp(axis[focus]-height/2,top+32,h-height-32):top+(h-top+rail+extent-height)/2
+   const low=axis[begin]-5,span=axis[end-1]+5-low
+   aim.style.cssText='left:'+(vertical?rail-extent:low)+'px;top:'+(vertical?low:top+rail-extent)+'px;width:'+(vertical?extent*2:span)+'px;height:'+(vertical?span:extent*2)+'px'
+   if(vertical)for(const [i,node] of Array.from(labels.children).entries()){
+    const q=parseFloat(node.style.top)
+    wires[i].style.visibility=node.style.visibility=q>y-26&&q<y+height+26?'hidden':''
+   }
+   box.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0)'
+   slider.value=focus
+   const e=data[focus]
+   slider.setAttribute('aria-valuetext',short(e.year,e.approx)+' '+e.title)
+   if(first!==begin){
+    first=begin
+    const a=data[first],b=data[end-1]
+    $('#scopeYears').textContent=short(a.year,a.approx)+(a.year===b.year?'':' — '+short(b.year,b.approx))
+    $('#scopeTotal').textContent=(end-first)+' 件'
+    band.style.left=100*first/data.length+'%'
+    band.style.width=100*(end-first)/data.length+'%'
+    back.disabled=!first;forward.disabled=end===data.length
+    // Reuse the buttons as the magnified interval moves, including during touch drags.
+    while(items.childElementCount>end-first)items.lastChild.remove()
+    for(let j=first;j<end;j++){
+     let btn=items.children[j-first]
+     if(!btn){
+      btn=document.createElement('button')
+      btn.innerHTML='<time></time><i></i><span></span><small></small>'
+      items.append(btn)
+     }
+     const v=data[j]
+     btn.dataset.lens=v.id
+     btn.style.setProperty('--hue',inks[v.k])
+     btn.children[0].textContent=short(v.year,v.approx)
+     btn.children[2].textContent=v.title
+     btn.children[3].textContent=names[v.k]
+     btn.setAttribute('aria-label',names[v.k]+' '+short(v.year,v.approx)+' '+v.title)
+    }
+   }
+   items.querySelector('[aria-current]')?.removeAttribute('aria-current')
+   items.children[focus-first].setAttribute('aria-current','true')
+  }
+  function close(){
+   if(box.hidden)return
+   stop()
+   box.hidden=nav.hidden=true
+   root.classList.remove('magnifying')
+   toggle.setAttribute('aria-pressed','false')
+   if(active&&data.length)render()
+  }
+  function open(){
+   if(!active||!data.length)return
+   filters.hidden=true;hideSearch()
+   if(focus<0){
+    focus=data.findIndex(e=>e.id===selected)
+    if(focus<0)focus=nearestIndex(vertical?(h+top)/2:w/2)
+   }
+   box.hidden=nav.hidden=false
+   root.classList.add('magnifying')
+   toggle.setAttribute('aria-pressed','true')
+   render()
+  }
+  toggle.onclick=()=>box.hidden?open():close()
+  $('#scopeClose').onclick=()=>{close();toggle.focus({preventScroll:true})}
+  function step(dir){
+   show(first+Math.floor(capacity/2)+dir*capacity)
+  }
+  back.onclick=()=>step(-1)
+  forward.onclick=()=>step(1)
+  slider.oninput=()=>show(+slider.value)
+  function read(btn){
+   const e=data.find(v=>v.id===+btn.dataset.lens)
+   if(!e)return
+   selected=e.id
+   items.querySelector('[aria-current]')?.removeAttribute('aria-current')
+   btn.setAttribute('aria-current','true')
+   detail(e)
+  }
+  // The intersection with the overview axis is the only coordinate that affects time.
+  function along(e){return vertical?e.clientY:e.clientX}
+  function start(e){
+   if(box.hidden||!e.isPrimary||e.button!==0||e.target.closest('#scopeClose'))return
+   if(!filters.hidden){filters.hidden=true;return}
+   const surface=e.currentTarget
+   const rect=sheet.getBoundingClientRect()
+   const origin=vertical?rect.top:rect.left
+   const p=along(e)-origin
+   const inside=surface===box
+   const guide=e.target.closest('.lensGuide')
+   const button=e.target.closest('[data-lens]')
+   drag={id:e.pointerId,p,origin,offset:inside?axis[focus]-p:0,button,moved:!inside}
+   surface.setPointerCapture(e.pointerId)
+   if(!inside){
+    if(guide){show(data.findIndex(v=>v.id===+guide.dataset.anchor));drag.offset=axis[focus]-p}
+    else show(nearestIndex(p))
+   }
+  }
+  function move(e){
+   if(!drag||drag.id!==e.pointerId)return
+   const p=along(e)-drag.origin
+   if(!drag.moved&&Math.abs(p-drag.p)<5)return
+   drag.moved=true
+   box.classList.add('moving')
+   const edge=vertical?h:w
+   pending=nearestIndex(p<=(vertical?top:0)+12?-Infinity:p>=edge-12?Infinity:p+drag.offset)
+   if(!frameId)frameId=requestAnimationFrame(flush)
+  }
+  function flush(){
+   frameId=0
+   if(!box.hidden&&focus!==pending)show(pending)
+  }
+  function stop(){
+   cancelAnimationFrame(frameId);frameId=0;drag=null
+   box.classList.remove('moving')
+  }
+  function end(e){
+   if(!drag||drag.id!==e.pointerId)return
+   const click=!drag.moved&&drag.button
+   if(frameId){cancelAnimationFrame(frameId);flush()}
+   stop()
+   if(click)read(click)
+  }
+  for(const surface of [sheet,box]){
+   surface.addEventListener('pointerdown',start)
+   surface.addEventListener('pointermove',move)
+   surface.addEventListener('pointerup',end)
+   surface.addEventListener('pointercancel',stop)
+   surface.addEventListener('lostpointercapture',stop)
+   surface.addEventListener('click',e=>{
+    if(box.hidden||e.target.closest('#scopeClose'))return
+    e.stopPropagation()
+    const btn=e.target.closest('[data-lens]')
+    if(e.detail===0&&btn)read(btn)
+   },true)
+  }
+  function key(e){
+   if(e.key==='Escape'){close();toggle.focus();return}
+   if(e.key==='PageUp'||e.key==='PageDown'){
+    e.preventDefault();step(e.key==='PageUp'?-1:1);return
+   }
+   const pos={ArrowLeft:focus-1,ArrowUp:focus-1,ArrowRight:focus+1,ArrowDown:focus+1,Home:0,End:data.length-1}[e.key]
+   if(pos!=null){e.preventDefault();show(pos)}
+  }
+  return {get open(){return !box.hidden},close,update,key}
+ })()
+
  shortMap.onclick=()=>switchTo(true)
  longMap.onclick=()=>switchTo(false)
  $('#panNext').onclick=()=>change(index+1)
@@ -236,7 +471,9 @@ window.Panorama=(()=>{
  }
  window.addEventListener('hashchange',route)
  return {get active(){return active},route,leave(){switchTo(false)},refilter(){if(active){index=0;render()}},
+  get magnifying(){return scope.open},
   key(e){
+   if(scope.open){scope.key(e);return}
    if(['ArrowLeft','ArrowRight'].includes(e.key)){
     e.preventDefault();change(index+(e.key==='ArrowRight'?1:-1))
    }

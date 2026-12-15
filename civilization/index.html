@@ -7,7 +7,7 @@
 <meta name="description" content="沿自上而下蜿蜒的时间线，体验中国、欧洲、印度、埃及、巴格达、明治日本、美国与苏联的历史故事和同期对照。">
 <title>文明长卷 · 世界历史地图与故事集</title><link rel="stylesheet" href="atlas.css?v=20261215e"><link rel="stylesheet" href="collections.css">
 <link rel="stylesheet" href="periods.css"><link rel="stylesheet" href="events.css?v=20261215e">
-<link rel="stylesheet" href="panorama.css?v=20261215f">
+<link rel="stylesheet" href="panorama.css?v=20261215g">
 <link rel="icon" href="mark.svg">
 
 </head>
@@ -39,6 +39,14 @@
   <div id="panNodes"></div>
   <div id="panEmpty" hidden>当前筛选下没有大事件<button data-action="all">显示全部</button></div>
  </section>
+ <section id="scope" aria-label="望远镜" hidden>
+  <div id="scopeHandle">
+   <span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1v16M1 9h16M6 4l3-3 3 3M6 14l3 3 3-3M4 6L1 9l3 3M14 6l3 3-3 3"/></svg>拖动</span>
+   <strong id="scopeYears"></strong><small id="scopeTotal"></small>
+   <button id="scopeClose" aria-label="关闭望远镜">×</button>
+  </div>
+  <div id="scopeItems"></div>
+ </section>
  <div class="toolbar float" id="tools">
   <div id="civs"></div><button id="regionMenu" data-action="regions">地区</button><span class="separator"></span><button data-action="filter" id="filter"><i data-i="filter"></i><span>筛选</span></button>
   <div id="filters" class="float" hidden></div>
@@ -68,7 +76,17 @@
   <span class="separator"></span>
   <button aria-label="回到卷首" data-action="reset" title="回到卷首"><i data-i="fit"></i></button>
  </div>
- <span id="panNote" hidden>按事件疏密排布 · 点标题读详情</span>
+ <div id="scopeNav" hidden>
+  <button id="scopeBack" aria-label="查看前一段">‹</button>
+  <div id="scopeScale">
+   <div id="scopeMarks"></div><div id="scopeBand"></div>
+   <input type="range" id="scopeRange" min="0" step="1" aria-label="望远镜位置">
+  </div>
+  <button id="scopeForward" aria-label="查看后一段">›</button>
+ </div>
+ <button id="scopeSwitch" hidden aria-label="望远镜" aria-controls="scope" aria-pressed="false" title="拖动望远镜，展开沿途的事件">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 12 15-9 3 7-16 6zM17 4l3 6M9 9l2 5M13 14l-5 7m5-7 5 7M2 12l2 5"/></svg>望远镜
+ </button>
 </footer>
 <div id="backdrop" hidden></div>
 <section id="panel" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="panelTitle"></section>
@@ -144,8 +162,8 @@
 <script src="arcs.js"></script>
 <script src="modern-stories.js"></script>
 <script src="plates.js?v=20261215e"></script>
-<script src="atlas.js?v=20261215f"></script>
+<script src="atlas.js?v=20261215g"></script>
 <script src="event-reader.js?v=20261215e"></script>
 <script src="chapter.js?v=20261215f"></script>
-<script src="panorama.js?v=20261215f"></script>
+<script src="panorama.js?v=20261215g"></script>
 </body></html>
