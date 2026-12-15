@@ -1268,6 +1268,8 @@ document.addEventListener('click',e=>{
  if(id!=null){
   let ev=records[+id]
   if(btn.dataset.perspective!=null)ev=perspective(ev,+btn.dataset.perspective)
+  const stage=EraLibrary.forEvent(ev)
+  if((results.contains(btn)||!ev.major)&&window.Episodes?.launchAt?.(stage,ev.id,true))return
   if(!ev.major){hideSearch();locate(ev);return}
   if(results.contains(btn)){hideSearch();locate(ev);detail(ev)}
   else detail(ev,context)

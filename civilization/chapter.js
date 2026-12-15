@@ -429,7 +429,7 @@ C.addEventListener('pointermove',e=>{
   fit(s,drag.anchor-((a.x+b.x)/2-L-X*.5)*s/X,true);return
  }
  const dx=a.x-drag.a.x,dy=a.y-drag.a.y
- if(!drag.moved&&Math.hypot(dx,dy)<5)return
+ if(!drag.moved&&Math.hypot(dx,dy)<(drag.a.touch?10:5))return
  drag.moved=true
  if(drag.hit?.card&&!drag.ignore){
   const h=drag.hit
@@ -446,9 +446,7 @@ function lift(e){
   const same=all.filter(m=>m.state===n.state&&(m.year===n.year||story&&Math.abs(xOf(m.year)-xOf(n.year))<(story.era&&drag.a.touch?15:8)&&points.has(m.id)))
   if(!drag.hit.card&&same.length>1)dialog(n.state+' · 相邻节点',same.map(nodeRow).join(''))
   else {
-   const deep=story?.era&&window.Episodes?.at(story.era,n.worldID)
-   if(deep)window.Episodes.launch(deep.id)
-   else choose(n.id)
+   if(!window.Episodes?.launchAt?.(story?.era,n.worldID))choose(n.id)
   }
  }else if(tap&&!drag.hit&&pins.size){pins.clear();notice('已解除固定');request()}
  gestures.delete(e.pointerId);initDrag(true)
@@ -468,7 +466,8 @@ rail.onpointerdown=e=>{rail.setPointerCapture(e.pointerId);const b=rail.getBound
 rail.onpointermove=e=>{if(rail.hasPointerCapture(e.pointerId))seek(e)}
 rail.onpointerup=()=>fit(Math.round(goal),Math.round(center-(Math.round(goal)-1)/2)+(Math.round(goal)-1)/2)
 function nodeRow(n){
- return '<button class="wrow" data-node="'+n.id+'"><span style="--ink2:'+color(n.state)+'">'+n.state+'</span><strong>'+esc(n.title)+'</strong><small>'+esc(n.date)+'</small></button>'
+ const expand=window.Episodes?.at(story?.era,n.worldID)
+ return '<button class="wrow" data-node="'+n.id+'"><span style="--ink2:'+color(n.state)+'">'+n.state+'</span><strong>'+esc(n.title)+(expand?' ↗':'')+'</strong><small>'+esc(n.date)+'</small></button>'
 }
 function groupRow(g){
  const s=G[g]
@@ -596,7 +595,7 @@ function route4(){
   const entry=reader.byId.get(key),parent=reader.parentPage(entry)
   if(!live()||story?.era!==parent&&!(history.state?.fromEra?.startsWith("#story/")&&story?.id===history.state.fromEra.split("/")[1])){
    activate(EraLibrary.read(parent))
-   enter(entry.ref,parent.key)
+   enter(history.state?.landing?.split('/')[2]||entry.ref,parent.key)
   }
   if(!modal.hidden)hidePop()
   reader.open(entry,Number(id||1)-1,story?.era||parent,fragment(book,selected))
@@ -609,7 +608,7 @@ function route4(){
  if(type==='era'&&EraLibrary.entries.has(key)){
   activate(EraLibrary.read(EraLibrary.entries.get(key)))
   enter(id,key)
-  if(id&&N[id]&&small()&&!reader?.at(story.era,N[id].worldID))sheet(true)
+  if(id&&N[id]&&small())sheet(true)
   return
  }
  if(type==='periods'){leave();EraLibrary.directory();return}
@@ -640,7 +639,7 @@ function enter(id,g){
  root.hidden=false
  for(const el of document.querySelectorAll('body>header,body>footer,body>main'))el.inert=true
  if(!Object.hasOwn(N,id)){id=selected;g=book}
- modal.hidden=true;shade.hidden=true;hint.hidden=true;layout();choose(id,g,false,false)
+ modal.hidden=true;shade.hidden=true;hint.hidden=true;choose(id,g,false,false);layout()
 }
 function leave(){
  if(!live())return
@@ -712,7 +711,11 @@ root.addEventListener('click',e=>{
  if(d.regionIndex!=null){choosePeriod(+d.regionIndex);return}
  if(d.read){openStory(d.read,d.ref||'');return}
  if(d.overview){gotoNode(d.ref,d.overview);return}
- if(d.node){choose(d.node);return}
+ if(d.node){
+  const n=N[d.node]
+  if(n&&window.Episodes?.launchAt?.(story?.era,n.worldID))return
+  choose(d.node);return
+ }
  if(d.state){trackChoice(d.state);if(!root.classList.contains('reading'))notice(focus?'聚焦'+focus+' · 再点一次显示全部':'已显示全部线索');return}
  if(d.person4){person(d.person4);return}
  if(d.tab){index(d.tab);return}

@@ -13,7 +13,25 @@ const concise=n=>{
 }
 const state={entry:null,trail:[],under:'',i:0,focus:-1,zoom:1}
 const openNow=()=>room.open
-const at=(p,id)=>p?.eventById?.get(id)
+const branchToggle=$('#evBranchToggle'),branchMenu=$('#evBranchMenu')
+function branches(open){
+ branchToggle.setAttribute('aria-expanded',String(open))
+ branchMenu.hidden=!open
+ if(open)branchMenu.scrollTop=0
+}
+function branchIndex(e){
+ if(!branchToggle||!branchMenu)return
+ branches(false)
+ const links=Object.entries(e.children)
+ branchToggle.hidden=!links.length
+ branchToggle.textContent='分支 '+links.length+' ▴'
+ branchMenu.innerHTML=links.map(([k,id])=>{
+  const n=e.nodes[k],child=byId.get(id)
+  return '<button data-child="'+id+'" data-index="'+k+'" style="--hue:'+hues[n.track]+'"><small>'+esc(n.date)+' · '+esc(e.tracks[n.track])+'</small><strong>'+esc(child.title)+' ↗</strong></button>'
+ }).join('')
+}
+const pointAt=(p,id)=>p?.eventById?.get(id)
+const at=(p,id)=>pointAt(p,id)?.e
 const all=[]
 for(const raw of window.EventChapters){
  const book=raw.book?window.StoryShelf.books[raw.book]:null
@@ -30,7 +48,7 @@ for(const raw of window.EventChapters){
   e.places.push({p,anchor})
   p.eventById??=new Map()
   if(p.eventById.has(anchor.id))throw Error('Duplicate anchor '+period+' '+a)
-  p.eventById.set(anchor.id,e)
+  p.eventById.set(anchor.id,{e,i:0})
   if(!(p.events??=[]).includes(e))p.events.push(e)
  }
  for(const key of raw.views||[]){
@@ -71,6 +89,43 @@ const family=roots=>{
 }
 all.sort((a,b)=>a.year-b.year)
 for(const p of EraLibrary.entries.values())p.events?.sort((a,b)=>a.year-b.year)
+// A period can quote several scenes from the same chapter. The ribbon
+// represents the whole chapter, but a dated pin should open that exact scene.
+// Keep curated child-story links ahead of matches to their parent.
+for(const p of EraLibrary.entries.values()){
+ const stories=p.events||[]
+ if(!stories.length)continue
+ p.eventById??=new Map()
+ const years=new Map()
+ for(const e of stories)e.nodes.forEach((n,i)=>{
+  if(!years.has(n.year))years.set(n.year,[])
+  years.get(n.year).push({e,i,n})
+ })
+ for(const x of p.row){
+  const anchor=pointAt(p,x.id)
+  const matches=(years.get(x.year)||[]).filter(({e,i,n})=>
+   x.code==='scene-'+p.key+'-'+e.id+'-'+i ||
+   (x.detail&&n.text===x.detail)||n.title===x.title)
+  if(!matches.length)continue
+  const score=({e,i,n})=>Number(x.code==='scene-'+p.key+'-'+e.id+'-'+i)*4+
+   Number(n.title===x.title)*2+Number(n.text===x.detail)
+  matches.sort((a,b)=>score(b)-score(a))
+  const {e,i}=anchor?(matches.find(m=>m.e===anchor.e)||anchor):matches[0]
+  p.eventById.set(x.id,{e,i})
+ }
+}
+function launchAt(p,id,fromMap=false){
+ const point=pointAt(p,id)
+ if(!point)return false
+ const {e,i}=point
+ if(fromMap){
+  // On close, keep the selected record in the region the reader searched.
+  const landing='#era/'+p.key+'/'+ref(p.row.find(x=>x.id===id))
+  history.pushState({landing},'','#event/'+e.id+'/'+(i+1))
+  window.resumeEra()
+ }else launch(e.id,i)
+ return true
+}
 const info=e=>e.tracks.length+' 条线索 · '+e.nodes.length+' 节'
 const button=(e,inner,cls,i=0)=>'<button class="'+cls+'" data-eventstory="'+e.id+'" data-beat="'+i+'" aria-haspopup="dialog">'+inner+'</button>'
 const captions={
@@ -86,8 +141,8 @@ function ribbons(p,book){
  return p?.events||(book==='us'?['economy','subprime','covid'].map(k=>byId.get(k)).filter(Boolean):[])
 }
 function link(p,id){
- const e=at(p,id)
- return e?button(e,'<i>'+icon('threads')+'</i><span>展开大事 · '+esc(e.title)+'<small>'+info(e)+'</small></span><b>↗</b>','evRead'):''
+ const {e,i}=pointAt(p,id)||{}
+ return e?button(e,'<i>'+icon('threads')+'</i><span>展开大事 · '+esc(e.title)+'<small>'+info(e)+'</small></span><b>↗</b>','evRead',i):''
 }
 function directory(p){
  const list=p?p.events:all
@@ -99,9 +154,9 @@ function results(q,p){
  const matches=[]
  for(const e of list){
   const direct=e.hit.includes(term),j=direct?0:e.words.findIndex(t=>t.includes(term))
-  if(j>=0)matches.push({direct,e,j})
+  if(j>=0)matches.push({rank:e.title.toLowerCase()===term?4:e.title.toLowerCase().startsWith(term)?3:direct?2:1,direct,e,j})
  }
- return matches.sort((a,b)=>Number(b.direct)-Number(a.direct)).slice(0,p?6:4).map(({e,j,direct})=>button(e,'<span>大事详读</span><strong>'+esc(e.title)+(direct?'':' · '+esc(e.nodes[j].title))+'</strong><small>↗</small>','evMatch',j)).join('')
+ return matches.sort((a,b)=>b.rank-a.rank||a.e.title.length-b.e.title.length).slice(0,p?6:4).map(({e,j,direct})=>button(e,'<span>大事详读</span><strong>'+esc(e.title)+(direct?'':' · '+esc(e.nodes[j].title))+'</strong><small>↗</small>','evMatch',j)).join('')
 }
 function launch(id,i=0){
  const e=byId.get(id)
@@ -123,7 +178,7 @@ function descend(id,index=state.i){
  window.resumeEra()
 }
 function parentPage(entry){
- const origin=history.state?.fromEra
+ const origin=history.state?.fromEra||history.state?.landing
  if(origin?.startsWith('#era/'))return EraLibrary.entries.get(origin.split('/')[1])||entry.home
  return entry.home
 }
@@ -143,7 +198,7 @@ function dismiss(){
 }
 function open(e,i,p,under){
  const from=history.state?.fromEra,resume=history.state?.resume
- state.under=from||under
+ state.under=from||history.state?.landing||under
  state.trail=history.state?.trail||[]
  state.entry=e;state.i=Number.isInteger(i)&&e.nodes[i]?i:0;state.focus=-1;state.zoom=1
  gestures.clear();gesture=null;dragged=false
@@ -154,6 +209,7 @@ function open(e,i,p,under){
  const shortcut=parent?'<i>›</i><button data-up="'+parent.id+'">'+esc(parent.title)+(parent.folded?'图':'')+'</button>':''
  $('#eventOrigin').innerHTML='<span>'+esc(p.region)+' · '+esc(origin)+'</span>'+(trail?'<i>›</i>'+trail:shortcut)
  $('#eventTitle').textContent=e.title
+ branchIndex(e)
  $('#evIntro').textContent=e.intro
  $('#evReturn span').textContent='返回'+(prev?.title||origin)
  $('#evReturn i').innerHTML=prev?'‹':icon('x')
@@ -319,7 +375,7 @@ view.onpointermove=ev=>{
  if(!gestures.has(ev.pointerId)||!gesture)return
  gestures.set(ev.pointerId,{x:ev.clientX,y:ev.clientY})
  const [a,b]=[...gestures.values()]
- if(!dragged&&!b&&Math.hypot(a.x-gesture.x,a.y-gesture.y)<5)return
+ if(!dragged&&!b&&Math.hypot(a.x-gesture.x,a.y-gesture.y)<(ev.pointerType==='touch'?10:5))return
  dragged=true
  if(!view.hasPointerCapture(ev.pointerId))view.setPointerCapture(ev.pointerId)
  if(b){
@@ -339,6 +395,8 @@ view.addEventListener('wheel',ev=>{
 room.onclick=ev=>{
  ev.stopPropagation()
  const b=ev.target.closest('button')
+ if(b&&b===branchToggle){branches(branchMenu.hidden);return}
+ if(branchMenu&&!branchMenu.hidden)branches(false)
  if(!b){if(ev.target===room)close();return}
  if(b.id==='evReturn'){close();return}
  const d=b.dataset
@@ -348,7 +406,7 @@ room.onclick=ev=>{
   window.resumeEra();return
  }
  if(d.hop){history.go(-Number(d.hop));return}
- if(d.child){descend(d.child,+Object.keys(state.entry.children).find(k=>state.entry.children[k]===d.child));return}
+ if(d.child){descend(d.child,d.index==null?state.i:+d.index);return}
  if(d.seq!=null){
   if(!dragged||!ev.detail){
    const child=state.entry.children[d.seq]
@@ -367,11 +425,15 @@ room.onclick=ev=>{
   case 'fit':state.zoom=1;redraw();ensureVisible(false);break
  }
 }
-room.oncancel=ev=>{ev.preventDefault();close()}
+room.oncancel=ev=>{
+ ev.preventDefault()
+ if(branchMenu&&!branchMenu.hidden){branches(false);branchToggle.focus();return}
+ close()
+}
 room.onkeydown=ev=>{
  ev.stopPropagation()
  if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){ev.preventDefault();const d=ev.key==='ArrowLeft'?-1:1,list=trackList();if(list.includes(state.i)&&list[list.indexOf(state.i)+d]!=null)step(d)}
 }
 new ResizeObserver(()=>{if(room.open){redraw();ensureVisible(false)}}).observe(view)
-return {byId,folds,parentPage,openNow,open,dismiss,at,ribbons,caption,link,directory,results,launch,positions}
+return {byId,launchAt,folds,parentPage,openNow,open,dismiss,at,ribbons,caption,link,directory,results,launch,positions}
 })()

@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#faf8f1">
 <meta name="description" content="沿折返时间线，体验中国、欧洲、印度、埃及、巴格达、明治日本、美国与苏联的历史故事和同期对照。">
 <title>文明长卷 · 世界历史地图与故事集</title><link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="collections.css">
-<link rel="stylesheet" href="periods.css"><link rel="stylesheet" href="events.css">
+<link rel="stylesheet" href="periods.css"><link rel="stylesheet" href="events.css?v=20261215b">
 <link rel="icon" href="mark.svg">
 
 </head>
@@ -102,6 +102,8 @@
    </div>
    <div class="evToolbar">
     <button data-ev="all" id="evAll">全部线索</button>
+    <button id="evBranchToggle" type="button" aria-controls="evBranchMenu" aria-expanded="false" hidden></button>
+    <div id="evBranchMenu" role="group" aria-label="展开子故事" hidden></div>
     <span id="evMethod">按叙事顺序排列</span>
     <button data-ev="out" aria-label="缩小大事时间线"><i data-i="minus"></i></button>
     <button data-ev="fit" aria-label="恢复大事全景">全景</button>
@@ -124,7 +126,7 @@
 <script src="branches.js"></script>
 <script src="arcs.js"></script>
 <script src="plates.js"></script>
-<script src="atlas.js"></script>
-<script src="event-reader.js"></script>
-<script src="chapter.js"></script>
+<script src="atlas.js?v=20261215b"></script>
+<script src="event-reader.js?v=20261215b"></script>
+<script src="chapter.js?v=20261215b"></script>
 </body></html>
