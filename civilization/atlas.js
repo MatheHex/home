@@ -542,6 +542,7 @@ map.addEventListener('contextrestored',()=>{resize();requestDraw()})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)requestDraw()})
 function draw(){
  raf=0
+ if(window.Panorama?.active)return
  if(!M)return
  let m=M
  ctx.setTransform(dpr,0,0,dpr,0,0)
@@ -624,7 +625,7 @@ function onscreen(m){
 }
 let regionStamp=''
 function refreshRegions(m,force=false){
- const active=onscreen(m),key=active.map(o=>o.id).join('/')
+ const active=window.Panorama?.active?extraRegions:onscreen(m),key=active.map(o=>o.id).join('/')
  if(!force&&key===regionStamp)return
  regionStamp=key
  const indexes=[0,1,2,3,...active.map(o=>o.k)]
@@ -647,6 +648,7 @@ function sync(){
  filters.innerHTML='<button class="wquiet areaFilter" data-action="regions">地区与时代 · '+civs.size+' / '+names.length+'</button><div class="smallhead">总图大事 · '+visible.length+' 条<button data-action="all">全部显示</button></div><div id="catgrid">'+cats.map(n=>'<button data-cat="'+n+'" aria-pressed="'+kinds.has(n)+'"><i>'+icon(n)+'</i>'+n+'</button>').join('')+'</div>'
  if(bubbleLocks.size)filters.innerHTML+='<button style="display:block;margin:6px auto;color:var(--accent)" data-action="unpin-all">解除全部固定 · '+bubbleLocks.size+'</button>'
  if(target!=null&&!visible.some(e=>e.id===target))target=null
+ window.Panorama?.refilter()
  requestDraw()
 }
 const {lens}=Atlas
@@ -657,6 +659,7 @@ function snapYears(m){
  return lens(w,h,a+(count-1)/2,count,m.dy)
 }
 function setRange(mid,count,dy=0){
+ window.Panorama?.leave()
  cancel();hideTip();marker=target=null
  const m=snapYears(lens(w,h,mid,count,dy))
  showFrame(m,true)
@@ -839,6 +842,7 @@ function home(){
  focusT=Math.round(first.mid);animate(first)
 }
 function go(t,z=2.25,id=null,smooth=true){
+ window.Panorama?.leave()
  cancel();hideTip();focusT=clamp(Math.round(t),0,T);target=id;marker=focusT
  const a=frame(w,h,z),goal=frame(w,h,z,0,h*.5+24-a.top-t*a.px)
  if(smooth)animate(goal);else showFrame(goal)
@@ -1042,7 +1046,7 @@ function showPanel(type,heading,body){
  panel.focus({preventScroll:true})
 }
 function closePanel(){
- if(typeof location!=='undefined'&&(location.hash==='#shelf'||location.hash==='#periods'||location.hash.startsWith('#compare/')))history.replaceState(null,'','#world')
+ if(typeof location!=='undefined'&&(location.hash==='#shelf'||location.hash==='#periods'||location.hash.startsWith('#compare/')))history.replaceState(null,'',window.Panorama?.active?'#overview':'#world')
  panel.hidden=backdrop.hidden=true;panel.innerHTML='';context=null
  if(lastButton&&lastButton.isConnected)lastButton.focus({preventScroll:true})
 }
@@ -1072,7 +1076,7 @@ function detail(e,back=null,near=null){
  const related=near?'<div class="source"><button data-action="near">查看此处全部 '+(near.length+1)+' 件事件</button></div>':''
  showPanel('detail','<i>'+icon(e.cat)+'</i>'+names[k]+' · '+p[1]+' · '+e.cat,
   '<img class="periodInk" alt="" src="'+Plates.url(Plates.key(stage))+'">' +'<div class="date">'+(e.date?esc(e.date):k>=4?esc(e.regions.find(v=>v.r.k===k).a.date):fmt(e.year,e.approx))+'</div><h1>'+esc(e.title)+'</h1><p>'+esc(e.detail)+'</p>'+(e.story!=null?storyButton(e.story,true):'')+src+related+(bubbleLocks.has(e.id)?'<button class="backlink" data-action="unpin">解除此气泡的固定</button>':'')+
-  (window.Episodes?.link(stage,e.id)||'')+'<div class="actions periodActions"><button class="primary" data-period="'+stage.key+'" data-ref="'+(node.extra?node.code:'e'+node.id)+'">读'+esc(stage.label)+'时间线'+(node!==e?' · '+short(node.year,node.approx):'')+'</button>'+(e.major?'<button data-action="locate">地图定位</button>':'')+'<button data-action="compare">同期对照</button></div>'+(back?'<button class="backlink" data-action="back">返回'+back.name+'</button>':''))
+  (window.Episodes?.link(stage,e.id)||'')+'<div class="actions periodActions"><button class="primary" data-period="'+stage.key+'" data-ref="'+(node.extra?node.code:'e'+node.id)+'">读'+esc(stage.label)+'时间线'+(node!==e?' · '+short(node.year,node.approx):'')+'</button>'+(e.major?'<button data-action="locate">'+(window.Panorama?.active?'在长卷中定位':'地图定位')+'</button>':'')+'<button data-action="compare">同期对照</button></div>'+(back?'<button class="backlink" data-action="back">返回'+back.name+'</button>':''))
  panel.style.setProperty('--c',inks[k])
 }
 function openPeriod(a){
@@ -1114,7 +1118,7 @@ function compare(t=focusT,span=100){
  $('.periodForm').onsubmit=update;$('#span').onchange=update;$('#bc').onchange=()=>{$('#yr').max=$('#bc').value==='-1'?3000:2026};update()
 }
 function help(){
- showPanel('help','读图指南','<h3>先看转折，再读细节</h3><p>沿长卷从上往下读，向上滑动查看更晚的年代。世界总图保留 '+milestones.length+' 个决定性事件。无论放大多少倍，其他事件都留在各自的时期里。点任一色块、时期名或地标，直接展开多线时间图。在时期页点时间线上带 ↗ 的色带，可以沿多条线索读一件事的前因后果。专题里再遇到 ↗，还能继续深入。也可以从「时期目录」查找全部 '+EraLibrary.entries.size+' 个分期。</p><h3>在时期内阅读</h3><p>点线索名可单独跟读。点气泡查看事件和出处，点密集的圆点可选择同年记录。下方可以切换实际年距和节点等距。考古材料常用约年定位，详情保留断代说明。分期按代表性年代划分，政权可能并存。</p><h3>浏览世界总图</h3><p>上下滑动或滚动鼠标滚轮浏览。双指或按住 Ctrl 滚轮缩放，最大 600% 时锁定横向位置。拖动底部时间尺可快速跳转，点区间设置起止年份。点年份进入同期对照。巴格达、日本、美国、苏联在相应时段加入。</p><h3>检索与档案</h3><p>搜索覆盖所有分期。点击具体细节会直接读到对应节点。「档案」保留独立馆藏、履历和其他记录。资料密度因地区而异。</p>')
+ showPanel('help','读图指南','<h3>先看转折，再读细节</h3><p>左上角可以切换两种读法。时间长卷从上往下读，向上滑动查看更晚的年代。全图模式保留整段年代，按事件密度调整间距。彩点表示大事件，左右滑动或点「换一组」可轮换标题。点开标题后可以在长卷中定位。世界总图保留 '+milestones.length+' 个决定性事件。无论放大多少倍，其他事件都留在各自的时期里。点任一色块、时期名或地标，直接展开多线时间图。在时期页点时间线上带 ↗ 的色带，可以沿多条线索读一件事的前因后果。专题里再遇到 ↗，还能继续深入。也可以从「时期目录」查找全部 '+EraLibrary.entries.size+' 个分期。</p><h3>在时期内阅读</h3><p>点线索名可单独跟读。点气泡查看事件和出处，点密集的圆点可选择同年记录。下方可以切换实际年距和节点等距。考古材料常用约年定位，详情保留断代说明。分期按代表性年代划分，政权可能并存。</p><h3>浏览世界总图</h3><p>上下滑动或滚动鼠标滚轮浏览。双指或按住 Ctrl 滚轮缩放，最大 600% 时锁定横向位置。拖动底部时间尺可快速跳转，点区间设置起止年份。点年份进入同期对照。巴格达、日本、美国、苏联在相应时段加入。</p><h3>检索与档案</h3><p>搜索覆盖所有分期。点击具体细节会直接读到对应节点。「档案」保留独立馆藏、履历和其他记录。资料密度因地区而异。</p>')
 }
 function parseYear(q){
  let a=q.trim().replace(/\s/g,'').match(/^(公元前|前|-|公元)?([0-9]{1,4})年?$/)
@@ -1301,6 +1305,7 @@ document.addEventListener('keydown',e=>{
  }
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();startSearch();return}
  if(e.target.matches('input,select')||e.ctrlKey||e.metaKey)return
+ if(window.Panorama?.active){window.Panorama.key(e);return}
  if(['+','='].includes(e.key))zoom(1.5)
  if(e.key==='-')zoom(1/1.5)
  if(e.key==='0')home()

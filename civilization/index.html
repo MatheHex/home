@@ -7,14 +7,17 @@
 <meta name="description" content="沿自上而下蜿蜒的时间线，体验中国、欧洲、印度、埃及、巴格达、明治日本、美国与苏联的历史故事和同期对照。">
 <title>文明长卷 · 世界历史地图与故事集</title><link rel="stylesheet" href="atlas.css?v=20261215e"><link rel="stylesheet" href="collections.css">
 <link rel="stylesheet" href="periods.css"><link rel="stylesheet" href="events.css?v=20261215e">
+<link rel="stylesheet" href="panorama.css?v=20261215f">
 <link rel="icon" href="mark.svg">
 
 </head>
 <body>
 <header>
- <button class="brand" data-action="reset" aria-label="文明长卷，返回初始视图"><img src="mark.svg" alt=""><span>文明长卷</span></button>
- <span class="brandDate">公元前 3000 年 — 2026 年</span>
- <button id="chapterOpen">故事集</button><div id="searchbox">
+ <nav class="viewSwitch" aria-label="地图模式">
+  <button id="longMode" aria-pressed="true" aria-controls="roll"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1c6 5-6 13 0 18"/><circle cx="11" cy="5" r="2.2"/><circle cx="9" cy="14" r="2.2"/></svg>时间长卷</button>
+  <button id="wideMode" aria-pressed="false" aria-controls="panorama"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16V4l5-2 6 2 5-2v12l-5 3-6-2zM7 2v13m6-11v13"/></svg>全图模式</button>
+ </nav>
+ <div id="searchbox">
   <i data-i="search"></i><input id="query" autocomplete="off" type="text" aria-label="搜索事件、人物、年份" placeholder="搜索事件、人物、年份" aria-controls="results"><kbd>⌘ K</kbd>
   <button id="clear" data-action="clear" aria-label="清空搜索" hidden><i data-i="x"></i></button>
   <div id="results" hidden class="float"></div>
@@ -31,6 +34,11 @@
  <div id="roll">
  <canvas id="map" tabindex="0" aria-label="世界总图。上下滑动阅读，双指或加减号缩放。选择时期色块或打开时期目录，按线索阅读详细时间线。"></canvas>
  <div id="runway" aria-hidden="true"></div></div>
+ <section id="panorama" aria-label="文明长卷全图" hidden>
+  <div id="panDrawing"></div>
+  <div id="panNodes"></div>
+  <div id="panEmpty" hidden>当前筛选下没有大事件<button data-action="all">显示全部</button></div>
+ </section>
  <div class="toolbar float" id="tools">
   <div id="civs"></div><button id="regionMenu" data-action="regions">地区</button><span class="separator"></span><button data-action="filter" id="filter"><i data-i="filter"></i><span>筛选</span></button>
   <div id="filters" class="float" hidden></div>
@@ -45,6 +53,12 @@
 <footer>
  <div class="libraryBtns"><button id="catalog" aria-label="时期目录" data-action="editions"><i data-i="book"></i><span><span class="long">时期</span>目录</span><span id="counter">…</span><i data-i="up"></i></button>
  <button id="threads" data-action="threads" aria-label="故事集"><i data-i="threads"></i><span><span class="long">历史</span>故事</span></button></div>
+ <div id="panPager" hidden>
+  <button id="panFirst" aria-label="回到精选大事件">精选</button>
+  <button id="panPrev" aria-label="上一组大事件">‹</button>
+  <output id="panCount" aria-live="polite"></output>
+  <button id="panNext" aria-label="下一组大事件">›</button>
+ </div>
  <div id="nav"><canvas id="ruler" aria-label="时间导航，拖动或点击跳转年份" role="slider" aria-valuemin="-3000" aria-valuemax="2026" tabindex="0"></canvas><output id="navtag" hidden></output></div>
  <button id="interval" data-action="range" aria-label="同屏区间"><i data-i="interval"></i><span><span class="long">同屏</span>区间</span></button>
  <div class="zoom">
@@ -54,6 +68,7 @@
   <span class="separator"></span>
   <button aria-label="回到卷首" data-action="reset" title="回到卷首"><i data-i="fit"></i></button>
  </div>
+ <span id="panNote" hidden>按事件疏密排布 · 点标题读详情</span>
 </footer>
 <div id="backdrop" hidden></div>
 <section id="panel" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="panelTitle"></section>
@@ -129,7 +144,8 @@
 <script src="arcs.js"></script>
 <script src="modern-stories.js"></script>
 <script src="plates.js?v=20261215e"></script>
-<script src="atlas.js?v=20261215e"></script>
+<script src="atlas.js?v=20261215f"></script>
 <script src="event-reader.js?v=20261215e"></script>
-<script src="chapter.js?v=20261215b"></script>
+<script src="chapter.js?v=20261215f"></script>
+<script src="panorama.js?v=20261215f"></script>
 </body></html>

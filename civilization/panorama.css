@@ -1,0 +1,103 @@
+/* The two maps share the paper, inks and reading panels. */
+body>header{gap:12px}
+.viewSwitch{display:flex;align-items:center;padding:4px;border-radius:13px;background:#eeeade;border:1px solid #dcd7c8;gap:2px;flex:none}
+.viewSwitch button{height:36px;gap:7px;padding:0 14px;color:#53635b;font-size:15px;font-weight:600;border-radius:9px}
+.viewSwitch button[aria-pressed=true]{color:#fffcf4;background:#214f47;box-shadow:0 2px 4px #213d3521}
+.viewSwitch svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.viewSwitch button:first-child svg circle{fill:#f2c386;stroke:currentColor}
+body>header #searchbox{left:48%;width:clamp(210px,26vw,480px)}
+#stage #tools{left:50%;transform:translateX(-50%);width:max-content}
+#stage #filters{max-width:calc(100vw - 24px)}
+#panorama{touch-action:pan-y pinch-zoom;position:absolute;inset:0;overflow:hidden;mix-blend-mode:multiply}
+.panoramic #roll{visibility:hidden;pointer-events:none}
+.panoramic :is(#compass,#tip,#return,#rangeLink,#spanbar),.panoramic body>footer :is(#nav,#interval,.zoom){display:none!important}
+.panoramic #stage #tools{top:12px}
+#panDrawing,#panNodes,#panDrawing>svg{position:absolute;inset:0;width:100%;height:100%}
+#panDrawing{pointer-events:none;mix-blend-mode:multiply}
+#panDrawing>img{position:absolute;object-fit:contain;opacity:.88;filter:contrast(1.07);transform:translate(-50%,-50%);mix-blend-mode:multiply}
+.panEnd{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;color:#1e5047;font:bold 14px var(--serif);letter-spacing:.03em;line-height:1.2}
+.panEnd:before,.panEnd:after{content:"";position:absolute;top:50%;width:20px;height:1px;background:#b19a73}
+.panEnd:before{right:calc(100% + 8px)}
+.panEnd:after{left:calc(100% + 8px)}
+.panWide .panEnd:before,.panWide .panEnd:after{display:none}
+#panNodes button{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;background:transparent;position:absolute;transform:translate(-50%,-50%);border-radius:6px;padding:3px 4px;line-height:1.34;white-space:normal;word-break:normal;text-wrap:balance;text-align:center;transition:background .15s}
+#panNodes button span{font:700 var(--label) / 1.4 var(--serif);color:#203632}
+#panNodes button time{font:600 var(--date) / 1.25 Georgia,var(--serif);color:var(--hue);display:flex;gap:5px;align-items:center;white-space:nowrap;letter-spacing:.025em;font-variant-numeric:tabular-nums}
+#panNodes time:before{content:"";display:inline-block;background:var(--hue);height:6px;width:6px;transform:rotate(45deg)}
+#panNodes button:is(:hover,:focus-visible,[aria-current]){background:#fffdf4;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hue) 58%,transparent),0 2px 7px #534a3310}
+#panNodes button:is(:hover,:focus-visible,[aria-current]) span{color:var(--hue)}
+#panNodes button:focus-visible{outline:2px solid var(--hue)}
+#panNodes button[data-bank=left]{align-items:flex-end;text-align:right}
+#panNodes button[data-bank=right]{align-items:flex-start;text-align:left}
+#panNodes button[data-bank=left] time:before{order:2}
+#panEmpty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;color:var(--accent)}
+#panEmpty button{background:var(--accent);color:white;padding:10px 16px}
+#panPager{display:flex;align-items:center;gap:4px;color:var(--accent);font-size:14px;font-variant-numeric:tabular-nums}
+#panPager button{font-size:24px;width:38px;background:#f3f0e7;border:1px solid #dedbd0}
+#panPager #panFirst{font-size:14px;width:auto;padding:0 13px;margin-right:10px}
+#panPager #panFirst[aria-pressed=true]{background:#24544b;color:white;border-color:#24544b}
+#panCount{min-width:68px;text-align:center;letter-spacing:.03em}
+#panNote{font-size:13px;color:#6e6555}
+.panoramic body>footer{height:64px;padding-top:0}
+@media(max-width:1060px){
+ .viewSwitch button{padding:0 10px;font-size:14px}
+ body>header #searchbox{width:25vw;left:46%}
+ body>header .head-actions{gap:3px}
+ #panNote{display:none}
+}
+@media(min-width:721px) and (max-width:880px){
+ .viewSwitch button{padding:0 8px;gap:4px}
+ .viewSwitch svg{display:none}
+ body>header #searchbox{width:25vw;left:42%}
+ body>header #searchbox kbd{display:none}
+}
+@media(max-width:720px){
+ body>header{gap:0}
+ body>header #searchbox{left:10px;right:10px;width:auto}
+ body>header:has(#searchbox.open) .viewSwitch{visibility:hidden}
+ .viewSwitch{gap:1px;padding:3px;border-radius:10px}
+ .viewSwitch button{height:33px;gap:5px;font-size:14px;padding:0 9px;border-radius:7px}
+ .viewSwitch svg{width:16px;height:16px}
+ .panoramic #stage #tools{top:7px}
+ .panoramic body>footer{height:calc(54px + env(safe-area-inset-bottom));padding:0 10px env(safe-area-inset-bottom);gap:0}
+ #panPager{gap:2px}
+ #panPager button{width:33px;height:34px}
+ #panCount{min-width:53px;font-size:13px}
+ #panPager #panFirst{padding:0 8px;margin-right:3px;font-size:13px}
+ .panEnd{font-size:13px}
+}
+@media(max-width:490px){
+ .viewSwitch button{padding:0 8px;font-size:13px}
+ .viewSwitch svg{display:none}
+ body>header .head-actions{gap:0}
+ body>header .head-actions .primary{padding:0 8px;font-size:13px;gap:0}
+ body>header .head-actions .primary i{display:none}
+ body>header #archiveBtn{padding:6px}
+ body>header .head-actions button.iconbtn{width:33px}
+}
+@media(max-width:365px){
+ .viewSwitch button{padding:0 6px;font-size:12.5px}
+ body>header .head-actions .primary{padding:0 6px;font-size:12px}
+ body>header .head-actions button.iconbtn{width:30px}
+ body>header #archiveBtn{font-size:12px;padding:6px 4px}
+ .panoramic .libraryBtns i{display:none}
+ .panoramic #catalog,.panoramic #threads{padding:0 6px}
+}
+@media(max-height:490px){
+ .panoramic body>footer{height:43px}
+ .panoramic #stage #tools{top:3px;padding-block:1px}
+ #panPager button{height:31px}
+ #panNodes button{gap:1px}
+ .panEnd{font-size:12px}
+}
+
+.panWide .panEnd{font-size:clamp(11px,1.3vw,14px);letter-spacing:0}
+@media(min-width:366px){
+ #panPager #panNext{font-size:14px;gap:5px;width:auto;padding:0 10px}
+ #panPager #panNext::before{content:'换一组'}
+}
+@media(max-width:490px){
+ #panPager #panNext{font-size:13px;padding:0 7px}
+ #panPager #panFirst{margin:0}
+ .panoramic #catalog,.panoramic #threads{padding-inline:3px;gap:4px}
+}

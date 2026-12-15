@@ -649,7 +649,7 @@ function leave(){
 }
 function world(atDate=false){
  const y=active().real
- history.replaceState(null,'','#world')
+ history.replaceState(null,'',window.Panorama?.active&&!atDate?'#overview':'#world')
  leave()
  if(atDate){
   const uncertain=active().provisional||/一说|不详|未详|约|争议|无确|世纪/.test(active().date)
@@ -780,7 +780,7 @@ function gotoNode(id,g){
  const fragment='#warring/'+(g||main.nodes[id]?.groups[0]||'diplomacy')+'/'+(id||'middle-zhang-chu')
  if(location.hash===fragment)route4();else location.hash=fragment
 }
-$('#chapterOpen').onclick=()=>storyList()
+
 window.toWarring=gotoNode
 window.addEventListener('hashchange',route4)
 window.addEventListener('resize',()=>{if(live()){layout();if(!small())sheet(false)}})
