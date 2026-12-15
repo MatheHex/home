@@ -555,6 +555,9 @@ function draw(){
  let blocked=[{x:toolbar.left-3,y:toolbar.top-stagebox.top-3,w:toolbar.width+6,h:toolbar.height+6}]
  if(w>720&&h>540)blocked.push({x:w-129,y:8,w:120,h:103})
  updateRange(m,blocked)
+ window.Panorama?.follow(m)
+ const strip=$('#rollGlass')
+ if(!strip.hidden)blocked.push({x:strip.offsetLeft+4,y:0,w:32,h})
  const years=dates(m,blocked)
  hits.push(...years);blocked.push(...years.map(a=>a.box))
  hits.push(...eraNames(m,blocked))
@@ -888,6 +891,7 @@ function showHint(x,y){
 }
 function pressMap(x,y){
  const a=hit(x,y)
+ if(window.Panorama?.magnifying){window.Panorama.aimAt(y,a?.e?.id);return}
  if(a){
    hideTip()
    if(a.type==='year')compare(a.t)
@@ -915,7 +919,7 @@ map.addEventListener('pointerdown',e=>{
  if(pointers.size)cancelBubbleMove()
  map.setPointerCapture(e.pointerId)
  pointers.set(e.pointerId,loc(e));beginMotion()
- if(pointers.size===1&&M.z<MAX_ZOOM){
+ if(pointers.size===1&&M.z<MAX_ZOOM&&!window.Panorama?.magnifying){
    const {x,y}=moveState.a,card=hit(x,y)
    if(card?.type==='event'&&card.draggable){
      const {e,g,box}=card
@@ -991,20 +995,21 @@ function fingers(e){
  const [a,b]=e.touches,r=map.getBoundingClientRect()
  return {x:(a.clientX+b.clientX)/2-r.left,y:(a.clientY+b.clientY)/2-r.top,d:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))}
 }
-map.addEventListener('touchstart',e=>{
- if(e.touches.length!==2)return
+stage.addEventListener('touchstart',e=>{
+ if(e.touches.length!==2||window.Panorama?.active||!e.target.closest('#map,#scope,#rollGlass'))return
+ window.Panorama?.cancelDrag()
  if(e.cancelable)e.preventDefault()
  cancel();cancelBubbleMove();lastTap=null
  pinch={...fingers(e),m:M}
  pointers.clear();moveState=null
 },{passive:false})
-map.addEventListener('touchmove',e=>{
+stage.addEventListener('touchmove',e=>{
  if(!pinch||e.touches.length<2)return
  if(e.cancelable)e.preventDefault()
  const q=fingers(e),p=pinch
  showFrame(scaled(p.m,p.m.z*q.d/p.d,p.x,p.y,q.x,q.y),true)
 },{passive:false})
-for(const type of ['touchend','touchcancel'])map.addEventListener(type,e=>{
+for(const type of ['touchend','touchcancel'])stage.addEventListener(type,e=>{
  if(!pinch||e.touches.length>1)return
  pinch=null;lastTap=null
  showFrame(snapYears(M),true)
@@ -1118,7 +1123,7 @@ function compare(t=focusT,span=100){
  $('.periodForm').onsubmit=update;$('#span').onchange=update;$('#bc').onchange=()=>{$('#yr').max=$('#bc').value==='-1'?3000:2026};update()
 }
 function help(){
- showPanel('help','读图指南','<h3>先看转折，再读细节</h3><p>左上角可以切换两种读法。时间长卷从上往下读，向上滑动查看更晚的年代。全图模式保留整段年代，按事件密度调整间距。彩点表示大事件，左右滑动或点「换一组」可轮换标题。打开「望远镜」，沿时间线拖动或点选位置，附近的彩点会依次展开。底部刻度尺可微调，左右箭头可逐段查看。点开标题后可以在长卷中定位。世界总图保留 '+milestones.length+' 个决定性事件。无论放大多少倍，其他事件都留在各自的时期里。点任一色块、时期名或地标，直接展开多线时间图。在时期页点时间线上带 ↗ 的色带，可以沿多条线索读一件事的前因后果。专题里再遇到 ↗，还能继续深入。也可以从「时期目录」查找全部 '+EraLibrary.entries.size+' 个分期。</p><h3>在时期内阅读</h3><p>点线索名可单独跟读。点气泡查看事件和出处，点密集的圆点可选择同年记录。下方可以切换实际年距和节点等距。考古材料常用约年定位，详情保留断代说明。分期按代表性年代划分，政权可能并存。</p><h3>浏览世界总图</h3><p>上下滑动或滚动鼠标滚轮浏览。双指或按住 Ctrl 滚轮缩放，最大 600% 时锁定横向位置。拖动底部时间尺可快速跳转，点区间设置起止年份。点年份进入同期对照。巴格达、日本、美国、苏联在相应时段加入。</p><h3>检索与档案</h3><p>搜索覆盖所有分期。点击具体细节会直接读到对应节点。「档案」保留独立馆藏、履历和其他记录。资料密度因地区而异。</p>')
+ showPanel('help','读图指南','<h3>先看转折，再读细节</h3><p>左上角可以切换两种读法。时间长卷从上往下读，向上滑动查看更晚的年代。全图模式保留整段年代，按事件密度调整间距。彩点表示大事件，左右滑动或点「换一组」可轮换标题。两种模式都能打开「望远镜」。沿时间线拖动镜窗或点选位置，附近的彩点会依次展开。长卷只列出当前屏内的大事，滑动或缩放时跟随更新。底部刻度尺可微调，左右箭头可逐段查看。点开标题后可以在长卷中定位。世界总图保留 '+milestones.length+' 个决定性事件。无论放大多少倍，其他事件都留在各自的时期里。点任一色块、时期名或地标，直接展开多线时间图。在时期页点时间线上带 ↗ 的色带，可以沿多条线索读一件事的前因后果。专题里再遇到 ↗，还能继续深入。也可以从「时期目录」查找全部 '+EraLibrary.entries.size+' 个分期。</p><h3>在时期内阅读</h3><p>点线索名可单独跟读。点气泡查看事件和出处，点密集的圆点可选择同年记录。下方可以切换实际年距和节点等距。考古材料常用约年定位，详情保留断代说明。分期按代表性年代划分，政权可能并存。</p><h3>浏览世界总图</h3><p>上下滑动或滚动鼠标滚轮浏览。双指或按住 Ctrl 滚轮缩放，最大 600% 时锁定横向位置。拖动底部时间尺可快速跳转，点区间设置起止年份。点年份进入同期对照。巴格达、日本、美国、苏联在相应时段加入。</p><h3>检索与档案</h3><p>搜索覆盖所有分期。点击具体细节会直接读到对应节点。「档案」保留独立馆藏、履历和其他记录。资料密度因地区而异。</p>')
 }
 function parseYear(q){
  let a=q.trim().replace(/\s/g,'').match(/^(公元前|前|-|公元)?([0-9]{1,4})年?$/)
@@ -1306,7 +1311,7 @@ document.addEventListener('keydown',e=>{
  }
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();startSearch();return}
  if(e.target.matches('input,select')||e.ctrlKey||e.metaKey)return
- if(window.Panorama?.active){window.Panorama.key(e);return}
+ if(window.Panorama?.active||window.Panorama?.magnifying&&['ArrowLeft','ArrowRight'].includes(e.key)){window.Panorama.key(e);return}
  if(['+','='].includes(e.key))zoom(1.5)
  if(e.key==='-')zoom(1/1.5)
  if(e.key==='0')home()

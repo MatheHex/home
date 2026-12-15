@@ -226,6 +226,8 @@ window.Panorama=(()=>{
  function switchTo(on,write=true){
   if(active===on)return
   cancel();hideTip();filters.hidden=true;hideSearch()
+  const carry=scope.open
+  if(carry)scope.close()
   if(on)previous={focusT,marker,target}
   else if(previous){focusT=previous.focusT;target=visible.some(e=>e.id===previous.target)?previous.target:null;marker=previous.marker}
   active=on
@@ -233,12 +235,12 @@ window.Panorama=(()=>{
   root.classList.toggle('panoramic',on)
   shortMap.setAttribute('aria-pressed',String(on))
   longMap.setAttribute('aria-pressed',String(!on))
-  $('#panPager').hidden=$('#scopeSwitch').hidden=!on
-  if(!on)scope.close()
+  $('#panPager').hidden=!on
   if(write)history.replaceState(null,'',on?'#overview':'#world')
   refreshRegions(M,true)
   if(on)render()
   else resize()
+  if(carry)scope.enable()
  }
  // A deliberate one-finger swipe changes labels, never the time scale.
  let swipe=null
@@ -279,6 +281,82 @@ window.Panorama=(()=>{
     layout()
    }
   }
+  // The long scroll uses actual canvas coordinates. The lens reads only the
+  // current viewport; dragging the glass never changes the map's zoom or year.
+  const strip=$('#rollGlass')
+  let dragY=0,lastFrame=null,before=null,after=null,savedRoll=null
+  function resizeRuler(){
+   ruler.width=Math.round(ruler.clientWidth*dpr)
+   ruler.height=Math.round(ruler.clientHeight*dpr)
+   ruler.getContext('2d').setTransform(dpr,0,0,dpr,0,0)
+   requestDraw()
+  }
+  function follow(m,force=false){
+   if(active||!m)return
+   toggle.disabled=!visible.length
+   if(!visible.length)close()
+   if(box.hidden||!force&&m===lastFrame)return
+   const prior=lastFrame
+   lastFrame=m
+   vertical=true;w=m.w;h=m.h
+   const bar=$('#spanbar')
+   const inset=Math.max($('#tools').getBoundingClientRect().bottom,bar.hidden?0:bar.getBoundingClientRect().bottom)-stage.getBoundingClientRect().top+7
+   const changed=force||!prior||w!==prior.w||h!==prior.h||inset!==top
+   top=inset
+   if(prior&&h!==prior.h)dragY*=h/prior.h
+   dragY=clamp(dragY,top,h-8)
+   const all=visible.slice().sort((a,b)=>a.t-b.t||a.id-b.id)
+   const local=all.filter(e=>e.t>=m.lo&&e.t<=m.hi)
+   const rebuild=changed||local.length!==data.length||local.some((e,i)=>e!==data[i])
+   before=all.findLast(e=>e.t<m.lo);after=all.find(e=>e.t>m.hi)
+   data=local
+   axis=data.map(e=>point(m,e.t).y)
+   strip.hidden=false
+   const line=strip.firstElementChild
+   if(rebuild){
+    line.innerHTML=data.map(e=>'<b style="background:'+inks[e.k]+'"></b>').join('')
+    if(data.length&&box.classList.contains('vacant'))items.replaceChildren()
+    box.classList.toggle('vacant',!data.length)
+    band.hidden=!data.length
+   }
+   for(let j=0;j<data.length;j++)line.children[j].style.top=axis[j]+'px'
+   focus=data.length?nearestIndex(dragY):-1
+   if(rebuild)layout()
+   else if(data.length)show(focus)
+   else emptyRoll()
+  }
+  function placeRoll(begin,end){
+   const yy=clamp(dragY-height/2,top,h-height-6)
+   const xx=w-width-9
+   box.style.transform='translate3d('+xx+'px,'+Math.round(yy)+'px,0)'
+   strip.style.left=(xx-44)+'px'
+   const a=strip.lastElementChild
+   const low=axis[begin]??dragY,high=axis[end-1]??dragY
+   a.style.top=Math.max(0,low-6)+'px'
+   a.style.height=Math.min(h-1,high+6)-Math.max(0,low-6)+'px'
+   strip.style.setProperty('--focus-y',(axis[focus]??dragY)+'px')
+  }
+  function emptyRoll(){
+   placeRoll(0,0)
+   items.textContent='本屏暂无大事，可用下方箭头查看相邻事件'
+   $('#scopeYears').textContent=short(toY(M.lo))+(toY(M.lo)===toY(M.hi)?'':' — '+short(toY(M.hi)))
+   $('#scopeTotal').textContent=''
+   slider.setAttribute('aria-valuetext','本屏暂无大事')
+   back.disabled=!before;forward.disabled=!after
+  }
+  function seek(i){
+   if(!data.length)return
+   i=clamp(i,0,data.length-1)
+   if(!active)dragY=clamp(axis[i],top,h-8)
+   show(i)
+  }
+  function aimAt(y,id){
+   if(active||box.hidden)return
+   dragY=clamp(y,top,h-8)
+   if(!data.length){placeRoll(0,0);return}
+   const n=data.findIndex(e=>e.id===id)
+   show(n<0?nearestIndex(y):n)
+  }
   function layout(){
    stop()
    const room=h-top,compact=room<315||w<360
@@ -286,20 +364,23 @@ window.Panorama=(()=>{
    const head=compact?34:41
    // Leave the region filters and both map controls outside the viewing glass.
    width=Math.floor(vertical?Math.min(w-rail-extent-16,Math.max(660,w*.80)):Math.min(w-20,Math.max(640,w*.61)))
+   if(!active)width=Math.floor(w<610?w-57:Math.min(w-64,Math.max(370,w*.49)))
    columns=Math.max(1,Math.floor((width-18)/(compact?263:300)))
-   const goal=innerHeight*w*.345/width
-   rows=Math.max(1,Math.floor((Math.min(vertical?room-64:room-rail-extent-16,goal+row*.55)-head-12)/row))
-   rows=Math.min(rows,Math.ceil(data.length/columns))
+   const goal=active?innerHeight*w*.345/width:Math.min(room*.76,innerHeight*w*.34/width)
+   rows=Math.max(1,Math.floor((Math.min(!active?room-12:vertical?room-64:room-rail-extent-16,goal+row*.55)-head-12)/row))
+   rows=Math.min(rows,Math.max(1,Math.ceil(data.length/columns)))
    capacity=rows*columns
    height=rows*row+head+12
    box.style.cssText='width:'+width+'px;height:'+height+'px;--rows:'+rows+';--cols:'+columns+';--bar:'+head+'px'
    box.classList.toggle('narrow',width/columns<372)
-   box.classList.toggle('mini',width/columns<297)
+   box.classList.toggle('mini',width/columns<(active?297:315))
    box.classList.toggle('compact',compact)
-   slider.max=data.length-1
+   slider.disabled=data.length<2
+   slider.max=Math.max(0,data.length-1)
    marks.innerHTML=data.map((e,i)=>'<i style="left:'+((i+.5)/data.length*100)+'%;background:'+colors[e.k]+'"></i>').join('')
    first=-1
-   show(focus)
+   if(data.length)show(focus)
+   else emptyRoll()
   }
   function nearestIndex(at){
    let lo=0,hi=axis.length-1
@@ -311,9 +392,12 @@ window.Panorama=(()=>{
    return lo
   }
   function show(i){
+   if(!data.length)return
    focus=clamp(i,0,data.length-1)
    const begin=clamp(focus-Math.floor(capacity/2),0,Math.max(0,data.length-capacity))
    const end=Math.min(data.length,begin+capacity)
+   if(!active)placeRoll(begin,end)
+   else {
    const x=vertical?(w+rail+extent-width)/2:clamp(axis[focus]-width/2,8,w-width-8)
    const y=vertical?clamp(axis[focus]-height/2,top+32,h-height-32):top+(h-top+rail+extent-height)/2
    const low=axis[begin]-5,span=axis[end-1]+5-low
@@ -323,6 +407,7 @@ window.Panorama=(()=>{
     wires[i].style.visibility=node.style.visibility=q>y-26&&q<y+height+26?'hidden':''
    }
    box.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0)'
+   }
    slider.value=focus
    const e=data[focus]
    slider.setAttribute('aria-valuetext',short(e.year,e.approx)+' '+e.title)
@@ -333,7 +418,7 @@ window.Panorama=(()=>{
     $('#scopeTotal').textContent=(end-first)+' 件'
     band.style.left=100*first/data.length+'%'
     band.style.width=100*(end-first)/data.length+'%'
-    back.disabled=!first;forward.disabled=end===data.length
+    back.disabled=!first&&(active||!before);forward.disabled=end===data.length&&(active||!after)
     // Reuse the buttons as the magnified interval moves, including during touch drags.
     while(items.childElementCount>end-first)items.lastChild.remove()
     for(let j=first;j<end;j++){
@@ -358,31 +443,50 @@ window.Panorama=(()=>{
   function close(){
    if(box.hidden)return
    stop()
-   box.hidden=nav.hidden=true
+   if(!active)savedRoll={ratio:dragY/M.h,id:data[focus]?.id,mid:M.mid}
+   box.hidden=nav.hidden=strip.hidden=true
+   slider.disabled=false;band.hidden=false
+   box.classList.remove('vacant')
+   lastFrame=null
    root.classList.remove('magnifying')
    toggle.setAttribute('aria-pressed','false')
    if(active&&data.length)render()
+   else if(!active)resizeRuler()
   }
   function open(){
-   if(!active||!data.length)return
-   filters.hidden=true;hideSearch()
-   if(focus<0){
+   if(!visible.length)return
+   filters.hidden=true;hideSearch();hideTip()
+   if(active&&focus<0){
     focus=data.findIndex(e=>e.id===selected)
     if(focus<0)focus=nearestIndex(vertical?(h+top)/2:w/2)
    }
    box.hidden=nav.hidden=false
    root.classList.add('magnifying')
    toggle.setAttribute('aria-pressed','true')
-   render()
+   if(active)render()
+   else{
+    const resume=savedRoll&&Math.abs(savedRoll.mid-M.mid)<1
+    dragY=M.h*(resume?savedRoll.ratio:.5)
+    resizeRuler();follow(M)
+    if(resume)aimAt(dragY,savedRoll.id)
+   }
   }
   toggle.onclick=()=>box.hidden?open():close()
   $('#scopeClose').onclick=()=>{close();toggle.focus({preventScroll:true})}
   function step(dir){
-   show(first+Math.floor(capacity/2)+dir*capacity)
+   if(!active&&(dir<0?first<=0:first+capacity>=data.length)){
+    const next=dir<0?before:after
+    if(next){
+     cancel();dragY=M.h/2
+     showFrame(M.lens?snapYears(lens(w,h,next.t,M.count)):atScroll(M,M.scroll+point(M,next.t).y-dragY),true)
+    }
+    return
+   }
+   seek(first+Math.floor(capacity/2)+dir*capacity)
   }
   back.onclick=()=>step(-1)
   forward.onclick=()=>step(1)
-  slider.oninput=()=>show(+slider.value)
+  slider.oninput=()=>seek(+slider.value)
   function read(btn){
    const e=data.find(v=>v.id===+btn.dataset.lens)
    if(!e)return
@@ -393,18 +497,22 @@ window.Panorama=(()=>{
   }
   // The intersection with the overview axis is the only coordinate that affects time.
   function along(e){return vertical?e.clientY:e.clientX}
+  let suppressTap=false
   function start(e){
    if(box.hidden||!e.isPrimary||e.button!==0||e.target.closest('#scopeClose'))return
+   suppressTap=!filters.hidden
    if(!filters.hidden){filters.hidden=true;return}
    const surface=e.currentTarget
-   const rect=sheet.getBoundingClientRect()
+   const rect=(active?sheet:stage).getBoundingClientRect()
    const origin=vertical?rect.top:rect.left
    const p=along(e)-origin
    const inside=surface===box
    const guide=e.target.closest('.lensGuide')
    const button=e.target.closest('[data-lens]')
-   drag={id:e.pointerId,p,origin,offset:inside?axis[focus]-p:0,button,moved:!inside}
-   surface.setPointerCapture(e.pointerId)
+   drag={id:e.pointerId,p,origin,offset:inside?(active?axis[focus]:dragY)-p:0,moved:!inside}
+   const capture=button||surface
+   capture.setPointerCapture(e.pointerId)
+   if(!active&&!inside){aimAt(p);return}
    if(!inside){
     if(guide){show(data.findIndex(v=>v.id===+guide.dataset.anchor));drag.offset=axis[focus]-p}
     else show(nearestIndex(p))
@@ -414,15 +522,17 @@ window.Panorama=(()=>{
    if(!drag||drag.id!==e.pointerId)return
    const p=along(e)-drag.origin
    if(!drag.moved&&Math.abs(p-drag.p)<5)return
-   drag.moved=true
+   suppressTap=drag.moved=true
    box.classList.add('moving')
    const edge=vertical?h:w
-   pending=nearestIndex(p<=(vertical?top:0)+12?-Infinity:p>=edge-12?Infinity:p+drag.offset)
+   pending=!active?p+drag.offset:nearestIndex(p<=(vertical?top:0)+12?-Infinity:p>=edge-12?Infinity:p+drag.offset)
    if(!frameId)frameId=requestAnimationFrame(flush)
   }
   function flush(){
    frameId=0
-   if(!box.hidden&&focus!==pending)show(pending)
+   if(box.hidden)return
+   if(!active)aimAt(pending)
+   else if(focus!==pending)show(pending)
   }
   function stop(){
    cancelAnimationFrame(frameId);frameId=0;drag=null
@@ -430,12 +540,10 @@ window.Panorama=(()=>{
   }
   function end(e){
    if(!drag||drag.id!==e.pointerId)return
-   const click=!drag.moved&&drag.button
    if(frameId){cancelAnimationFrame(frameId);flush()}
    stop()
-   if(click)read(click)
   }
-  for(const surface of [sheet,box]){
+  for(const surface of [sheet,box,strip]){
    surface.addEventListener('pointerdown',start)
    surface.addEventListener('pointermove',move)
    surface.addEventListener('pointerup',end)
@@ -445,7 +553,7 @@ window.Panorama=(()=>{
     if(box.hidden||e.target.closest('#scopeClose'))return
     e.stopPropagation()
     const btn=e.target.closest('[data-lens]')
-    if(e.detail===0&&btn)read(btn)
+    if(btn&&(!suppressTap||e.detail===0))read(btn)
    },true)
   }
   function key(e){
@@ -454,9 +562,9 @@ window.Panorama=(()=>{
     e.preventDefault();step(e.key==='PageUp'?-1:1);return
    }
    const pos={ArrowLeft:focus-1,ArrowUp:focus-1,ArrowRight:focus+1,ArrowDown:focus+1,Home:0,End:data.length-1}[e.key]
-   if(pos!=null){e.preventDefault();show(pos)}
+   if(pos!=null){e.preventDefault();seek(pos)}
   }
-  return {get open(){return !box.hidden},close,update,key}
+  return {get open(){return !box.hidden},close,enable:open,update,key,follow,aimAt,stop}
  })()
 
  shortMap.onclick=()=>switchTo(true)
@@ -470,7 +578,7 @@ window.Panorama=(()=>{
   else if(location.hash==='#world'||!location.hash)switchTo(false,false)
  }
  window.addEventListener('hashchange',route)
- return {get active(){return active},route,leave(){switchTo(false)},refilter(){if(active){index=0;render()}},
+ return {get active(){return active},route,leave(){switchTo(false)},refilter(){if(active){index=0;render()}else scope.follow(M,true)},follow:scope.follow,aimAt:scope.aimAt,cancelDrag:scope.stop,
   get magnifying(){return scope.open},
   key(e){
    if(scope.open){scope.key(e);return}

@@ -189,3 +189,38 @@ body>header #searchbox{left:48%;width:clamp(210px,26vw,480px)}
 #scope.narrow #scopeYears{font-size:14px;letter-spacing:0}
 #scope.narrow #scopeHandle{gap:3px;padding-left:8px}
 #scope.narrow #scopeClose{width:33px}
+
+/* On the scroll, keep the original year ruler and the native scrolling surface. */
+#rollGlass{position:absolute;top:0;bottom:0;width:40px;touch-action:none;z-index:1;cursor:ns-resize;overflow:hidden}
+#rollGlass>div{position:absolute;left:15px;top:0;bottom:0;width:10px;background:#fffdf5e6;border-inline:1px solid #b39a6859;border-radius:8px}
+#rollGlass b{position:absolute;left:0;transform:translateY(-50%);width:8px;height:8px;border-radius:50%;border:1px solid #fff9e9}
+#rollGlass>i{position:absolute;left:9px;width:22px;border:2px solid #24544b;border-radius:8px;box-shadow:0 0 0 2px #fff9ec,0 0 0 3px #a88958}
+#rollGlass:after{content:'';position:absolute;left:13px;top:var(--focus-y);width:10px;height:10px;transform:translateY(-50%);border:2px solid #fff9ea;outline:2px solid #19564a;border-radius:50%;background:#bd8d47}
+#scope.vacant #scopeItems{display:flex;align-items:center;justify-content:center;font-size:13px;color:#5f614f;text-align:center;line-height:1.2}
+.magnifying:not(.panoramic) :is(#rangeLink,#compass,#tip,.libraryBtns){display:none}
+.magnifying:not(.panoramic) #scopeNav{max-width:300px}
+.magnifying:not(.panoramic) #nav{max-width:none}
+@media(max-width:940px){
+ :root:not(.panoramic) body>footer{gap:4px;padding-inline:8px}
+ :root:not(.panoramic) :is(#catalog,#threads,#interval){padding-inline:4px}
+ :root:not(.panoramic) #scopeSwitch{font-size:13px;padding-inline:7px}
+}
+@media(max-width:720px){
+ :root:not(.panoramic) #scopeSwitch{font-size:13px;gap:2px;padding:0 5px}
+ :root:not(.panoramic) .libraryBtns{gap:2px}
+ :root:not(.panoramic) #scopeNav{max-width:none;gap:2px}
+ :root:not(.panoramic) #scopeNav button{width:32px}
+ .magnifying:not(.panoramic) #interval{display:none}
+}
+@media(max-width:460px){
+ :root:not(.panoramic) body>footer{padding-inline:5px;gap:2px}
+ :root:not(.panoramic) :is(#catalog,#threads,#interval) i{display:none}
+ :root:not(.panoramic) .zoom .separator{display:none}
+ :root:not(.panoramic) #scopeSwitch{padding:0 5px}
+}
+@media(max-width:365px){
+ :root:not(.panoramic) #scopeSwitch svg{display:none}
+ :root:not(.panoramic) .zoom button{width:27px}
+ :root:not(.panoramic) #percent{width:43px;font-size:13px}
+ :root:not(.panoramic) :is(#catalog,#threads,#interval){font-size:13px;padding-inline:3px}
+}

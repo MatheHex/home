@@ -7,7 +7,7 @@
 <meta name="description" content="沿自上而下蜿蜒的时间线，体验中国、欧洲、印度、埃及、巴格达、明治日本、美国与苏联的历史故事和同期对照。">
 <title>文明长卷 · 世界历史地图与故事集</title><link rel="stylesheet" href="atlas.css?v=20261215e"><link rel="stylesheet" href="collections.css">
 <link rel="stylesheet" href="periods.css"><link rel="stylesheet" href="events.css?v=20261215e">
-<link rel="stylesheet" href="panorama.css?v=20261215g">
+<link rel="stylesheet" href="panorama.css?v=20261215h">
 <link rel="icon" href="mark.svg">
 
 </head>
@@ -39,6 +39,7 @@
   <div id="panNodes"></div>
   <div id="panEmpty" hidden>当前筛选下没有大事件<button data-action="all">显示全部</button></div>
  </section>
+ <div id="rollGlass" hidden aria-hidden="true"><div></div><i></i></div>
  <section id="scope" aria-label="望远镜" hidden>
   <div id="scopeHandle">
    <span><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1v16M1 9h16M6 4l3-3 3 3M6 14l3 3 3-3M4 6L1 9l3 3M14 6l3 3-3 3"/></svg>拖动</span>
@@ -84,7 +85,7 @@
   </div>
   <button id="scopeForward" aria-label="查看后一段">›</button>
  </div>
- <button id="scopeSwitch" hidden aria-label="望远镜" aria-controls="scope" aria-pressed="false" title="拖动望远镜，展开沿途的事件">
+ <button id="scopeSwitch" aria-label="望远镜" aria-controls="scope" aria-pressed="false" title="拖动望远镜，展开沿途的事件">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m3 12 15-9 3 7-16 6zM17 4l3 6M9 9l2 5M13 14l-5 7m5-7 5 7M2 12l2 5"/></svg>望远镜
  </button>
 </footer>
@@ -162,8 +163,8 @@
 <script src="arcs.js"></script>
 <script src="modern-stories.js"></script>
 <script src="plates.js?v=20261215e"></script>
-<script src="atlas.js?v=20261215g"></script>
+<script src="atlas.js?v=20261215h"></script>
 <script src="event-reader.js?v=20261215e"></script>
 <script src="chapter.js?v=20261215f"></script>
-<script src="panorama.js?v=20261215g"></script>
+<script src="panorama.js?v=20261215h"></script>
 </body></html>
