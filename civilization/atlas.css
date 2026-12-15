@@ -472,3 +472,14 @@ body>header #searchbox{left:47%;width:clamp(220px,24vw,470px)}
 #ws.reading:has(#wmodal:not([hidden])) #wshade{z-index:7}
 #ws #wmodal{z-index:8}
 @media(min-width:1021px){.wbanner:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#faf7ef 12%,#faf7efee 26%,transparent 49%)}.wbanner>div{position:relative}}
+
+/* Use a native scroll surface while keeping the canvas viewport-sized. */
+#roll{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;overflow-anchor:none;touch-action:pan-y;scrollbar-width:none}
+#roll::-webkit-scrollbar{display:none}
+#roll #map{display:block;position:sticky;top:0;bottom:auto;touch-action:pan-y}
+#runway{width:1px;pointer-events:none}
+.zoom button:disabled{opacity:.35;cursor:default}
+@media(max-width:720px) and (min-height:530px){
+ body>footer{padding-top:36px;height:calc(91px + env(safe-area-inset-bottom))}
+ body>footer #nav{display:block;position:absolute;inset:0 5px auto;height:37px}
+}

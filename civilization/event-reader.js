@@ -240,43 +240,38 @@ function open(e,i,p,under){
   view.scrollLeft=resume.left;view.scrollTop=resume.top;article.scrollTop=resume.article
  }
 }
-// A shared, gently undulating line keeps each date to the right of its predecessor.
+// The date axis stays vertical. Branch tabs sit directly below their event cards.
 function ribbon(count,width,height,zoom){
- const pad=16,step=Math.max(width<530?125:151,(width-2*pad)/count)*zoom
- const W=Math.round(2*pad+step*count),H=Math.max(height,132)
- const amplitude=Math.min(21,H*.075),center=Math.max(98,H*.55)
- const wave=x=>center+amplitude*Math.sin((x-pad)/step*1.03-.6)
+ const step=112*zoom,pad=10,H=step*count+pad*2
+ const wave=y=>width/2+Math.min(27,width*.035)*Math.sin(y/step*1.04)
  const locs=Array.from({length:count},(_,i)=>{
-  const x=pad+(i+.5)*step
-  return {x,y:wave(x)}
+  const y=pad+(i+.5)*step
+  return {x:wave(y),y}
  })
- let path='M'+pad+' '+wave(pad)
+ let path='M'+wave(pad)+' '+pad
  for(let i=1;i<=count*16;i++){
-  const x=pad+i*step/16
-  path+='L'+x.toFixed(2)+' '+wave(x).toFixed(2)
+  const y=pad+i*step/16
+  path+='L'+wave(y).toFixed(2)+' '+y.toFixed(2)
  }
- return {width:W,height:H,locs,path,w:Math.min(step-13,151),wave}
+ return {width,height:H,locs,path,w:Math.floor(Math.min(width*.397,205)),wave}
 }
 function drawMap(e){
  const d=ribbon(e.nodes.length,view.clientWidth,view.clientHeight,state.zoom)
- chart.style.width=d.width+'px';chart.style.height=d.height+'px'
+ chart.style.width='100%';chart.style.height=d.height+'px'
  chart.style.setProperty('--item',d.w+'px')
  const city=chart.querySelector('.evCity')
- city.style.height=Math.max(0,d.height*.34-12)+'px'
- city.style.width=Math.min(245,d.height*.51)+'px'
- city.style.bottom='5px'
- const lines=e.tracks.map((t,j)=>'<path d="'+d.path+'" stroke="'+hues[j]+'" stroke-width="8.5" stroke-linecap="round" opacity=".5" transform="translate(0 '+((j-(e.tracks.length-1)/2)*5.55)+')"/>').join('')
- const arrows=d.locs.map((p,i)=>{
-  const next=d.locs[i+1]
-  if(!next)return ''
-  const x=(p.x+next.x)/2,angle=Math.atan(d.wave(x+1)-d.wave(x))*180/Math.PI
-  return '<path d="M-3 -3L2 0L-3 3" transform="translate('+x+' '+d.wave(x)+') rotate('+angle+')" stroke="#605543" stroke-linecap="round" stroke-width="1.45"/>'
+ city.style.width=Math.floor(d.w*.82)+'px';city.style.bottom='20px';city.style.left='6%'
+ const lines=e.tracks.map((t,j)=>'<path d="'+d.path+'" stroke="'+hues[j]+'" stroke-width="8.5" stroke-linecap="round" opacity=".5" transform="translate('+((j-(e.tracks.length-1)/2)*5.55)+' 0)"/>').join('')
+ const pins=d.locs.map(({x,y},i)=>{
+  const sign=i%2?1:-1,offset=e.children[i]?-14:0,shade=hues[e.nodes[i].track]
+  const cx=x+sign*(d.w/2+Math.min(44,d.width*.05))
+  for(const b of chart.querySelectorAll('[data-seq="'+i+'"]')){
+   b.style.left=cx+'px';b.style.top=(y+(b.classList.contains('evFold')?34:offset))+'px'
+  }
+  return '<path d="M'+x+' '+y+'L'+cx+' '+(y+offset)+'" stroke="'+shade+'"/><circle r="5" cx="'+x+'" cy="'+y+'" fill="'+shade+'" stroke="white"/>'
  }).join('')
- chart.querySelector('.evRiver').innerHTML='<svg viewBox="0 0 '+d.width+' '+d.height+'" fill="none" preserveAspectRatio="none">'+lines+'<path d="'+d.path+'" stroke="#594c39" stroke-dasharray="2 4"/>'+arrows+'</svg>'
- for(const b of chart.querySelectorAll('[data-seq]')){
-  const p=d.locs[+b.dataset.seq];b.style.left=p.x+'px';b.style.top=p.y+'px'
- }
- $('#evMethod').textContent='从左向右 · 节点等距'
+ chart.querySelector('.evRiver').innerHTML='<svg viewBox="0 0 '+d.width+' '+d.height+'" fill="none" preserveAspectRatio="none">'+lines+'<path d="'+d.path+'" stroke="#594c39" stroke-dasharray="2 4"/>'+pins+'</svg>'
+ $('#evMethod').textContent='上下滑动 · 节点等距'
  nav('out').disabled=state.zoom<=1
  nav('in').disabled=state.zoom>=3.5
 }
@@ -314,14 +309,15 @@ function redraw(){
 function ensureVisible(smooth){
  const b=chart.querySelector('[data-seq="'+state.i+'"]')
  if(!b)return
- const x=b.offsetLeft,w=b.offsetWidth,r=view.scrollLeft
- const left=state.entry.folded?x-w/2:x
- if(left-6<r||left+w+6>r+view.clientWidth)view.scrollTo({left:left+w/2-view.clientWidth/2,behavior:smooth&&motionOK?'smooth':'instant'})
+ const behavior=smooth&&motionOK?'smooth':'instant'
  if(state.entry.folded){
-  const top=b.offsetTop
-  if(top-b.offsetHeight-19<view.scrollTop)view.scrollTop=top-b.offsetHeight-19
-  else if(top+12>view.scrollTop+view.clientHeight)view.scrollTop=top+12-view.clientHeight
+  const mid=b.offsetTop+(b.classList.contains('hasChild')?14:0)
+  if(mid-51<view.scrollTop||mid+51>view.scrollTop+view.clientHeight)
+   view.scrollTo({top:mid-view.clientHeight/2,behavior})
+  return
  }
+ const x=b.offsetLeft,w=b.offsetWidth,r=view.scrollLeft
+ if(x-6<r||x+w+6>r+view.clientWidth)view.scrollTo({left:x+w/2-view.clientWidth/2,behavior})
 }
 function select(i,write=true,smooth=true){
  const e=state.entry,n=e?.nodes[i]
@@ -361,7 +357,13 @@ function step(d){
  if(list[i]!=null)select(list[i])
  else if(d>0)state.focus>=0?focusLane(-1):close()
 }
-function zoom(f,x=view.clientWidth/2){
+function zoom(f,x=view.clientWidth/2,y=view.clientHeight/2){
+ if(state.entry.folded){
+  const at=(view.scrollTop+y-10)/state.zoom
+  state.zoom=Math.min(3.5,Math.max(1,state.zoom*f))
+  redraw();view.scrollTop=at*state.zoom+10-y
+  return
+ }
  const at=(view.scrollLeft+x)/(chart.offsetWidth||1)
  state.zoom=Math.min(3.5,Math.max(1,state.zoom*f))
  redraw();view.scrollLeft=at*chart.offsetWidth-x
@@ -373,6 +375,7 @@ function begin(){
  gesture=a?{x:a.x,y:a.y,top:view.scrollTop,left:view.scrollLeft,dist:b?Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)):0,scale:state.zoom}:null
 }
 view.onpointerdown=ev=>{
+ if(state.entry?.folded&&ev.pointerType==='touch'){dragged=false;return}
  if(ev.button>0)return
  if(!gestures.size)dragged=false
  else dragged=true
@@ -394,9 +397,23 @@ view.onpointermove=ev=>{
 view.onpointerup=view.onpointercancel=ev=>{if(gestures.delete(ev.pointerId))begin()}
 view.onlostpointercapture=ev=>{if(ev.target===view&&gestures.delete(ev.pointerId))begin()}
 view.onpointerleave=ev=>{if(!view.hasPointerCapture(ev.pointerId)&&gestures.delete(ev.pointerId))begin()}
+let touchZoom=null
+view.addEventListener('touchstart',ev=>{
+ if(!state.entry?.folded||ev.touches.length!==2)return
+ const [a,b]=ev.touches
+ touchZoom={distance:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)),scale:state.zoom}
+ if(ev.cancelable)ev.preventDefault()
+},{passive:false})
+view.addEventListener('touchmove',ev=>{
+ if(!touchZoom||!state.entry?.folded||ev.touches.length!==2)return
+ const [a,b]=ev.touches
+ if(ev.cancelable)ev.preventDefault()
+ zoom(Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)/touchZoom.distance*touchZoom.scale/state.zoom,0,(a.clientY+b.clientY)/2-view.getBoundingClientRect().top)
+},{passive:false})
+for(const type of ['touchend','touchcancel'])view.addEventListener(type,()=>{touchZoom=null})
 view.addEventListener('wheel',ev=>{
- if(ev.ctrlKey||ev.metaKey)zoom(Math.exp(-ev.deltaY*.007),ev.clientX-view.getBoundingClientRect().left)
- else if(state.entry?.folded&&view.scrollHeight>view.clientHeight&&Math.abs(ev.deltaY)>Math.abs(ev.deltaX))view.scrollTop+=ev.deltaY
+ if(state.entry?.folded&&!ev.ctrlKey&&!ev.metaKey)return
+ if(ev.ctrlKey||ev.metaKey)zoom(Math.exp(-ev.deltaY*.007),ev.clientX-view.getBoundingClientRect().left,ev.clientY-view.getBoundingClientRect().top)
  else view.scrollLeft+=Math.abs(ev.deltaY)>Math.abs(ev.deltaX)?ev.deltaY:ev.deltaX
  ev.preventDefault()
 },{passive:false})

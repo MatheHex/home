@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf8f1">
-<meta name="description" content="沿自左向右蜿蜒的时间线，体验中国、欧洲、印度、埃及、巴格达、明治日本、美国与苏联的历史故事和同期对照。">
-<title>文明长卷 · 世界历史地图与故事集</title><link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="collections.css">
-<link rel="stylesheet" href="periods.css"><link rel="stylesheet" href="events.css?v=20261215b">
+<meta name="description" content="沿自上而下蜿蜒的时间线，体验中国、欧洲、印度、埃及、巴格达、明治日本、美国与苏联的历史故事和同期对照。">
+<title>文明长卷 · 世界历史地图与故事集</title><link rel="stylesheet" href="atlas.css?v=20261215e"><link rel="stylesheet" href="collections.css">
+<link rel="stylesheet" href="periods.css"><link rel="stylesheet" href="events.css?v=20261215e">
 <link rel="icon" href="mark.svg">
 
 </head>
@@ -28,7 +28,9 @@
 </header>
 <main id="stage">
  <div id="terrain" aria-hidden="true"></div>
- <canvas id="map" tabindex="0" aria-label="世界总图。方向键移动，加减号缩放。选择时期色块或打开时期目录，按线索阅读详细时间线。"></canvas>
+ <div id="roll">
+ <canvas id="map" tabindex="0" aria-label="世界总图。上下滑动阅读，双指或加减号缩放。选择时期色块或打开时期目录，按线索阅读详细时间线。"></canvas>
+ <div id="runway" aria-hidden="true"></div></div>
  <div class="toolbar float" id="tools">
   <div id="civs"></div><button id="regionMenu" data-action="regions">地区</button><span class="separator"></span><button data-action="filter" id="filter"><i data-i="filter"></i><span>筛选</span></button>
   <div id="filters" class="float" hidden></div>
@@ -38,7 +40,7 @@
  <div id="compass" aria-hidden="true"></div>
  <div id="tip" hidden></div>
  <div id="toast" role="status" hidden></div>
- <div id="return" hidden><button class="float" data-action="reset"><i data-i="fit"></i>返回全景</button></div>
+ <div id="return" hidden><button class="float" data-action="reset"><i data-i="fit"></i>回到卷首</button></div>
 </main>
 <footer>
  <div class="libraryBtns"><button id="catalog" aria-label="时期目录" data-action="editions"><i data-i="book"></i><span><span class="long">时期</span>目录</span><span id="counter">…</span><i data-i="up"></i></button>
@@ -50,7 +52,7 @@
   <button aria-label="恢复 100%" title="恢复 100%" id="percent" data-action="normal">100%</button>
   <button aria-label="放大" data-action="plus"><i data-i="plus"></i></button>
   <span class="separator"></span>
-  <button aria-label="返回全景" data-action="reset" title="返回全景"><i data-i="fit"></i></button>
+  <button aria-label="回到卷首" data-action="reset" title="回到卷首"><i data-i="fit"></i></button>
  </div>
 </footer>
 <div id="backdrop" hidden></div>
@@ -116,7 +118,7 @@
 </dialog>
 <script src="data.js"></script>
 <script src="stories.js"></script>
-<script src="geometry.js?v=20261215d"></script>
+<script src="geometry.js?v=20261215e"></script>
 <script src="graph.js"></script>
 <script src="sources.js"></script>
 <script src="collections.js"></script>
@@ -126,8 +128,8 @@
 <script src="branches.js"></script>
 <script src="arcs.js"></script>
 <script src="modern-stories.js"></script>
-<script src="plates.js?v=20261215d"></script>
-<script src="atlas.js?v=20261215d"></script>
-<script src="event-reader.js?v=20261215d"></script>
+<script src="plates.js?v=20261215e"></script>
+<script src="atlas.js?v=20261215e"></script>
+<script src="event-reader.js?v=20261215e"></script>
 <script src="chapter.js?v=20261215b"></script>
 </body></html>

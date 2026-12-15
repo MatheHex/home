@@ -255,3 +255,8 @@
 }
 @container (max-width:320px){.evToolbar button{padding-inline:3px;font-size:12px;min-width:28px}}
 @media(max-height:665px),(max-width:940px){#evBranchMenu{bottom:47px;max-height:calc(100% - 52px)}}
+
+#eventRoom[data-folded=yes] #evScroll{overflow:hidden auto;touch-action:pan-y;overflow-anchor:none}
+#eventRoom[data-folded=yes] .evMark{transform:translate(-50%,-50%);max-height:70px}
+#eventRoom[data-folded=yes] .evMark:before,#eventRoom[data-folded=yes] .evMark:after{display:none}
+#eventRoom[data-folded=yes] .evMark b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
