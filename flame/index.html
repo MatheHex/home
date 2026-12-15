@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>炎魔 · 巢穴与寻路 — MatheHex</title>
-<meta name="description" content="观看炎魔动作演示和三座巢穴的实机画面，下载 Windows 64 位单人试玩版。">
+<title>炎魔 · 断岳寨与荒野 — MatheHex</title>
+<meta name="description" content="开局选图，攻入断岳寨或直达残魂祭坛。观看实机演示，下载 Windows 64 位单人试玩版。">
 <meta name="theme-color" content="#fcf3de">
-<meta property="og:image" content="https://mathehex.github.io/home/flame/DenPact.png">
+<meta property="og:image" content="https://mathehex.github.io/home/flame/MapSelection.png">
 <style>
 *{box-sizing:border-box}
 :root{--paper:#fcf3de;--ink:#29241a;--red:#aa301e;--muted:#65543f;--line:#9b876a}
@@ -62,46 +62,59 @@ footer a{font-weight:bold}
 <section class="hero" aria-labelledby="title">
 <div class="intro">
 <div class="tag">单人试玩　/　虚幻引擎 5</div>
-<h1 id="title">炎魔<small>巢穴与寻路</small></h1>
-<p>每隔 45 秒，敌人会同时进攻两路防线。趁防御塔还能撑住，穿过林地，猎杀精英，击败北方三座巢穴里的首领。</p>
-<a class="download" href="https://github.com/MatheHex/home/releases/download/flame-dens-20261215/FlameDemon-Dens.zip">下载 Windows 试玩版 <span>337 MB ↓</span></a>
-<div class="note">适用于 64 位 Windows · ZIP 压缩包　<a href="#start">启动说明</a></div>
-<div class="note"><strong class="tag">12 月 15 日更新</strong>　Q 吟唱缩短 33%，可选身后或侧面落点。</div>
+<h1 id="title">炎魔<small>断岳寨与荒野</small></h1>
+<p>从泉眼沿山路北上，避开巡逻队，攻入断岳寨。也可以沿着灯火绕到后山，直面祭坛上的法师残魂。</p>
+<a class="download" href="https://github.com/MatheHex/home/releases/download/flame-maps-20261215/FlameDemon-Ritual.zip">下载 Windows 试玩版 <span>351 MB ↓</span></a>
+<div class="note">Windows 64 位 · 个人非商业试玩　<a href="#start">启动说明</a></div>
+<div class="note"><strong class="tag">12 月 15 日更新</strong>　新增开局选图，局内按 <kbd>F6</kbd> 切换。</div>
 </div>
 <figure>
-<video controls playsinline preload="metadata" width="1280" height="720" aria-label="炎魔训练场动作演示，含奔跑、转身、攻击与传送" src="motion.mp4#t=0.5"><a href="motion.mp4">播放演示视频</a></video>
-<figcaption><span>训练场录像　/　角色动作与技能</span><a href="motion.mp4">单独观看 · 00:32</a></figcaption>
+<a href="MapSelection.png"><img src="MapSelection.png" width="1280" height="720" alt="炎魔开局选图界面，左侧有七个入口，右侧预览断岳寨正门"></a>
+<figcaption><span>游戏内选图界面　/　点击查看大图</span><a href="#fort">观看山寨巡逻 ↓</a></figcaption>
 </figure>
+</section>
+<section class="guide" id="fort" aria-labelledby="routes">
+<figure><video controls playsinline preload="metadata" width="1280" height="720" aria-label="断岳寨院内守军巡逻实机录像" src="FortWatch.mp4#t=0.5"><a href="FortWatch.mp4">播放山寨巡逻演示</a></video>
+<figcaption><span>断岳寨　/　守军巡逻</span><a href="FortWatch.mp4">单独观看 ↗</a></figcaption></figure>
+<div><h2 id="routes">七个出发点</h2>
+<ol>
+<li><strong>断岳寨</strong>　等巡逻队走远再进正门。惊动哨兵会引来同区增援。寨主与后山残魂均被击败后结算。</li>
+<li><strong>残魂试炼</strong>　满装直达<a href="MapRitual.png">后山祭坛</a>。草地能为残魂回血，一旦被陨石引燃，就会一直烧到战斗结束。</li>
+<li><strong>荒野守望</strong>　两路同时告急，趁守塔的间隙清理野外营地，积攒金币。</li>
+<li><strong>熔脉训练场</strong>　练习走位、传送和连招。<a href="motion.mp4">观看动作演示 ↗</a></li>
+</ol>
+<p><strong>5–7　满装挑战</strong>　直接从下方三座巢穴之一开始。</p></div>
 </section>
 <section aria-labelledby="dens">
 <div class="section-title"><h2 id="dens">深入三座巢穴</h2><span>点击实机截图查看大图</span></div>
 <div class="gallery">
 <article>
 <a href="DenCliff.png"><img src="DenCliff.png" alt="裂地巨兽在环形悬崖上蓄力，地面显示红色冲锋范围" width="1280" height="720"></a>
-<div class="label"><span class="no">01　断脊环崖</span><code>Cliff.bat</code></div>
+<div class="label"><span class="no">05　断脊环崖</span><code>Cliff.bat</code></div>
 <h3>裂地巨兽</h3><p>站在靠近场心的一侧引诱冲锋，等巨兽锁定方向再横移。背靠悬崖时，一次击退就可能让你坠崖。</p>
 </article>
 <article>
 <a href="DenCurrent.png"><img src="DenCurrent.png" alt="潮汐女王开启水闸，场上出现两道方向相反的水流" width="1280" height="720"></a>
-<div class="label"><span class="no">02　回流潮殿</span><code>Tides.bat</code></div>
+<div class="label"><span class="no">06　回流潮殿</span><code>Tides.bat</code></div>
 <h3>潮汐女王</h3><p>穿过水墙缺口，留意水道箭头。两股逆向水流会持续六秒，把你推向下一轮攻击。</p>
 </article>
 <article>
 <a href="DenPact.png"><img src="DenPact.png" alt="日蚀魔龙身旁散布数个熔池，英雄需要走入绿色的邪能陨印" width="1280" height="720"></a>
-<div class="label"><span class="no">03　陨星熔炉</span><code>Meteor.bat</code></div>
+<div class="label"><span class="no">07　陨星熔炉</span><code>Meteor.bat</code></div>
 <h3>日蚀魔龙</h3><p>躲过<a href="DenMeteor.png">陨石和强风</a>后，主动走进绿圈承受少量伤害。若结算时圈内无人，邪能傀儡就会降临。</p>
 </article>
 </div>
 </section>
 <section class="guide" id="start" aria-labelledby="launch">
-<div><h2 id="launch">第一次进入荒野</h2>
+<div><h2 id="launch">从选图开始</h2>
 <ol>
-<li>在 Windows 电脑上下载 <code>FlameDemon-Dens.zip</code>，完整解压后运行 <code>FlameArena.exe</code>。若提示缺少微软运行库，可安装包内的 <code>Runtime/vc_redist.x64.exe</code>。</li>
-<li>在泉水按 <kbd>B</kbd> 购买装备。右键移动或攻击，按 <kbd>A</kbd> 再左击地面可沿途迎敌。按 <kbd>G</kbd> 回城，<kbd>P</kbd> 暂停。</li>
+<li>在 Windows 电脑上下载 <code>FlameDemon-Ritual.zip</code>，完整解压后运行 <code>FlameArena.exe</code>。若提示缺少微软运行库，可安装包内的 <code>Runtime/vc_redist.x64.exe</code>。</li>
+<li>左键选图，点击「进入地图」。也可用数字键 <kbd>1–7</kbd> 或方向键选择，按 <kbd>Enter</kbd> 开始。</li>
+<li>在荒野泉水按 <kbd>B</kbd> 购买装备。右键移动或攻击，按 <kbd>A</kbd> 再左击地面可沿途迎敌。按 <kbd>G</kbd> 回城，<kbd>P</kbd> 暂停。</li>
 <li>按 <kbd>Q</kbd>，把鼠标移到目标背后或侧面，看到白色落点后左键确认。吟唱 0.4355 秒，落点随目标移动。点脚下中心会落在靠近自己的一侧。</li>
-<li>想直接挑战首领，双击对应截图下标出的启动文件，即可满装备开战。连按两次 <kbd>T</kbd> 重来。</li>
+<li>按 <kbd>F6</kbd> 暂停选图，按 <kbd>Esc</kbd> 或右键回到原局。「开始新局」将结束当前对局。旧版快捷启动文件仍可使用。</li>
 </ol>
-<a href="https://github.com/MatheHex/home/releases/tag/flame-dens-20261215">在 GitHub 查看版本与下载文件 ↗</a>
+<a href="https://github.com/MatheHex/home/releases/tag/flame-maps-20261215">查看本次更新 ↗</a>　<a href="https://github.com/MatheHex/home/releases/tag/flame-dens-20261215">下载上一版 ↗</a>
 </div>
 <figure><a href="DenNavigation.png"><img src="DenNavigation.png" alt="炎魔沿绿色虚线绕过树木和岩石，前往野外营地" width="1280" height="720" loading="lazy"></a>
 <figcaption><span>沿绿色虚线自动绕行，右键可随时改道。</span><code>RoutePreview.bat</code></figcaption></figure>
