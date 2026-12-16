@@ -28,8 +28,6 @@ body>header #searchbox{left:48%;width:clamp(210px,26vw,480px)}
 #panNodes button:is(:hover,:focus-visible,[aria-current]){background:#fffdf4;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hue) 58%,transparent),0 2px 7px #534a3310}
 #panNodes button:is(:hover,:focus-visible,[aria-current]) span{color:var(--hue)}
 #panNodes button:focus-visible{outline:2px solid var(--hue)}
-#panNodes button[data-bank=left]{align-items:flex-end;text-align:right}
-#panNodes button[data-bank=right]{align-items:flex-start;text-align:left}
 #panEmpty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;color:var(--accent)}
 #panEmpty button{background:var(--accent);color:white;padding:10px 16px}
 #panPager{display:flex;align-items:center;gap:4px;color:var(--accent);font-size:14px;font-variant-numeric:tabular-nums}
@@ -225,24 +223,11 @@ body>header #searchbox{left:48%;width:clamp(210px,26vw,480px)}
  :root:not(.panoramic) :is(#catalog,#threads,#interval){font-size:13px;padding-inline:3px}
 }
 
-/* 卷首随舞台可用高度收放。望远镜与超矮横屏优先保留事件空间。 */
 .panoramic #stage{background:radial-gradient(ellipse at center,#fffcf5 10%,#faf7ee 80%,#f5efe0)}
 .panoramic #terrain{opacity:.23}
-#panCover{position:absolute;inset:0 0 auto;height:var(--cover);display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;pointer-events:none;color:#193f38;gap:clamp(5px,1.1vh,14px)}
-#stage:not(.hasCover) #panCover{display:none}
-#panCover:before,#panCover:after{content:"";position:absolute;inset:0;z-index:-1}
-#panCover:before{background:url("scroll-ink.webp") center 35% / 100% 141% no-repeat;mask-image:linear-gradient(black 74%,transparent)}
-#panCover:after{background:radial-gradient(ellipse 24% 70% at 50% 50%,#fffaf0d9,transparent)}
-#panCover h1{display:flex;align-items:center;font:700 clamp(25px,min(5.8vw,calc(var(--cover)*.33)),64px)/1.2 var(--serif);letter-spacing:.17em;margin:0 0 0 .3em;text-shadow:0 1px 4px #fffbe9}
-#panCover h1 span{writing-mode:vertical-rl;font:600 .34em/1.28 var(--serif);padding:.24em .055em .11em;letter-spacing:.14em;border-radius:3px;border:1px solid #a03b25;background:#b5472c;box-shadow:inset 0 0 0 1px #fce8c5;color:#fff6dc;text-shadow:none;transform:rotate(2deg)}
-#panCover>div{display:flex;align-items:center;gap:12px;font:600 clamp(11px,1.25vw,17px)/1.5 Georgia,var(--serif);letter-spacing:.09em;color:#665335;text-shadow:0 1px 3px #fffaea,0 0 5px #fffaf1}
-#panCover i{height:1px;width:clamp(18px,3.4vw,53px);background:#a98b5e;display:grid;place-items:center}
-#panCover i:after{content:"";background:#a98b5e;width:5px;height:5px;transform:translateY(-2px) rotate(45deg)}
-.panoramic #stage.hasCover #tools{top:var(--cover)}
 .panoramic #stage #tools{background:none;box-shadow:none;border:0;padding:0 3px}
 .panoramic #tools:before,.panoramic #tools:after{content:"";display:block;position:absolute;width:min(11vw,188px);top:50%;height:1px;right:calc(100% + 15px);background:linear-gradient(to right,transparent,#bc9d66)}
 .panoramic #tools:after{left:calc(100% + 15px);transform:rotate(180deg)}
-.panoramic #stage.hasCover #filters{max-height:min(65dvh,560px,calc(100dvh - var(--cover) - 185px))}
 .panoramic #civs i{width:12px;height:12px;box-shadow:inset 0 0 0 1px #fff9ef}
 .panoramic #civs button[aria-pressed=false] i{box-shadow:none;opacity:.65}
 .panoramic #civs i svg{display:none}
@@ -265,15 +250,8 @@ body>header #searchbox{left:48%;width:clamp(210px,26vw,480px)}
  .panoramic #panPager #panFirst{gap:0}
  .panoramic #scopeSwitch{padding-inline:18px}
 }
-@media(max-width:900px){
- #panCover:before{background-size:100% 127%}
- #panCover:after{background:radial-gradient(ellipse 28% 67% at 50% 50%,#fffaf0ed 20%,transparent)}
-}
+
 @media(max-width:650px){
- #panCover:before{background-size:100% 116%}
- #panCover:after{background:radial-gradient(ellipse 36% 64% at 50% 50%,#fffaf2 7%,#fffaf0a8 42%,transparent)}
- #panCover h1{font-size:clamp(24px,7.4vw,36px)}
- #panCover>div{letter-spacing:.02em;gap:5px}
  #panCaption{font-size:11px;gap:7px}
  #panCaption span+span:before{margin-right:7px}
  #panNodes button time{font-size:12px;gap:4px}
@@ -285,3 +263,50 @@ body>header #searchbox{left:48%;width:clamp(210px,26vw,480px)}
  #panNodes button time{font-size:11px}
  #panNodes time em{padding-right:4px}
 }
+/* 版画只承担背景。图钉、色带、端点和标题共享同一张弧长表，换组时地标不动。 */
+#mapTitle{display:none}
+@media(min-width:1160px){
+ .panoramic #mapTitle{display:flex;align-items:center;position:absolute;left:50%;transform:translateX(-50%);font:700 clamp(26px,2.05vw,38px)/1.2 var(--serif);letter-spacing:.2em;color:#44331e}
+ #mapTitle span{writing-mode:vertical-rl;font:600 .4em/1.3 var(--serif);letter-spacing:.1em;color:#fff5e3;background:#ac462d;border:1px solid #ad4328;box-shadow:inset 0 0 0 1px #ffe6bb;border-radius:3px;padding:.2em .06em}
+ .panoramic body>header #searchbox{width:clamp(160px,calc(34vw - 235px),300px);left:auto;transform:none;right:342px}
+ .panoramic #searchbox #results{right:0;left:auto;transform:none}
+}
+.panoramic:not(.magnifying) #stage{isolation:isolate}
+.panoramic:not(.magnifying) #terrain{opacity:0}
+.panoramic:not(.magnifying) #foldArt{position:absolute;inset:calc(var(--chart-top) - var(--chart-height)*.165) 0 auto;height:calc(var(--chart-height)*1.17);background:url('world-ink.webp') 50% 50%/100% 100% no-repeat;opacity:.87;pointer-events:none;mask-image:linear-gradient(transparent 3%,black 16%,black 95%,transparent 100%)}
+.panoramic:not(.magnifying) #stage #tools{padding:3px 5px;background:#fffaf0f5;box-shadow:0 1px 8px #69401d23,inset 0 0 0 1px #a37b463d;border-radius:10px}
+.panoramic:not(.magnifying) #tools:before,.panoramic:not(.magnifying) #tools:after{display:none}
+#panDrawing{mix-blend-mode:normal}
+.panEnd:is(:first-child,:nth-child(2)){z-index:1}
+:not(.magnifying).panoramic .panEnd{display:flex;align-items:center;justify-content:center;line-height:1.25;color:#523617;padding:5px .48em;letter-spacing:.02em;font:700 clamp(11px,1.38vw,23px)/1.3 var(--serif);background:#fff6df;box-shadow:0 1px 7px #5130142e,inset 0 0 0 1px #b08950,0 0 0 2px #fff8e2;border-radius:20px}
+#panNodes button{isolation:isolate;gap:1px;line-height:1.22;padding:4px 6px}
+#panNodes button:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,#fffdf3f5,#fff7e8f7);box-shadow:0 1px 4px #63431b2b,inset 0 0 0 1px #bd985f80; border-radius:10px}
+#panNodes button:is(:focus-visible,:hover,[aria-current]){background:transparent;box-shadow:none}
+#panNodes button:is(:focus-visible,:hover,[aria-current]):before{background:#fffdf6;box-shadow:0 2px 8px #7c49273b,inset 0 0 0 1.6px var(--hue)}
+#panNodes button span{white-space:nowrap;line-height:1.35}
+#panNodes button time{font-size:var(--date);line-height:1.25}
+#panNodes button time em{font-size:1em}
+#panCaption{background:linear-gradient(transparent,#fbf6ea 55%);font-weight:500}
+#panorama.panLow #panNodes button{padding:2px 4px;gap:0}
+#panorama.panLow #panNodes button time{font-size:10.5px}
+#panorama.panLow #panNodes button span{line-height:1.18}
+#panEmpty{background:#fffbeecc}
+@media(max-width:740px){
+ .panoramic:not(.magnifying) .panEnd{font-size:11px;padding:3px;letter-spacing:0}
+ .panoramic:not(.magnifying) #stage #tools{padding:2px}
+}
+@media (max-aspect-ratio: 9/10){
+ .panoramic:not(.magnifying) #foldArt{background-image:url('world-phone.webp');background-size:100% 100%;opacity:.94;height:calc(var(--chart-height)*1.2);top:calc(var(--chart-top) - var(--chart-height)*.20)}
+}
+/* 题签只占文字所需宽度，边缘保留弯道和两端年份。 */
+#panNodes button{width:max-content;max-width:var(--capacity);padding-inline:10px}
+#panNodes button:before{border-radius:8px 16px/16px 8px;box-shadow:0 2px 4px #60391930,inset 0 0 0 1px #b88a4b93,0 0 0 1.5px #fff6d6bb}
+#panNodes button span{max-width:100%;text-overflow:clip}
+#panNodes button time{max-width:100%}
+@media(max-width:650px){
+ #panNodes button{padding-inline:5px}
+ #panNodes button time{letter-spacing:0}
+ #panNodes button time:before{display:none}
+ #panNodes time em{padding-right:4px}
+}
+#panorama.panLow .panEnd{font-size:11px;padding:3px;letter-spacing:0}

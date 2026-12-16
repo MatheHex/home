@@ -75,3 +75,50 @@ async function testWorker() {
   console.log('Archive worker OK: 8 synthetic queries');
 }
 testWorker().catch(err => {console.error(err);process.exitCode=1;});
+
+// 以每万分之一弧长为步长，独立检查两处回转和三段直道的切线、法线、方向与采样间距。
+const FoldRoute=vm.runInNewContext(load('fold-route.js')+';FoldRoute')
+const near=(a,b,eps=1e-5)=>assert(Math.abs(a-b)<eps,`${a} vs ${b}`)
+for(const [w,h,top] of [[320,454,85],[390,725,105],[430,825,125],[520,710,116],[844,285,52],[768,910,149],[1024,626,115],[1366,658,168],[1440,818,141],[1920,938,210]]){
+ const {point,rowAt,spans,left,right,ys,radius}=FoldRoute(w,h,top)
+ near(left+right,w);assert(radius<=.105*w); near(spans[0][0],0);near(spans[2][1],1)
+ const ry=(h-top)/6,bendRadius=Math.min(radius*radius/ry,ry*ry/radius)
+ for(let i=0;i<3;i++){
+  const [a,b]=spans[i],d=i%2?-1:1
+  near(ys[i],top+(h-top)*(2*i+1)/6)
+  assert(a<b && (i===0||a>spans[i-1][1]))
+  for(const u of [a,b]){
+   near(point(u)[0],(u===a)===(i!==1)?left:right)
+   near(point(u)[1],ys[i]);near(point(u,5)[1],ys[i]+5*d)
+   const [x1,y1]=point(u-.00000001),[x2,y2]=point(u+.00000001)
+   assert(d*(x2-x1)>0)
+   near((y2-y1)/(x2-x1),0,.00001)
+  }
+  const mid=(a+b)/2
+  near(point(mid)[0],w/2,.25);assert.equal(rowAt(mid),i)
+  if(i<2){
+   const turn=(b+spans[i+1][0])/2
+   near(point(turn)[0],i?left-radius:right+radius);near(point(turn)[1],ys[i]+ry)
+   near(point(turn,5)[0],point(turn)[0]-5)
+  }
+ }
+ let min=Infinity,max=0,prev=point(0),prevRow=0
+ for(let k=1;k<=10000;k++){
+  const u=k/10000,p=point(u),q=point(u,5),step=Math.hypot(p[0]-prev[0],p[1]-prev[1])
+  near(Math.hypot(q[0]-p[0],q[1]-p[1]),5)
+  assert(p[0]>=0&&p[0]<=w&&p[1]>=top&&p[1]<=h)
+  assert(rowAt(u)>=prevRow);prevRow=rowAt(u)
+  min=Math.min(min,step);max=Math.max(max,step);prev=p
+ }
+ assert(max/min<1.016)
+}
+console.log('Folded route OK: 100,000 samples, 10 screens')
+
+const WorldThemes=vm.runInNewContext(load('world-themes.js')+';WorldThemes')
+for (const detailed of [false, true]) {
+  const bands = WorldThemes.bands(detailed)
+  assert.equal(bands.length, detailed ? 9 : 7)
+  const coverage = [...bands].flatMap(e=>years.filter(y=>y>=e.from && y<=e.to))
+  assert.deepEqual(coverage,years,'世界主题必须恰好覆盖每一年')
+}
+console.log('World themes OK: 7 / 9, without year zero')

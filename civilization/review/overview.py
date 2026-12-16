@@ -25,7 +25,8 @@ LAYOUT = """() => {
   }
   const stage=rect(document.getElementById('stage'))
   for(let n=0;n<Number(panCount.value.split('/')[1]);n++){
-    const blocks=visible('#tools,.panEnd,#panCaption,#panCover')
+    const blocks=visible('#tools,.panEnd,#panCaption')
+    if(blocks.some(b=>b.left<-.5||b.right>innerWidth+.5))report('end label',innerWidth)
     const buttons=[...panNodes.children]
     for(const b of buttons){
       const r=rect(b),msg=b.textContent
@@ -98,6 +99,54 @@ def touch(page):
     require(page.evaluate("document.querySelectorAll('[data-point]').length===milestones.length"),'恢复地区失败')
 
 
+def check_turns(t):
+    """核对折返处的点、最后一组和同一编号的镜窗焦点。"""
+    ev=t.evaluate
+    pause=lambda:t.evaluate("() => new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(1))))")
+    for w,h in [(390,844),(844,390),(320,568),(1366,800)]:
+        t.set_viewport_size(dict(width=w,height=h))
+        pause()
+        ev('panFirst.click();panPrev.click()')
+        last=ev("[panCount.value,...[...panNodes.querySelectorAll('[data-pin]')].map(e=>e.dataset.pin)]")
+        ev('scopeSwitch.click();scopeSwitch.click()')
+        assert last==ev("[panCount.value,...[...panNodes.querySelectorAll('[data-pin]')].map(e=>e.dataset.pin)]"),('开关镜窗跳页',w,last,ev('panCount.value'))
+        ev('panFirst.click()')
+        pause()
+        # 按真实点的坐标点击。正常折返图里，最左和最右的点落在 U 形弯处。
+        points=ev("""() => {
+          const points=[...document.querySelectorAll('[data-point]')].map(n=>{
+            const r=n.getBoundingClientRect()
+            return {id:n.dataset.point,x:r.x+r.width/2,y:r.y+r.height/2}
+          })
+          return points.filter(p=>!panNodes.querySelector('[data-pin="'+p.id+'"]') &&
+            !document.elementFromPoint(p.x,p.y)?.closest('button') &&
+            points.every(q=>p===q||Math.hypot(p.x-q.x,p.y-q.y)>2))
+        }""")
+        assert len(points)>=5,(w,len(points))
+        chosen={pt['id']:pt for pt in [min(points,key=lambda p:p['x']),max(points,key=lambda p:p['x']),points[len(points)//6],points[len(points)//2],points[5*len(points)//6]]}
+        for pin in chosen.values():
+            t.touchscreen.tap(pin['x'],pin['y'])
+            focus=t.locator('#scopeItems [aria-current=true]')
+            focus.wait_for(timeout=2500)
+            assert focus.get_attribute('data-lens')==pin['id'],(w,pin,focus.get_attribute('data-lens'))
+            ev('scopeClose.click()')
+        print(w,'末组原样返回，准确取景',len(chosen),'个位置',flush=True)
+    ev('scopeSwitch.click();scopeRange.value=42;scopeRange.dispatchEvent(new Event("input"))')
+    ev("scopeItems.querySelector('[data-lens]:not([aria-current])').click()")
+    assert ev("""visible.slice().sort((a,b)=>a.t-b.t||a.id-b.id)[+scopeRange.value].id===+scopeItems.querySelector('[aria-current=true]').dataset.lens"""),'镜窗与滑杆不同步'
+    ev('closePanel();scopeSwitch.click()')
+    pin=ev("""()=>{const b=panNodes.querySelector('[data-pin]:not([aria-current])');b.click();closePanel();scopeSwitch.click();return b.dataset.pin}""")
+    for w,h in [(390,844),(844,390),(1440,900)]:
+        t.set_viewport_size(dict(width=w,height=h));pause()
+        assert ev("scopeItems.querySelector('[aria-current=true]').dataset.lens")==pin,(w,'选中标题或旋转屏幕后位置错误',pin)
+    ev('scopeClose.click();longMode.click();setRange(toT(-1800),1)')
+    pause()
+    ev('scopeSwitch.click()');pause()
+    assert ev("scopeItems.textContent.includes('暂无大事')")
+    ev('wideMode.click()');pause()
+    assert ev("scopeItems.childElementCount>0 && !scopeItems.textContent.includes('暂无大事')"),'空态文字残留'
+    print('刻度、选中标题、旋转和空态切换通过',flush=True)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--chromium')
@@ -120,6 +169,7 @@ def main():
             if result:
                 errors.append([w,h,result])
             print(w,h,result or 'OK',flush=True)
+        check_turns(page)
         browser.close()
         server.shutdown()
         require(not errors,errors)

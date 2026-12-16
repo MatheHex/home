@@ -329,14 +329,104 @@ function dates(m,blocked){
  ctx.restore()
  return out
 }
-function eraNames(m,blocked){
+// 跨地区标题跟随实际年尺。各段起止仍是整数索引，题签在两岸错开以容纳密集的近现代。
+// 标题元素接受键盘焦点，触屏的按下/移动/双指手势仍全部交给同一张画布。
+const themeLayer=$('#themeLayer')
+const motifs={rivers:'giza',thought:'athens',empires:'army',faith:'sanchi',ports:'baghdad',oceans:'frigate',industry:'steam',revolutions:'train',crisis:'paris',connections:'sputnik'}
+function modernWindow(m){
+ const theme=WorldThemes.bands().at(-1)
+ return m.lens&&Math.round(m.lo)===toT(theme.from)&&Math.round(m.hi)===toT(theme.to)
+}
+function worldLabels(m,blocked,opacity){
+ const enabled=opacity>0&&!window.Panorama?.magnifying
+ themeLayer.hidden=!enabled
+ if(!enabled)return []
+ // 顶栏占位来自实际 DOM 尺寸，同屏区间的工具条有可能换行。
+ const hi=Math.max(...blocked.filter(a=>a.y<m.h*.46).map(a=>a.y+a.h))+4
+ const lo=m.h-(m.lens&&m.h>=400?54:6)
+ if(lo<=hi+29){themeLayer.hidden=true;return []}
+ const sideRoom=m.w/2-m.b*.56-m.wave
+ const width=Math.min(m.mobile?155:238,Math.max(83,Math.floor(sideRoom-6)))
+ const spacer=m.w<650?4:10, labels=[]
+ const fine=modernWindow(m)||m.px>.31&&m.h>365&&m.hi-m.lo<3000
+ const themes=WorldThemes.bands(fine)
+ for(const [i,item] of themes.entries()){
+  const a=toT(item.from),b=toT(item.to)
+  if(m.lens&&(b<m.lo||a>m.hi))continue
+  const start=m.lens?Math.max(m.lo,a)-.5:a,finish=m.lens?Math.min(m.hi,b)+.5:b+1
+  const l=Math.max(hi,point(m,start).y),r=Math.min(lo,point(m,finish).y)
+  if(r<=l)continue
+  const side=i%2?-1:1
+  const x=side<0?Math.max(width/2+spacer,m.cx-m.b*.59-m.wave-width/2-12):
+                     Math.min(m.w-width/2-spacer,m.cx+m.b*.59+m.wave+width/2+12)
+  labels.push({type:'theme',item,i,x,y:(l+r)/2,anchor:(l+r)/2,side,exposure:smooth(0,Math.min(18,(b-a+1)*m.px*.7),r-l)})
+ }
+ const key=labels.map(a=>a.item.id).join('/')
+ if(themeLayer.dataset.key!==key){
+  themeLayer.dataset.key=key
+  themeLayer.replaceChildren()
+  for(const {item} of labels){
+   const btn=document.createElement('button')
+   btn.type='button'
+   btn.dataset.theme=item.id
+   btn.setAttribute('aria-label',item.title+'，'+fmt(item.from)+'至'+fmt(item.to)+'，查看同期大事')
+   const range=short(item.from).replace('年','')+'–'+(item.from<0&&item.to>0?'公元':'')+short(item.to)
+   btn.innerHTML='<img alt="" src="'+Plates.url(motifs[item.id])+'"><strong>'+esc(item.title)+'</strong><small>'+range+'</small>'
+   btn.onclick=()=>WorldThemes.open(item)
+   themeLayer.append(btn)
+  }
+ }
+ themeLayer.style.opacity=opacity
+ const lineBudget=(lo-hi)/Math.max(1,Math.ceil(labels.length/2))
+ themeLayer.style.setProperty('--topic-size',clamp(Math.min(width*.151,lineBudget*.41),12,22)+'px')
+ themeLayer.style.setProperty('--topic-date',clamp(Math.min(width*.113,lineBudget*.285),10,14)+'px')
+ themeLayer.style.setProperty('--topic-width',width+'px')
+ for(const side of [-1,1]){
+  const list=labels.filter(a=>a.side===side)
+  if(!list.length)continue
+  // 优先保留主题与日期，空间足够时才显示对应的版画。
+  const slot=(lo-hi)/list.length
+  const art=clamp(Math.min(width*.48,slot*.66-33,(lo-hi)*.18),0,90)
+  const picture=art<22?0:art
+  const height=Math.min(slot-1,picture+(width>133?58:41))
+  const gap=Math.min(slot,height+Math.min(16,slot-height))
+  let y=hi+height/2
+  for(const a of list){a.y=Math.max(y,a.y);y=a.y+gap}
+  y=lo-height/2
+  for(const a of list.slice().reverse()){
+   a.y=Math.min(y,a.y);y=a.y-gap
+   a.box=rect(a.x,a.y,width,height);a.picture=picture
+  }
+ }
+ ctx.save()
+ for(const [i,a] of labels.entries()){
+  const {item,x,y,side,anchor,box,picture}=a,btn=themeLayer.children[i]
+  btn.style.cssText='left:'+x+'px;top:'+y+'px;height:'+box.h+'px;--art:'+picture+'px;opacity:'+a.exposure
+  const t=clamp((anchor-m.origin)/m.px,0,T),pin=point(m,t)
+  const start=pin.x+side*(m.b*.38),end=x-side*(width*.44)
+  const targetY=y+picture*.32
+  ctx.globalAlpha=opacity*a.exposure
+  ctx.beginPath();ctx.moveTo(start,anchor)
+  ctx.bezierCurveTo(mix(start,end,.7),anchor,mix(start,end,.38),targetY,end,targetY)
+  ctx.strokeStyle='#fffbeb';ctx.lineWidth=3;ctx.stroke()
+  ctx.strokeStyle='#9a7542';ctx.lineWidth=1;ctx.stroke()
+  circle(start,anchor,3.7,'#fffbeb','#926429',1.15)
+  circle(start,anchor,1.65,'#956630')
+  blocked.push(box)
+ }
+ ctx.restore()
+ return opacity>.4?labels:[]
+}
+
+function eraNames(m,blocked,opacity=1){
+ if(opacity<=0)return []
  const res=[],size=clamp(Math.round(m.b*.097),12,18)
  ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+size+'px '+serif
  for(const k of civs)for(const era of periods[k]){
   const a=Math.max(era.ta,m.lo)-(m.lens?.5:0),b=Math.min(era.tb-(m.lens&&era.tb!==T?1:0),m.hi)+(m.lens?.5:0)
   if(b<a)continue
   const start=Math.max(6,point(m,a).y),end=Math.min(m.h-6,point(m,b).y)
-  const text=m.z<.4&&!m.lens?names[k]:era.label.replace('（传统断代）','（传）')
+  const text=era.label.replace('（传统断代）','（传）')
   const chars=Array.from(text),line=size+1,height=chars.length*line
   if(end-start<height+3)continue
   const middle=(start+end)/2,options=[middle]
@@ -351,7 +441,7 @@ function eraNames(m,blocked){
    const t=(y-m.origin)/m.px,q=band(m,t,k)
    const box=rect(q.x,y,size+6,height+4)
    if(blocked.some(v=>overlap(v,box,3)))continue
-   ctx.globalAlpha=smooth(height,height+12,end-start)
+   ctx.globalAlpha=opacity*smooth(height,height+12,end-start)
    chars.forEach((c,i)=>halo(c,q.x,y+(i-(chars.length-1)/2)*line,inks[k],3,'#fffaf1e8'))
    res.push({...era,box,t});blocked.push(box);break
   }
@@ -595,12 +685,15 @@ function draw(){
  window.Panorama?.follow(m)
  const strip=$('#rollGlass')
  if(!strip.hidden)blocked.push({x:strip.offsetLeft+4,y:0,w:32,h})
+ // 同屏区间用 count 估算信息密度；正常模式用每年的实际像素数。
+ const macro=m.lens?(modernWindow(m)?1:smooth(2000,3200,m.count)):1-smooth(.39,.66,m.px)
+ hits.push(...worldLabels(m,blocked,macro))
  const years=dates(m,blocked)
  hits.push(...years);blocked.push(...years.map(a=>a.box))
- hits.push(...eraNames(m,blocked))
+ hits.push(...eraNames(m,blocked,1-macro))
  const layer=visible
- const layout=arrange(m,layer,blocked,e=>ballSize(m,e),target,bubbleLocks.size?bubbleLocks:null)
- const scenes=Plates.detail(m,blocked.concat(layout.balls.map(a=>a.box)))
+ const layout=arrange(m,macro>.55&&m.lens?[]:layer,blocked,e=>ballSize(m,e),target,bubbleLocks.size?bubbleLocks:null)
+ const scenes=macro>.01?[]:Plates.detail(m,blocked.concat(layout.balls.map(a=>a.box)))
  art(scenes)
  for(const scene of scenes){
   if(scene.alpha<.32)continue
@@ -826,7 +919,9 @@ function resize(){
   c.width=Math.round(c.clientWidth*dpr);c.height=Math.round(c.clientHeight*dpr)
   c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)
  }
- const base=frame(w,h,old?.z||1)
+ // 旋转屏幕时，已缩到最小的长卷仍须完整展示所有年份。
+ const wasFull=old&&!old.lens&&old.z<=old.minZoom+.000001
+ const base=frame(w,h,wasFull?0:old?.z||1)
  const scroll=!old||old.scroll<1?0:old.limit-old.scroll<1?base.limit:base.top+old.mid*base.px-h/2-22
  showFrame(old?.lens?lens(w,h,old.mid,old.count):frame(w,h,base.z,old?.dx||0,-scroll),!old)
 }
@@ -922,7 +1017,7 @@ function showHint(x,y){
  highlightPeriod(a)
  const item=a.e
  if(hover!==(item?.id??null)){hover=item?.id??null;requestDraw()}
- let label=item?names[item.k]+' · '+fmt(item.year,item.approx)+(a.type==='group'?' · '+(a.items.length>1?'共 '+a.items.length+' 件':item.title):'')+(a.near?' · 附近还有 '+a.near.length+' 件':''):a.type==='year'?fmt(toY(a.t))+' · 查看同期':names[a.k]+' · '+a.label+'  '+short(a.yr)+' — '+short(toY(a.tb===T?T:a.tb-1))+' · 展开时间线'
+ let label=a.type==='theme'?a.item.title+' · 查看同期大事':item?names[item.k]+' · '+fmt(item.year,item.approx)+(a.type==='group'?' · '+(a.items.length>1?'共 '+a.items.length+' 件':item.title):'')+(a.near?' · 附近还有 '+a.near.length+' 件':''):a.type==='year'?fmt(toY(a.t))+' · 查看同期':names[a.k]+' · '+a.label+'  '+short(a.yr)+' — '+short(toY(a.tb===T?T:a.tb-1))+' · 展开时间线'
  if(a.draggable&&M.z<MAX_ZOOM)label+=bubbleLocks.has(item.id)?' · 已固定':' · 可拖动固定'
  tip.textContent=label;tip.hidden=false
  tip.style.left=clamp(x-tip.offsetWidth/2,4,w-tip.offsetWidth-4)+'px'
@@ -935,7 +1030,8 @@ function pressMap(x,y){
  if(window.Panorama?.magnifying){window.Panorama.aimAt(y,a?.e?.id);return}
  if(a){
    hideTip()
-   if(a.type==='year')compare(a.t)
+   if(a.type==='theme')WorldThemes.open(a.item)
+   else if(a.type==='year')compare(a.t)
    else if(a.type==='era')openPeriod(a)
    else if(a.type==='group'&&a.items.length>1)cluster(a.items)
    else detail(a.e,null,a.near)
@@ -1030,6 +1126,10 @@ function endMotion(e){
  }
 }
 ;['pointerup','pointercancel','lostpointercapture'].forEach(t=>map.addEventListener(t,endMotion))
+// pointerup 里已打开详情。触摸结束后若再生成一次 click，会落在刚出现的面板按钮上。
+map.addEventListener('touchend',e=>{
+ if(!panel.hidden&&e.cancelable)e.preventDefault()
+},{passive:false})
 map.addEventListener('pointerleave',()=>{if(!moveState)hideTip()})
 // Native one-finger scrolling keeps platform momentum. Two fingers scale around their year.
 function fingers(e){
@@ -1166,7 +1266,7 @@ function compare(t=focusT,span=100){
  $('.periodForm').onsubmit=update;$('#span').onchange=update;$('#bc').onchange=()=>{$('#yr').max=$('#bc').value==='-1'?3000:2026};update()
 }
 function help(){
- showPanel('help','读图指南','<h3>先看转折，再读细节</h3><p>左上角可以切换两种读法。时间长卷从上往下读，向上滑动查看更晚的年代。全图模式保留整段年代，按事件密度调整间距。小圆点标记大事。轻点小圆点可放大附近事件，点标题或对应的圆环可读详情。左右滑动或用下方箭头切换标题。两种模式都能打开「望远镜」。沿时间线拖动镜窗或点选位置，附近的彩点会依次展开。长卷只列出当前屏内的大事，滑动或缩放时跟随更新。底部刻度尺可微调，左右箭头可逐段查看。点开标题后可以在长卷中定位。世界总图保留 '+milestones.length+' 个决定性事件。无论放大多少倍，其他事件都留在各自的时期里。点任一色块、时期名或地标，直接展开多线时间图。在时期页点时间线上带 ↗ 的色带，可以沿多条线索读一件事的前因后果。专题里再遇到 ↗，还能继续深入。也可以从「时期目录」查找全部 '+EraLibrary.entries.size+' 个分期。</p><h3>在时期内阅读</h3><p>点线索名可单独跟读。点气泡查看事件和出处，点密集的圆点可选择同年记录。下方可以切换实际年距和节点等距。考古材料常用约年定位，详情保留断代说明。分期按代表性年代划分，政权可能并存。</p><h3>浏览世界总图</h3><p>上下滑动或滚动鼠标滚轮浏览。双指或按住 Ctrl 滚轮缩放，最大 600% 时锁定横向位置。拖动底部时间尺可快速跳转，点区间设置起止年份。点年份进入同期对照。巴格达、日本、美国、苏联在相应时段加入。</p><h3>检索与档案</h3><p>搜索覆盖所有分期。点击具体细节会直接读到对应节点。「档案」保留独立馆藏、履历和其他记录。资料密度因地区而异。</p>')
+ showPanel('help','读图指南','<h3>先看转折，再读细节</h3><p>左上角可以切换两种读法。时间长卷从上往下读，向上滑动查看更晚的年代。缩到最小时，点两侧的世界主题看各地同时发生了什么。放大后，色带会显示各地的时期。全图模式从左上出发，沿两个弯道读到右下角，保留整段年代，按事件密度调整间距。小圆点标记大事。轻点小圆点可放大附近事件，点标题或对应的圆环可读详情。左右滑动或用下方箭头切换标题。两种模式都能打开「望远镜」。沿时间线拖动镜窗或点选位置，附近的彩点会依次展开。长卷只列出当前屏内的大事，滑动或缩放时跟随更新。底部刻度尺可微调，左右箭头可逐段查看。点开标题后可以在长卷中定位。世界总图保留 '+milestones.length+' 个决定性事件。无论放大多少倍，其他事件都留在各自的时期里。点任一色块、时期名或地标，直接展开多线时间图。在时期页点时间线上带 ↗ 的色带，可以沿多条线索读一件事的前因后果。专题里再遇到 ↗，还能继续深入。也可以从「时期目录」查找全部 '+EraLibrary.entries.size+' 个分期。</p><h3>在时期内阅读</h3><p>点线索名可单独跟读。点气泡查看事件和出处，点密集的圆点可选择同年记录。下方可以切换实际年距和节点等距。考古材料常用约年定位，详情保留断代说明。分期按代表性年代划分，政权可能并存。</p><h3>浏览世界总图</h3><p>上下滑动或滚动鼠标滚轮浏览。双指或按住 Ctrl 滚轮缩放，最大 600% 时锁定横向位置。拖动底部时间尺可快速跳转，点区间设置起止年份。点年份进入同期对照。巴格达、日本、美国、苏联在相应时段加入。</p><h3>检索与档案</h3><p>搜索覆盖所有分期。点击具体细节会直接读到对应节点。「档案」保留独立馆藏、履历和其他记录。资料密度因地区而异。</p>')
 }
 function parseYear(q){
  let a=q.trim().replace(/\s/g,'').match(/^(公元前|前|-|公元)?([0-9]{1,4})年?$/)
@@ -1302,6 +1402,10 @@ document.addEventListener('click',e=>{
  if(year){hideSearch();go(toT(+year));toast('已定位到'+fmt(+year));return}
  switch(action){
  case 'reset':home();break
+ case 'themeZoom':{
+  const a=toT(+btn.dataset.from),b=toT(+btn.dataset.to)
+  closePanel();setRange((a+b)/2,b-a+1);break
+ }
  case 'normal':if(M.lens)rangeForm();else zoom(1/M.z);break
  case 'threads':storyList();break
  case 'range':rangeForm();break
@@ -1376,6 +1480,15 @@ document.addEventListener('keydown',e=>{
 // 解析主图层的链接；时期、故事和专题的路由由 chapter.js 接管。
 function readLink(){
  const key=location.hash.slice(1)
+ if(key==='epochs'){
+  window.Panorama?.leave(false)
+  if(window.Panorama?.magnifying)$('#scopeClose').click()
+  if(!panel.hidden)closePanel()
+  cancel();hideTip();hideSearch();filters.hidden=true
+  marker=target=null
+  showFrame(frame(w,h,0),true)
+  return
+ }
  const comparison=key.match(/^compare\/(-?\d{1,4})(?:\/(\d+))?$/)
  if(comparison){
   const year=Number(comparison[1]),radius=Number(comparison[2]??10)

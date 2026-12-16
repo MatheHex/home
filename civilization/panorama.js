@@ -46,31 +46,44 @@ window.Panorama=(()=>{
   const W=sheet.clientWidth,H=sheet.clientHeight
   if(!W||!H)return
   const glass=scope.open
-  const fullHeight=glass||H<352?0:Math.round(Math.min(W*.27,H*(W<630?.148:.246),242))
-  stage.style.setProperty('--cover',fullHeight+'px')
-  stage.classList.toggle('hasCover',!!fullHeight)
   const top=$('#tools').getBoundingClientRect().bottom-sheet.getBoundingClientRect().top+5
   const tall=W<690&&H>W*.92||H>W*1.13
   const note=$('#panCaption')
   note.hidden=glass||H<475||W<380||H<W*.45||!visible.length
   const height=H-top-(note.hidden?0:28)
-  const tight=height<240
+  const low=height<310
   sheet.classList.toggle('panWide',!tall)
   const span=tall?height:W
   const pad=tall?31:Math.min(82,W*.108),length=span-pad*2
-  const room=tall?length:span-22
-  const cols=Math.max(2,Math.min(15,Math.floor(room/(tall?(W<370?76:70):tight?142:158))))
-  const cap=cols*2
-  const size=tall?clamp(Math.round(W/25),13,19):tight?13:clamp(Math.round(W/74),15,19)
+  // 普通全图按路径弧长投影。打开望远镜才让同一组记录沿单向标尺排列。
+  const route=glass?null:FoldRoute(W,top+height,top)
+  const place=e=>.018+.964*(.36*e.t/T+.64*rank.get(e.id)/Math.max(1,milestones.length-1))
+  const phone=W>=365&&W<630&&!low
+  const perRow=phone?3:clamp(Math.floor((W*.86)/(low?153:183)),2,9)
+  const size=low?12:clamp(Math.round(Math.min(W/29+1,height/30)),13,18)
+  sheet.classList.toggle('panLow',low)
+  sheet.style.setProperty('--chart-top',top+'px')
+  sheet.style.setProperty('--chart-height',height+'px')
   const all=visible.slice().sort((a,b)=>a.t-b.t||a.id-b.id)
   $('#panQuantity').textContent=all.length+' 件大事'
-  pages=groups(all,cap)
-  index=clamp(index,0,pages.length-1)
+  // 望远镜不参与普通全图的分组。避免镜窗改变可用尺寸后截断用户原本的页码。
+  if(!glass){
+   // 每排独立分配精选名额。把其他记录均匀分到其余各组，避免某一排挤满标签或消失。
+   const rows=route.ys.map((_,r)=>all.filter(e=>route.rowAt(place(e))===r))
+   const n=Math.max(1,...rows.map(a=>Math.ceil(a.length/perRow)))
+   pages=Array.from({length:n},()=>[])
+   for(const row of rows){
+    const first=new Set(groups(row,perRow)[0])
+    pages[0].push(...first)
+    if(n>1)row.filter(e=>!first.has(e)).forEach((e,i)=>pages[1+i%(n-1)].push(e))
+   }
+   index=clamp(index,0,pages.length-1)
+   $('#panCount').textContent=(index+1)+' / '+pages.length
+   $('#panCount').setAttribute('aria-label','大事件第 '+(index+1)+' 组，共 '+pages.length+' 组')
+   $('#panFirst').setAttribute('aria-pressed',String(!index))
+   $('#panPrev').disabled=$('#panNext').disabled=pages.length===1
+  }
   const page=pages[index]
-  $('#panCount').textContent=(index+1)+' / '+pages.length
-  $('#panCount').setAttribute('aria-label','大事件第 '+(index+1)+' 组，共 '+pages.length+' 组')
-  $('#panFirst').setAttribute('aria-pressed',String(!index))
-  $('#panPrev').disabled=$('#panNext').disabled=pages.length===1
   $('#panEmpty').hidden=!!all.length
   const reuse=onlyTitles===true&&!glass&&background?.W===W&&background.H===H&&background.top===top&&background.events===visible
   labels.replaceChildren()
@@ -79,18 +92,28 @@ window.Panorama=(()=>{
   sheet.onclick=sheet.onpointermove=null;sheet.style.cursor=''
   if(!all.length){scope.update([]);return}
   const cross=tall?W:height
-  const center=glass?(tall?(W<355?22:30):height<315?27:Math.min(138,height*.235)):cross/2
-  const amp=glass?(tall?4:Math.min(height*.023,14)):tall?Math.min(17,W*.032):Math.min(height*.087,45)
-  const breadth=glass?(tall?Math.min(5,W*.011):clamp(height*.013,3.3,9)):tall?Math.min(7,W*.012):clamp(height*.028,4.5,16)
+  const center=tall?(W<355?22:30):height<315?27:Math.min(138,height*.235)
+  const amp=tall?4:Math.min(height*.023,14)
+  const bend=height/6
+  const breadth=glass?(tall?Math.min(5,W*.011):clamp(height*.013,3.3,9)):Math.min(bend*.145,W*.016,19)
   const curve=u=>center+amp*(.76*Math.sin(u*9.8-.83)+.24*Math.sin(u*16.5+.3))
-  const xy=(along,across)=>tall?[across,top+along]:[along,top+across]
-  const point=(u,offset=0)=>xy(pad+length*u,curve(u)+offset)
+  const point=glass?((u,d=0)=>tall?[curve(u)+d,top+pad+length*u]:[pad+length*u,top+curve(u)+d]):route.point
   const spots=reuse?background.spots:new Map()
-  // 综合年份与全局大事排名，筛选后仍沿用原位置。不能从这一距离直接推算真实年代差。
-  const place=e=>.028+.944*(.36*e.t/T+.64*rank.get(e.id)/Math.max(1,milestones.length-1))
-  // 古代四条水脉贯穿画面。其余地区在收录时段流入，端部逐渐收束。
+  // 窄屏弯道半径小，平滑收窄整组色带，避免曲线法线在内侧交叉。
+  function taper(u){
+   if(glass)return 1
+   const r=route.radius
+   const pinch=Math.min(1,.27*Math.min(route.left-r,r*r/bend,bend*bend/r)/breadth)
+   let depth=0
+   for(let i=0;i<2;i++){
+    const a=route.spans[i][1],b=route.spans[i+1][0]
+    depth=Math.max(depth,smooth(a-.042,a,u)*(1-smooth(b,b+.042,u)))
+   }
+   // 卷首、卷尾在端点收笔，避免平直切面横截色带。
+   return mix(1,pinch,depth)*(.08+.92*Math.sqrt(smooth(0,.018,Math.min(u,1-u))))
+  }
   const offset=k=>k<4?k-1.5:k%2?2.48:-2.48
-  const lane=(u,k)=>breadth*(offset(k)*(1+.075*Math.cos(20*u-1))+.12*Math.sin(18*u+k*1.9))
+  const lane=(u,k)=>breadth*taper(u)*(offset(k)*(1+.09*Math.cos(31*u-1))+.115*Math.sin(37*u+k*1.9))
   function yearAt(t){
    let i=allYears.findIndex(e=>e.t>=t)
    if(i===-1)return 1
@@ -103,18 +126,18 @@ window.Panorama=(()=>{
   const stroke=(d,color,lw,alpha=1)=>'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+lw+'" opacity="'+alpha+'" stroke-linecap="round" stroke-linejoin="round"/>'
   let svg=''
   function stream(k,start,end){
-   const n=Math.max(10,Math.ceil((end-start)*190)),points=[]
+   const n=Math.max(10,Math.ceil((end-start)*(glass?175:490))),points=[]
    for(let i=0;i<=n;i++){
     const f=i/n,u=mix(start,end,f)
     const feather=k<4?.84+.16*Math.sin(f*Math.PI):.12+.88*Math.min(1,Math.sin(f*Math.PI)*3.6)
-    const radius=breadth*feather*(.78+.085*Math.sin(u*27+k)+.045*Math.cos(u*53-2*k))
+    const radius=breadth*feather*taper(u)*(.67+.085*Math.sin(u*27+k)+.045*Math.cos(u*53-2*k))
     points.push([u,lane(u,k),radius])
    }
    const coords=(edge=0)=>points.map(([u,d,r])=>point(u,d+edge*r).map(v=>v.toFixed(2)).join(','))
    const path=(edge)=>'M'+coords(edge).join('L')
    const block=path(1)+'L'+coords(-1).reverse().join('L')+'Z'
    const tone=colors[k]
-   return '<g><path d="'+block+'" fill="'+tone+'" opacity=".33"/>'+
+   return '<g><path d="'+block+'" fill="'+tone+'" opacity=".54"/>'+
     stroke(path(-.94),tone,.65,.70)+stroke(path(.92),tone,.6,.45)+
     stroke(path(-.52),'#fffaf1',1.1,.53)+stroke(path(.38),tone,.5,.48)+
     stroke(path(0),tone,1.3,.8)+'</g>'
@@ -131,12 +154,23 @@ window.Panorama=(()=>{
        Math.min(1,Math.max(yearAt(toT(r.to)),place(range.at(-1)))+.007))
     }
    }
+   if(!glass){
+    // 中央金线和箭头始终沿同一条路径指向更晚的年代。
+    const axis=Array.from({length:451},(_,i)=>point(i/450).map(x=>x.toFixed(2)).join(','))
+    svg+=stroke('M'+axis.join('L'),'#fff6d6',3.3,.94)+stroke('M'+axis.join('L'),'#936629',1.08,.85)
+    for(let i=0;i<2;i++){
+     const mid=(route.spans[i][1]+route.spans[i+1][0])/2
+     const [x,y]=point(mid)
+     svg+='<path d="M-5 -4 L0 3 L5 -4" fill="none" stroke="#fff2be" stroke-width="5" transform="translate('+x+' '+y+')"/>'
+     svg+=stroke('M'+(x-5)+' '+(y-4)+'l5 7 5 -7','#805225',2)
+    }
+   }
    for(const e of all){
     const u=place(e),[x,y]=point(u,lane(u,e.k))
     spots.set(e,[x,y])
     svg+='<g data-point="'+e.id+'">'+dot(x,y,tall?1.7:2.25,inks[e.k],'#fffcf1',.7)+'</g>'
    }
-   if(!glass)scope.update(all,spots,tall,top,W,H,center,breadth,amp)
+   if(!glass)scope.update(all)
    for(const u of [0,1]){
     const [x,y]=point(u)
     svg+=dot(x,y,5,'#fffdf5','#8b6937',1.3)+dot(x,y,2.5,'#9b6838')
@@ -145,6 +179,12 @@ window.Panorama=(()=>{
     stamp.style.left=(tall?(glass?53:x):u?W-pad/2:pad/2)+'px'
     stamp.style.top=(y+(tall?(u?20:-20):0))+'px'
     if(!tall)stamp.textContent=u?'2026':'前3000'
+    if(!glass){
+     stamp.textContent=u?'2026 年':'前3000年'
+     const margin=Math.max(31,route.left*.51)
+     stamp.style.left=(u?W-margin:margin)+'px'
+     stamp.style.top=y+'px'
+    }
     ink.append(stamp)
    }
   }
@@ -181,24 +221,27 @@ window.Panorama=(()=>{
    ink.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 '+W+' '+H+'">'+svg+'</svg>')
   }
   svg=''
-  const count=Math.max(1,Math.ceil(page.length/2))
-  const width=tall?Math.floor(W/2-amp-3.4*breadth-16):Math.min(210,Math.floor(room/count-8))
   sheet.style.setProperty('--label',size+'px')
-  sheet.style.setProperty('--date',(size<=14?12:14)+'px')
+  sheet.style.setProperty('--date',(size<=14?11:13)+'px')
   const nodes=[]
-  page.forEach((e,i)=>{
-   const bank=i%2?1:-1
-   const sideCount=bank===1?Math.floor(page.length/2):count
-   const f=(Math.floor(i/2)+.5+bank*(tall?.19:.045))/sideCount
-   const along=tall?pad+length*f:clamp(11+room*f,width/2+8,W-width/2-8)
-   const rise=tall?0:Math.min(cross*(tight?.315:.325),200)
-   const across=tall?center+bank*(amp+breadth*3.4+width/2+7):center+bank*rise
-   const [x,y]=xy(along,across)
+  // 在各行内从左到右放标题，实际阅读顺序始终按年代。中段的顺序因此自然反转。
+  const rim=low?Math.max(72,W*.11):W<365?16:Math.max(12,W*.082),slot=(W-2*rim)/(phone?2:perRow)
+  const width=Math.floor(Math.min(225,slot-7))
+  for(const row of [0,1,2]){
+   const list=page.filter(e=>route.rowAt(place(e))===row)
+   const count=list.length
+   list.forEach((e,i)=>{
+   const j=row===1?count-1-i:i
+   const bank=low?-1:((j+(phone&&count===3?0:row))%2?1:-1)
+   const [a]=spots.get(e)
+   const L=rim+width/2+j*(width+5),R=W-rim-width/2-(count-1-j)*(width+5)
+   const x=phone&&count===3?W/2+(j-1)*slot/2:clamp(a,L,R)
+   const y=route.ys[row]+bank*bend*(low?.6:.62)
    const b=document.createElement('button')
    const date=short(e.year,e.approx)
-   b.dataset.bank=tall?(bank<0?'left':'right'):(bank<0?'top':'bottom')
+   b.dataset.bank=bank<0?'top':'bottom'
    b.dataset.pin=e.id
-   b.style.cssText='--hue:'+inks[e.k]+';left:'+x+'px;top:'+y+'px;width:'+width+'px'
+   b.style.cssText='--hue:'+inks[e.k]+';left:'+x+'px;top:'+y+'px;--capacity:'+width+'px'
    b.innerHTML='<time><em>'+names[e.k]+'</em>'+esc(date)+'</time><span>'+esc(briefs[e.uid]||e.title)+'</span>'
    b.setAttribute('aria-label',names[e.k]+' · '+date+' · '+e.title)
    b.title=names[e.k]+' · '+e.title
@@ -212,22 +255,36 @@ window.Panorama=(()=>{
    b.onblur=()=>b.onpointerleave()
    b.onclick=()=>{
     labels.querySelector('[aria-current]')?.removeAttribute('aria-current')
-    b.setAttribute('aria-current','true');selected=e.id
+    b.setAttribute('aria-current','true');selected=e.id;scope.remember(selected)
     detail(e)
    }
    labels.append(b)
-   nodes.push({b,x,y,e,bank})
-  })
-  // 某些中文字体允许书名号悬挂在行尾。仅在实测越界时收紧，保留完整标题。
-  const overflows=nodes.map(({b})=>b.lastElementChild).filter(t=>t.scrollWidth>t.clientWidth+1)
-  for(const t of overflows)t.style.fontSize=(size-1)+'px'
+   nodes.push({b,x,y,e,bank,row})
+   })
+  }
+  // 按实际字体测量，尽量让单条题签保持两行（年代、名称），不省略历史标题。
+  for(const {b} of nodes){
+   const t=b.lastElementChild
+   const factor=t.clientWidth/t.scrollWidth
+   if(factor<1){
+    t.style.fontSize=Math.max(11,Math.floor(factor*size*10)/10)+'px'
+    if(t.scrollWidth>t.clientWidth+1){
+     t.style.letterSpacing='-.05em'
+     if(t.scrollWidth>t.clientWidth+1)t.style.whiteSpace='normal'
+    }
+   }
+  }
   let dots=''
-  for(const {b,x,y,e,bank} of nodes){
+  for(const {b,x,y,e,bank,row} of nodes){
    const [a,c]=spots.get(e)
-   const X=tall?x-bank*(width/2-1):x,Y=tall?y:y-bank*(b.offsetHeight/2+3)
-   const control=tall?[mix(a,X,.65),c,mix(a,X,.35),Y]:[a,mix(c,Y,.68),X,mix(c,Y,.32)]
-   svg+='<g class="panTrace" data-line="'+e.id+'">'+stroke('M'+a+','+c+'C'+control+' '+X+','+Y,colors[e.k],1.22,.74)+'</g>'
-   dots+='<g data-spot="'+e.id+'">'+dot(a,c,tall?5.2:7,'#fffdf5',colors[e.k],1.7)+dot(a,c,tall?2.8:4,colors[e.k])+'</g>'
+   const dy=clamp(Math.abs(y-route.ys[row]),0,Math.max(0,bend-b.offsetHeight/2-3))
+   const Y=route.ys[row]+bank*dy
+   b.style.top=Y+'px'
+   const end=Y-bank*(b.offsetHeight/2-1)
+   const link='M'+a+','+c+'C'+a+','+mix(c,end,.65)+' '+x+','+mix(c,end,.32)+' '+x+','+end
+   svg+='<g class="panTrace" data-line="'+e.id+'">'+stroke(link,'#fff4dc',3.8,.86)+stroke(link,inks[e.k],1.32,.94)+'</g>'
+   const r=low?4.7:W<630?5.5:7.2
+   dots+='<g data-spot="'+e.id+'">'+dot(a,c,r+1,'#fff7d9','#a67b3f',1)+dot(a,c,r*.68,inks[e.k])+'</g>'
   }
   ink.querySelector('svg').insertAdjacentHTML('beforeend','<g class="panLinks">'+svg+dots+'</g>')
   // Touching the narrow central line opens the closest dated records.
@@ -313,10 +370,12 @@ window.Panorama=(()=>{
    data=all
    toggle.disabled=!data.length
    if(!data.length){focus=-1;close();return}
-   vertical=tall;top=start;w=W;h=H;rail=center;extent=amp+breadth*3.1+4
-   axis=data.map(e=>spots.get(e)[vertical?1:0])
    if(anchor)focus=data.reduce((i,e,j)=>e.id===anchor.id||Math.abs(e.t-anchor.t)<Math.abs(data[i].t-anchor.t)?j:i,0)
+   // 折返图的横纵坐标都不递增。等镜窗切换到单向轨道后，才建立可二分的轴。
    if(!box.hidden){
+    vertical=tall;top=start;w=W;h=H;rail=center;extent=amp+breadth*3.1+4
+    axis=data.map(e=>spots.get(e)[vertical?1:0])
+    if(focus<0)focus=nearestIndex(vertical?(h+top)/2:w/2)
     wires=ink.querySelectorAll('.guideWire')
     layout()
    }
@@ -452,9 +511,6 @@ window.Panorama=(()=>{
    }
    box.style.transform='translate3d('+Math.round(x)+'px,'+Math.round(y)+'px,0)'
    }
-   slider.value=focus
-   const e=data[focus]
-   slider.setAttribute('aria-valuetext',short(e.year,e.approx)+' '+e.title)
    if(first!==begin){
     first=begin
     const a=data[first],b=data[end-1]
@@ -481,6 +537,12 @@ window.Panorama=(()=>{
      btn.setAttribute('aria-label',names[v.k]+' '+short(v.year,v.approx)+' '+v.title)
     }
    }
+   markFocus()
+  }
+  function markFocus(){
+   const e=data[focus]
+   slider.value=focus
+   slider.setAttribute('aria-valuetext',short(e.year,e.approx)+' '+e.title)
    items.querySelector('[aria-current]')?.removeAttribute('aria-current')
    items.children[focus-first].setAttribute('aria-current','true')
   }
@@ -490,21 +552,20 @@ window.Panorama=(()=>{
    if(!active)savedRoll={ratio:dragY/M.h,id:data[focus]?.id,mid:M.mid}
    box.hidden=nav.hidden=strip.hidden=true
    slider.disabled=false;band.hidden=false
+   if(box.classList.contains('vacant'))items.replaceChildren()
    box.classList.remove('vacant')
    lastFrame=null
    root.classList.remove('magnifying')
    toggle.setAttribute('aria-pressed','false')
-   if(active&&data.length)render()
-   else if(!active)resizeRuler()
+   if(active)render()
+   else resizeRuler()
   }
+  function remember(id){focus=data.findIndex(e=>e.id===id)}
   function open(pin){
    if(!visible.length)return
    filters.hidden=true;hideSearch();hideTip()
-   if(active&&pin!=null)focus=data.findIndex(e=>e.id===pin)
-   if(active&&focus<0){
-    focus=data.findIndex(e=>e.id===selected)
-    if(focus<0)focus=nearestIndex(vertical?(h+top)/2:w/2)
-   }
+   if(active&&pin!=null)remember(pin)
+   if(active&&focus<0)remember(selected)
    box.hidden=nav.hidden=false
    root.classList.add('magnifying')
    toggle.setAttribute('aria-pressed','true')
@@ -539,8 +600,7 @@ window.Panorama=(()=>{
    selected=e.id
    focus=data.indexOf(e)
    if(!active)dragY=clamp(axis[focus],top,h-8)
-   items.querySelector('[aria-current]')?.removeAttribute('aria-current')
-   btn.setAttribute('aria-current','true')
+   markFocus()
    detail(e)
   }
   // The intersection with the overview axis is the only coordinate that affects time.
@@ -613,7 +673,7 @@ window.Panorama=(()=>{
    const pos={ArrowLeft:focus-1,ArrowUp:focus-1,ArrowRight:focus+1,ArrowDown:focus+1,Home:0,End:data.length-1}[e.key]
    if(pos!=null){e.preventDefault();seek(pos)}
   }
-  return {get open(){return !box.hidden},close,enable:open,update,key,follow,aimAt,stop}
+  return {get open(){return !box.hidden},close,enable:open,update,key,follow,aimAt,stop,remember}
  })()
 
  shortMap.onclick=()=>switchTo(true)

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf8f1">
 <meta name="description" content="沿自上而下蜿蜒的时间线，体验中国、欧洲、印度、埃及、巴格达、明治日本、美国与苏联的历史故事和同期对照。">
-<title>文明长卷 · 世界历史地图与故事集</title><link rel="stylesheet" href="atlas.css?v=20261216a"><link rel="stylesheet" href="collections.css?v=20261216a">
+<title>文明长卷 · 世界历史地图与故事集</title><link rel="stylesheet" href="atlas.css?v=20261216c"><link rel="stylesheet" href="collections.css?v=20261216a">
 <link rel="stylesheet" href="periods.css?v=20261216a"><link rel="stylesheet" href="events.css?v=20261216a">
-<link rel="stylesheet" href="panorama.css?v=20261216a">
+<link rel="stylesheet" href="panorama.css?v=20261216c">
 <link rel="icon" href="mark.svg">
 
 </head>
@@ -17,6 +17,7 @@
   <button id="longMode" aria-pressed="true" aria-controls="roll"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1c6 5-6 13 0 18"/><circle cx="11" cy="5" r="2.2"/><circle cx="9" cy="14" r="2.2"/></svg>时间长卷</button>
   <button id="wideMode" aria-pressed="false" aria-controls="panorama"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 16V4l5-2 6 2 5-2v12l-5 3-6-2zM7 2v13m6-11v13"/></svg>全图模式</button>
  </nav>
+ <h1 id="mapTitle">文明长卷<span>全图</span></h1>
  <div id="searchbox">
   <i data-i="search"></i><input id="query" autocomplete="off" type="text" aria-label="搜索事件、人物、年份" placeholder="搜索事件、人物、年份" aria-controls="results"><kbd>⌘ K</kbd>
   <button id="clear" data-action="clear" aria-label="清空搜索" hidden><i data-i="x"></i></button>
@@ -35,14 +36,12 @@
  <div id="roll">
  <canvas id="map" tabindex="0" aria-label="世界总图。上下滑动阅读，双指或加减号缩放。选择时期色块或打开时期目录，按线索阅读详细时间线。"></canvas>
  <div id="runway" aria-hidden="true"></div></div>
+ <section id="themeLayer" aria-label="世界历史阶段" hidden></section>
  <section id="panorama" aria-label="文明长卷全图" hidden>
-  <div id="panCover">
-   <h1>文明长卷<span>全图</span></h1>
-   <div>公元前 3000 年<i></i>公元 2026 年</div>
-  </div>
+  <div id="foldArt" aria-hidden="true"></div>
   <div id="panDrawing"></div>
   <div id="panNodes"></div>
-  <div id="panCaption"><span id="panQuantity"></span><span>按事件疏密排布</span><span>轻点小圆点放大</span></div>
+  <div id="panCaption"><span id="panQuantity"></span><span>沿金线折返阅读</span><span>轻点小圆点放大</span></div>
   <div id="panEmpty" hidden>当前筛选下没有大事件<button data-action="all">显示全部</button></div>
  </section>
  <div id="rollGlass" hidden aria-hidden="true"><div></div><i></i></div>
@@ -172,8 +171,10 @@
 <script src="plates.js?v=20261216a"></script>
 <!-- 档案摘要必须早于主程序，原始档案由检索线程按需加载。 -->
 <script src="archive-counts.js"></script>
-<script src="atlas.js?v=20261216b"></script>
+<script src="world-themes.js?v=20261216c"></script>
+<script src="atlas.js?v=20261216c"></script>
 <script src="event-reader.js?v=20261216a"></script>
 <script src="chapter.js?v=20261216a"></script>
-<script src="panorama.js?v=20261216a"></script>
+<script src="fold-route.js?v=20261216c"></script>
+<script src="panorama.js?v=20261216c"></script>
 </body></html>

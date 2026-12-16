@@ -484,3 +484,21 @@ body>header #searchbox{left:47%;width:clamp(220px,24vw,470px)}
  body>footer{padding-top:36px;height:calc(91px + env(safe-area-inset-bottom))}
  body>footer #nav{display:block;position:absolute;inset:0 5px auto;height:37px}
 }
+/* 长卷上的世界主题与地区时期共用详情窗。 */
+#panel.theme .themeDates{color:#84602e;font:600 16px/1.5 Georgia,var(--serif)}
+#panel.theme .themeIntro{margin:9px 0 14px;line-height:1.8}
+#panel.theme .primary{min-height:40px}
+#panel.theme h3{font:600 16px/1.6 var(--serif);color:var(--accent);margin:20px 0 6px}
+#panel.theme #listItems{overflow:visible}
+#panel.theme #listItems button{padding:11px 3px}
+#panel.theme #listItems button>span{min-width:0;overflow-wrap:anywhere}
+#panel.theme .themeNote{border-top:1px solid var(--edge);padding-top:13px;font:13px/1.7 var(--sans);color:var(--dull)}
+#panel.theme .themeNote a{display:block;width:fit-content;color:var(--accent);text-underline-offset:3px;margin-top:4px}
+/* 两岸共用一套世界主题。命中由 Canvas 统一处理，保留原生滚动与双指缩放。 */
+#themeLayer{position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none;overflow:hidden}
+.panoramic #themeLayer,.magnifying #themeLayer{display:none}
+#themeLayer button{position:absolute;width:var(--topic-width);display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;transform:translate(-50%,-50%);color:#233f39;text-shadow:0 0 4px #fffaf0,0 0 4px #fffaf0}
+#themeLayer button:focus-visible{background:#fffbf4}
+#themeLayer img{width:97%;height:var(--art);object-fit:contain;mix-blend-mode:multiply;pointer-events:none}
+#themeLayer strong{font:700 var(--topic-size)/1.3 var(--serif);letter-spacing:.045em}
+#themeLayer small{font:500 var(--topic-date)/1.25 Georgia,var(--serif);color:#775427}
