@@ -1,3 +1,4 @@
+/* 故事书架和人物筛选。仅在故事弹窗与分组列表内生效。 */
 #panel.stories,#ws #wmodal:has(.collectionShelf){width:min(940px,94vw)}
 #panel.stories{background:#fffcf5}
 .collectionShelf{margin-bottom:4px}

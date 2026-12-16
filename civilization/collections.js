@@ -1,3 +1,4 @@
+// 故事集适配层。把专题、地区史与人物分支整理为统一的阅读器结构。
 // Each story defines its own tracks. Their order is editorial, independent of the world-region indexes.
 ;(()=>{
 'use strict'
@@ -12,6 +13,7 @@ const regions=[
  ['us','美国','美国史',1776,2026,'#395c9a','美国的两个半世纪','从独立宣言开始，沿着制度、公民权利、经济与科技和对外关系，观察同一时期里的不同变化。'],
  ['ussr','苏联','苏联史',1922,1991,'#96412a','苏联的兴衰','从联盟成立到解体，把政治与经济的变化放在科学研究和国际关系旁边读。']
 ].map(([id,name,period,from,to,color,heading,intro],i)=>({id,name,period,from,to,color,heading,intro,k:i+4}))
+// 轨道名属于这一本故事。按节点建立年份、人物和阅读顺序索引，不能把轨道编号当作地区编号。
 function assemble(id,title,subtitle,intro,lines,raw,art,seal,options={}){
  const nodes={},groups={},people={},steps=[],years={},aliases={}
  const tracks=typeof lines==='string'?lines.split(' '):lines
@@ -35,6 +37,7 @@ function assemble(id,title,subtitle,intro,lines,raw,art,seal,options={}){
  const scope=options.scope||[Math.min(...yy),Math.max(...yy)]
  books[id]={id,title,tracks,scope,art,seal,nodes,groups,years,aliases,people,first:steps[0][0],palette:ink,...options}
 }
+// 早期故事使用原始数组顺序。行内短标题与轨道配置须和原节点一一对应。
 const legacy=[
  ['合纵连横','两位游士的不同选择','苏秦 张仪','','mountains','纵横','东行 同门 苦读 刺股 盘缠 入秦 失璧 说燕 归城 盟约 使楚 帝号 离秦 退兵 遇刺 帛书 异说'],
  ['从欧氏几何到非欧几何','平行线有几条？','公设与证明 翻译与传播 新的几何 几何模型','00010223','geometry','几何','城中 公设 四边形 中译 锐角 喀山 附录 模型'],

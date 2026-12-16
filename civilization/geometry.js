@@ -1,8 +1,11 @@
+// 坐标与排版。所有年份先转换到连续整数轴，绘制与反向命中共用同一套换算。
 /* One monotone coordinate per historical year. BCE 1 and CE 1 are neighbours. */
 const Atlas=(()=>{
+ // 公元前 3000 年在 0，公元前 1 年在 2999，公元 1 年在 3000，公元 2026 年在 5025。
  const T=5025, clamp=(n,a,b)=>Math.max(a,Math.min(b,n)), toT=y=>y<0?3000+y:2999+y, toY=t=>Math.round(t)-3000+(Math.round(t)>=3000?1:0)
  const MAX_ZOOM=6
  // Scroll distance and year are inverses. Keep the width bounded even on portrait phones.
+ // 原生滚动距离为正，画布移动量 dy 为负。达到最大倍率时 freedom 归零，禁止横向漂移。
  function frame(w,h,z,dx=0,dy=0){
   const mobile=w<740,top=h<390?74:mobile?104:118,end=h<390?42:86
   const minZoom=clamp((h-top-end)/(T*1.5),.015,1)
@@ -17,6 +20,7 @@ const Atlas=(()=>{
   return {w,h,mobile,z,b,dx,dy:-scroll,scroll,limit,top,origin,cx:w/2+dx,wave,px,minZoom,
     lo:at(0),hi:at(h),mid:at(h/2+22)}
  }
+ // 这里的 lens 是指定同屏年数的视口，与 panorama.js 的望远镜独立。count 包括首尾年份。
  function lens(w,h,mid,count){
   count=clamp(count,1,T+1)
   const span=count-1,lo=clamp(mid-span/2,0,T-span),hi=lo+span
@@ -25,6 +29,7 @@ const Atlas=(()=>{
   const m=frame(w,h,z),scroll=lo*px
   return {...m,lens:true,lo,hi,count,px,mid:(lo+hi)/2,scroll,limit:(T+1-count)*px,origin:top+.5*px-scroll,top}
  }
+ // 纵坐标只由时间决定；横坐标的轻微弯曲不改变先后顺序。
  function point(m,t){
   const x=m.cx+m.wave*(.74*Math.sin(t*.0056-.47)+.26*Math.sin(t*.0104+.5))
   return {x,y:m.origin+t*m.px,nx:-1,ny:0}
@@ -78,6 +83,7 @@ const Atlas=(()=>{
    const start=(first||filtered) ? .64+offset*.12 : e.priority===2 ? .96+offset*.57 : 1.28+offset*1.05
    return smooth(start,start+((first||filtered) ? .26 : e.priority===2 ? .46 : .68),z)
  }
+ // 为可见事件尝试候选位置，同时避开已占用的矩形。没放下的文字仍可通过望远镜查看。
  function arrange(m,events,blocked,measure,chosen,locks=null){
   const {w,h,z,mobile,b}=m,balls=[],dots=[],groups=[],seen=new Set()
   const level=smooth(.72,1.75,z)

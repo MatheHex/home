@@ -1,3 +1,4 @@
+// 时期注册表。先固定基础事件身份，再追加时期独有节点和近现代补充数据。
 // The editorial plan is keyed to the original event order. One event may belong
 // to several regional accounts, but has just one identity on the world map.
 const EraLibrary=(()=>{
@@ -5,6 +6,7 @@ const EraLibrary=(()=>{
  const keyOf=(k,i)=>keys[k]+'-'+i
  const forEvent=(e,k=e.k)=>entries.get(e.eras?.[k])||[...entries.values()].find(p=>p.k===k&&p.from<=e.year&&p.to>=e.year)
  const sorted=(a,b)=>a.year-b.year||a.id-b.id
+ // 每个时期内的 codes 按基础记录顺序指定故事线。相邻时期按首年切分，跨公元时跳过零年。
  function init(){
   const base=records.slice(),majorIDs=new Set()
   for(const [k,editions] of eraPlan.entries()){
@@ -15,6 +17,7 @@ const EraLibrary=(()=>{
     if(row.length!==plan.codes.length)throw Error('Update the edition for '+key)
     for(const id of plan.major)majorIDs.add(id)
     row.forEach((e,j)=>byID.set(e.id,+plan.codes[j]))
+    // 补充节点使用 local-时期键-序号 形式的引用，不能把它与 e 加数字的基础引用混用。
     for(const [m,x] of (plan.extras||[]).entries()){
      const code='local-'+key+'-'+(m+1)
      const e={...x,k,id:records.length,code,uid:code,theme:a.label,ref:x.note,approx:Number(/约|世纪|至|—/.test(x.date)),priority:2,rank:200,t:toT(x.year),order:m,extra:true}
@@ -60,6 +63,7 @@ const EraLibrary=(()=>{
   '良渚古城兴盛':'良渚古城','马家窑彩陶流行':'马家窑彩陶','龙山薄胎陶兴起':'龙山薄胎陶','石峁筑起石城':'石峁石城',
   '秦始皇统一六国':'秦统一六国','中华人民共和国成立':'新中国成立','第十三修正案废除奴隶制':'废除奴隶制'
  }
+ // 把一个时期转成 chapter.js 可渲染的节点、人物索引和叙事步骤。地区视角可覆盖来源与说明。
  function read(p){
   const {key:id,k,i,label,region,threads,intro,from,to}=p
   const nodes={},steps=[],years={},people={}
@@ -79,6 +83,7 @@ const EraLibrary=(()=>{
   return {id,title,seal:region,art,era:p,tracks:threads,scope:[from,to],palette:inks,nodes,years,people,aliases:{},
    groups:{[id]:{title:region+' · '+title,intro,steps}},first:steps[0][0],equal:false}
  }
+ // 只接受已注册时期。相同的地址不会触发 hashchange，需主动恢复视图。
  function launch(key,ref=''){
   if(!entries.has(key))return
   const h='#era/'+key+(ref?'/'+ref:'')

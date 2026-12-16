@@ -1,3 +1,4 @@
+// 背景版画按地区与时期编号取图。图片只作氛围提示，不能作为该年史料。
 // The imagery is a period motif, not a dated archaeological reconstruction.
 // Only request the small engravings actually visible in the current view.
 const Plates=(()=>{
@@ -10,6 +11,7 @@ const Plates=(()=>{
  ].map(s=>s.split(' '))
  const key=p=>keys[p.k][p.i],url=name=>window.embeddedPlates?.[name]||'plates/'+name+'.webp'
  const images=new Map()
+ // 每个图片键只新建一次 Image，解码完成后请求重绘。
  function load(name){
   if(!images.has(name)){
    const img=new Image()
@@ -19,6 +21,7 @@ const Plates=(()=>{
   return images.get(name)
  }
  // Fill empty margins with period artwork. Never cover existing cards or the date rail.
+ // 尝试把装饰画放入空白区域，避开已排好的事件和年份。
  function detail(m,blocked){
   const {point,rect,clamp,overlap}=Atlas
   const out=[],seen=new Set(),choices=[]

@@ -1,3 +1,4 @@
+/* 全局纸色、工具条、地图和阅读器的通用布局。长卷末尾的 #roll 负责原生纵向滚动，Canvas 固定在视口内。 */
 :root{--paper:#faf8f1;--solid:#fffef9;--ink:#262d2a;--dull:#696c64;--edge:#dedcd2;--accent:#234e46;--serif:"Songti SC","Noto Serif CJK SC",STSong,"Source Han Serif SC",SimSun,serif;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;--shadow:0 3px 12px #5a43200d,0 1px 3px #4c392012}
 *{box-sizing:border-box}
 body{background:var(--paper);color:var(--ink);font:16px var(--sans);margin:0;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased}

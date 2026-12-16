@@ -1,3 +1,4 @@
+// 时期、故事集和战国专题共享的多线阅读器。地图保留在下层，返回时可继续浏览。
 ;(()=>{
 'use strict'
 const main=window.WarringData,{books,regions,labels:classicIds}=window.StoryShelf
@@ -25,12 +26,14 @@ root.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.ic
 // The brush spans the actual local dates. Only captions move to find room.
 // Spaced mode uses the same piecewise date projection as the event pins.
 let ribbons=[],rangesNow=[]
+// 故事轴可以采用编排顺序；日期字段保留真实叙述，不能用横坐标反推精确年份。
 function projection(y){
  if(!spaced)return ordinal(y)
  const j=stamps.findIndex(t=>t>=y)
  if(j<0)return stop
  return j===0?1:j+(ordinal(y)-ordinal(stamps[j-1]))/(ordinal(stamps[j])-ordinal(stamps[j-1]))
 }
+// 把可深入阅读的专题附着到当前时期对应的时间线位置。
 function makeRibbons(t){
  const holder=bq('#wRanges'),reader=window.Episodes
  rangesNow=[]
@@ -121,6 +124,7 @@ function paintRanges(yy){
 }
 const nicknames={'shimao-gates':'石峁城门','fanshan-jade':'反山玉器','liangzhu-dams':'良渚水网','djoser-courts':'左塞尔','sneferu-pyramids':'斯尼夫鲁','giza-royal-sculptors':'吉萨王像','sahure-court':'萨胡拉','unas-written-rites':'金字塔文','harkhuf-yam':'哈库夫','liangzhu':'良渚古城','khufu':'胡夫','subprime-lending':'房贷','subprime':'次贷','subprime-reform':'救助','subprime-homes':'家庭','economy':'经济图','covid':'新冠','covid-us-jobs':'复工','covid-schools':'返校','painted-clay':'彩陶与黑陶'}
 
+// 切换时期或故事时重建阅读上下文，避免沿用上一本书的节点表和人物索引。
 function activate(t,equal=t?.equal){
  story=t||null;spaced=!!equal
  const obj=story||main
@@ -217,6 +221,7 @@ function focusState(s){
  request()
 }
 const fmt4=n=>n.date,related=n=>!focus||n.state===focus||n.also.includes(focus)
+// 统一计算多条线、气泡与命中区。重新绘制时使用当前可见区和选定故事线。
 function paint(t){
  rafID=0;if(!live()||!W)return
  const dt=stamp?limit(t-stamp,1,84):16;stamp=t
@@ -513,6 +518,7 @@ function trackChoice(s){
   else render()
  }
 }
+// 由选定节点生成地区叙述和来源入口。时期层与专题层使用各自的返回路径。
 function periodRead(n){
  const p=story.era,seq=periodSteps(),idx=seq.findIndex(([id])=>id===selected)
  const list=p.row
@@ -588,6 +594,7 @@ function render(){
  bq('#wstep').innerHTML='<button data-do="prev" '+(idx?'':'disabled')+'>上一节</button><span class="wsmall">'+(idx+1)+' / '+s.steps.length+'</span><button class="wprimary" data-do="'+(idx===s.steps.length-1?'index':'next')+'">'+(idx===s.steps.length-1?'更多脉络':'下一节')+'</button>'
 }
 const fragment=(g,id)=>story?(story.era?'#era/':'#story/')+story.id+'/'+id:'#warring/'+g+'/'+id
+// 先恢复专题所属的时期或故事，再打开上层窗口。直接访问链接时可能没有浏览历史。
 function route4(){
  const [type,key,id]=location.hash.slice(1).split('/')
  const reader=window.Episodes
@@ -647,6 +654,7 @@ function leave(){
  for(const el of document.querySelectorAll('body>header,body>footer,body>main'))el.inert=false
  resize()
 }
+// 普通返回沿用原地图模式；按日期查看同期事件时改为对应年份的长卷。
 function world(atDate=false){
  const y=active().real
  history.replaceState(null,'',window.Panorama?.active&&!atDate?'#overview':'#world')

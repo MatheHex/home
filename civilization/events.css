@@ -1,3 +1,4 @@
+/* 嵌套专题窗口。上方是多轨图，下方是可滚动正文；窄屏按可用高度重新分配。 */
 .periodPlot{display:flex;flex-direction:column;min-width:0;min-height:0}
 .periodPlot #wgraph{flex:1}
 .evRead b{font:17px Georgia;color:#a45532}

@@ -1,3 +1,4 @@
+/* 时期目录、轨道选择和时期阅读面板。主图的缩放不会改变这里的字号。 */
 /* Chronological table of contents */
 #panel.eraIndex,#ws #wmodal:has(#otherPeriods){width:min(850px,94vw)}
 .eraBar,.eraTabs,.branchRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}

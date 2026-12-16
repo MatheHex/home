@@ -1,3 +1,4 @@
+// 专题窗口。专题编号全局唯一，节点的轨道、来源和子分支编号只在本专题内解释。
 // Event windows have their own navigation, zoom and focus. The period canvas
 // stays mounted under the dialog, including its pan position and pinned labels.
 window.Episodes=(()=>{
@@ -36,6 +37,7 @@ function branchIndex(e){
 const pointAt=(p,id)=>p?.eventById?.get(id)
 const at=(p,id)=>pointAt(p,id)?.e
 const all=[]
+// 先注册所有专题和时期锚点，再解析跨专题关系，允许子专题在父专题之后声明。
 for(const raw of window.EventChapters){
  const book=raw.book?window.StoryShelf.books[raw.book]:null
  const tracks=book?.tracks||raw.tracks
@@ -71,6 +73,7 @@ for(const e of all)for(const [i,id] of Object.entries(e.children)){
  if(!e.nodes[i]||!child)throw Error('Invalid story link '+e.id+' + '+i+' to '+id)
  ;(child.parents??=[]).push(e)
 }
+// 沿父链检查循环并确定直接访问时的默认落点。多个入口可以通向同一子专题。
 function resolve(e,path=[]){
  if(path.includes(e))throw Error('Story cycle '+e.id)
  if(e.ready)return
@@ -162,6 +165,7 @@ function results(q,p){
  }
  return matches.sort((a,b)=>b.rank-a.rank||a.e.title.length-b.e.title.length).slice(0,p?6:4).map(({e,j,direct})=>button(e,'<span>大事详读</span><strong>'+esc(e.title)+(direct?'':' · '+esc(e.nodes[j].title))+'</strong><small>↗</small>','evMatch',j)).join('')
 }
+// 内部下标从 0 开始，链接中的节号从 1 开始。
 function launch(id,i=0){
  const e=byId.get(id)
  if(!e)return
@@ -181,6 +185,7 @@ function descend(id,index=state.i){
  history.pushState({fromEra:state.under,trail},'','#event/'+id+'/1')
  window.resumeEra()
 }
+// 优先还原实际进入路径，缺少历史记录时才使用默认时期。
 function parentPage(entry){
  const origin=history.state?.fromEra||history.state?.landing
  if(origin?.startsWith('#era/'))return EraLibrary.entries.get(origin.split('/')[1])||entry.home
@@ -277,6 +282,7 @@ function drawMap(e){
 }
 // Ordered spacing prevents collisions even when several scenes share one year.
 // Each track reserves a card-width only for its own next label.
+// 依据窗口宽度与各故事线的占用情况计算节点位置，缩放后重新计算。
 function positions(nodes,width,zoom=1){
  const max=width<450?112:146,min=width<450?96:103
  const build=w=>{

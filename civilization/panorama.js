@@ -1,3 +1,4 @@
+// 全图与两种模式共用的望远镜。全图用事件密度调整间距，长卷采用自身的逐年坐标。
 // Keep one continuous chronology. Allocate space to both elapsed time and event density.
 // A pin retains its position while the reader cycles through the label groups.
 window.Panorama=(()=>{
@@ -18,6 +19,7 @@ window.Panorama=(()=>{
   'GR10','R1-1-48','R1-0-15','R1-1-152','R1-2-126','R1-1-102'
  ]
  let active=false,index=0,pages=[],selected=null,previous=null
+ // 第一组优先使用精选事件，其余事件轮流分到后续组。换组只替换标题，始终保留节点位置。
  function groups(records,capacity){
   const priority=new Map(picks.map((id,i)=>[id,i]))
   const chosen=records.filter(e=>priority.has(e.uid)).sort((a,b)=>priority.get(a.uid)-priority.get(b.uid)).slice(0,capacity)
@@ -73,6 +75,7 @@ window.Panorama=(()=>{
   const xy=(along,across)=>tall?[across,top+along]:[along,top+across]
   const point=(u,offset=0)=>xy(pad+length*u,curve(u)+offset)
   const spots=new Map()
+  // 综合年份与全局大事排名，筛选后仍沿用原位置。不能从这一距离直接推算真实年代差。
   const place=e=>.028+.944*(.36*e.t/T+.64*rank.get(e.id)/Math.max(1,milestones.length-1))
   const offset=k=>k<4?k-1.5:k%2?2.42:-2.42
   const dot=(x,y,r,fill,stroke='none',width=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'"/>'
@@ -223,6 +226,7 @@ window.Panorama=(()=>{
   index=(n+pages.length)%pages.length
   render()
  }
+ // 换模式时保存长卷焦点。望远镜在新模式完成布局之后重新打开，避免复用旧屏幕坐标。
  function switchTo(on,write=true){
   if(active===on)return
   cancel();hideTip();filters.hidden=true;hideSearch()
@@ -259,6 +263,7 @@ window.Panorama=(()=>{
   change(index+(dx<0?1:-1))
  },{passive:false})
  // The lens reads the full filtered sequence, independently of the overview's title groups.
+ // 镜窗数据独立于当前标题组。focus 是事件下标，first 是本页首条，dragY 是长卷画布内的像素位置。
  const scope=(()=>{
   const box=$('#scope'),items=$('#scopeItems'),toggle=$('#scopeSwitch'),nav=$('#scopeNav')
   const slider=$('#scopeRange'),band=$('#scopeBand'),marks=$('#scopeMarks')
@@ -291,6 +296,7 @@ window.Panorama=(()=>{
    ruler.getContext('2d').setTransform(dpr,0,0,dpr,0,0)
    requestDraw()
   }
+  // 只纳入当前视口闭区间内的事件。before 和 after 用于当前屏没有记录或翻到边界时的跳转。
   function follow(m,force=false){
    if(active||!m)return
    toggle.disabled=!visible.length
@@ -357,6 +363,7 @@ window.Panorama=(()=>{
    const n=data.findIndex(e=>e.id===id)
    show(n<0?nearestIndex(y):n)
   }
+  // 按剩余高度和最小可读行高计算容量。屏内事件少时缩短镜窗，避免遮挡地图。
   function layout(){
    stop()
    const room=h-top,compact=room<315||w<360
@@ -382,6 +389,7 @@ window.Panorama=(()=>{
    if(data.length)show(focus)
    else emptyRoll()
   }
+  // axis 单调不减。二分查找最近的时间点，同年邻近节点仍可用底部滑杆逐条选取。
   function nearestIndex(at){
    let lo=0,hi=axis.length-1
    while(lo<hi){
@@ -391,6 +399,7 @@ window.Panorama=(()=>{
    }
    return lo
   }
+  // begin 包含首条，end 不含末端。列表和取景框引用同一个切片，不能分别筛选。
   function show(i){
    if(!data.length)return
    focus=clamp(i,0,data.length-1)
@@ -473,6 +482,7 @@ window.Panorama=(()=>{
   }
   toggle.onclick=()=>box.hidden?open():close()
   $('#scopeClose').onclick=()=>{close();toggle.focus({preventScroll:true})}
+  // 优先翻当前屏的事件，到边界才平移长卷。单年视口同样需要吸附到整数年。
   function step(dir){
    if(!active&&(dir<0?first<=0:first+capacity>=data.length)){
     const next=dir<0?before:after
@@ -498,6 +508,7 @@ window.Panorama=(()=>{
   // The intersection with the overview axis is the only coordinate that affects time.
   function along(e){return vertical?e.clientY:e.clientX}
   let suppressTap=false
+  // 拖动从按下位置算偏移量，超出移动阈值后取消本次点按，防止松手时意外打开详情。
   function start(e){
    if(box.hidden||!e.isPrimary||e.button!==0||e.target.closest('#scopeClose'))return
    suppressTap=!filters.hidden

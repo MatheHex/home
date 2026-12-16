@@ -1,3 +1,4 @@
+/* 两种地图模式和望远镜。panoramic 表示全图，magnifying 表示镜窗开启，两种状态可以组合。 */
 /* The two maps share the paper, inks and reading panels. */
 body>header{gap:12px}
 .viewSwitch{display:flex;align-items:center;padding:4px;border-radius:13px;background:#eeeade;border:1px solid #dcd7c8;gap:2px;flex:none}
