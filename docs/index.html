@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101319">
+<meta name="description" content="炎魔 · 三首领试炼。以弓手逐日挑战法师的残魂、巨人法师玄骸与烛龙照夜。查看实机画面，下载 Windows 试玩版。">
+<title>炎魔 · 三首领试炼</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap head">
+  <a class="brand" href="./" aria-label="炎魔 三首领试炼">
+    <svg viewBox="0 0 40 46" aria-hidden="true"><path d="M20 1 38 23 20 45 2 23Z M20 10 30 23 20 36 10 23Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M19 4 22 23 19 40 16 23Z" fill="currentColor"/></svg>
+    <b>炎魔</b><span>三首领试炼</span>
+  </a>
+  <a class="download" href="https://github.com/MatheHex/home/releases/download/flame-three-20261216/FlameDemon-ThreeBosses.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-6-6 6 6 6-6M4 16v5h16v-5" stroke="currentColor" stroke-width="1.8" fill="none"/></svg>下载试玩<span>Windows · 356 MB</span></a>
+</div></header>
+<main class="wrap">
+<nav aria-label="选择首领">
+  <a href="#spirit"><img src="media/ritual.png" alt=""><span>01<small>残魂试炼</small></span><strong>法师的残魂</strong></a>
+  <a href="#giant"><img src="media/02_Ascetic.png" alt=""><span>02<small>炼体遗窟</small></span><strong>玄骸</strong></a>
+  <a href="#dragon" aria-current="true"><img src="media/04_Lamplord.png" alt=""><span>03<small>无昼窟</small></span><strong>烛龙</strong></a>
+</nav>
+<section id="feature" aria-live="polite" aria-atomic="true">
+  <div class="art"><img id="portrait" src="media/04_Lamplord.png" alt="烛龙照夜身披蓝金甲胄，四烛燃烧" fetchpriority="high"></div>
+  <div class="copy">
+    <p class="eyebrow" id="arena">无昼窟　/　镇魔甲胄</p>
+    <h1 id="name">烛龙<span>照夜</span></h1>
+    <p id="lore">四盏烛火照亮洞窟。每熄灭一盏，黑暗就逼近一步。最后一盏熄灭时，它会挣碎铠甲。</p>
+    <button id="switch" type="button" aria-pressed="false">查看紫焰真身</button>
+  </div>
+</section>
+<section class="combat">
+  <div class="brief">
+    <h2>交锋要诀</h2>
+    <ol id="tips"></ol>
+  </div>
+  <div class="footage">
+    <a id="still" href="media/dragon.png" target="_blank" rel="noopener"><img src="media/dragon.png" alt="烛龙实机战斗"><span>实机画面　↗</span></a>
+    <video hidden controls playsinline preload="none" poster="media/giant.png" src="media/arcane.mp4" aria-label="玄骸移动施法实机演示"></video>
+  </div>
+</section>
+<footer><div><h2>进入试炼</h2><p>Windows 64 位单人版。完整解压后运行 <code>FlameArena.exe</code>，按 1、2、3 选首领，按两次 Enter 即可用弓手逐日出战。</p></div>
+<div><h2>逐日 · 弓手</h2><p>WASD 移动，按住左键蓄力，松开发射。右键补箭，Ctrl 翻滚。Q 横扫后跃，E 疾驰，R 连珠。F6 重选首领。</p></div></footer>
+</main>
+<script src="trial.js"></script>
+</body></html>
