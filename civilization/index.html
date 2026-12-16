@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf8f1">
 <meta name="description" content="沿自上而下蜿蜒的时间线，体验中国、欧洲、印度、埃及、巴格达、明治日本、美国与苏联的历史故事和同期对照。">
-<title>文明长卷 · 世界历史地图与故事集</title><link rel="stylesheet" href="atlas.css?v=20261215i"><link rel="stylesheet" href="collections.css?v=20261215i">
-<link rel="stylesheet" href="periods.css?v=20261215i"><link rel="stylesheet" href="events.css?v=20261215i">
-<link rel="stylesheet" href="panorama.css?v=20261215i">
+<title>文明长卷 · 世界历史地图与故事集</title><link rel="stylesheet" href="atlas.css?v=20261216a"><link rel="stylesheet" href="collections.css?v=20261216a">
+<link rel="stylesheet" href="periods.css?v=20261216a"><link rel="stylesheet" href="events.css?v=20261216a">
+<link rel="stylesheet" href="panorama.css?v=20261216a">
 <link rel="icon" href="mark.svg">
 
 </head>
@@ -36,8 +36,13 @@
  <canvas id="map" tabindex="0" aria-label="世界总图。上下滑动阅读，双指或加减号缩放。选择时期色块或打开时期目录，按线索阅读详细时间线。"></canvas>
  <div id="runway" aria-hidden="true"></div></div>
  <section id="panorama" aria-label="文明长卷全图" hidden>
+  <div id="panCover">
+   <h1>文明长卷<span>全图</span></h1>
+   <div>公元前 3000 年<i></i>公元 2026 年</div>
+  </div>
   <div id="panDrawing"></div>
   <div id="panNodes"></div>
+  <div id="panCaption"><span id="panQuantity"></span><span>按事件疏密排布</span><span>轻点小圆点放大</span></div>
   <div id="panEmpty" hidden>当前筛选下没有大事件<button data-action="all">显示全部</button></div>
  </section>
  <div id="rollGlass" hidden aria-hidden="true"><div></div><i></i></div>
@@ -65,9 +70,9 @@
  <button id="threads" data-action="threads" aria-label="故事集"><i data-i="threads"></i><span><span class="long">历史</span>故事</span></button></div>
  <div id="panPager" hidden>
   <button id="panFirst" aria-label="回到精选大事件">精选</button>
-  <button id="panPrev" aria-label="上一组大事件">‹</button>
+  <button id="panPrev" aria-label="上一组大事件"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m11 4-5 5 5 5"/></svg></button>
   <output id="panCount" aria-live="polite"></output>
-  <button id="panNext" aria-label="下一组大事件">›</button>
+  <button id="panNext" aria-label="下一组大事件"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="m7 4 5 5-5 5"/></svg></button>
  </div>
  <div id="nav"><canvas id="ruler" aria-label="时间导航，拖动或点击跳转年份" role="slider" aria-valuemin="-3000" aria-valuemax="2026" tabindex="0"></canvas><output id="navtag" hidden></output></div>
  <button id="interval" data-action="range" aria-label="同屏区间"><i data-i="interval"></i><span><span class="long">同屏</span>区间</span></button>
@@ -154,21 +159,21 @@
 <!-- 这些是按顺序执行的经典脚本。先装入数据和时期规则，再初始化地图及各层阅读器。 -->
 <script src="data.js"></script>
 <script src="stories.js"></script>
-<script src="geometry.js?v=20261215i"></script>
+<script src="geometry.js?v=20261216a"></script>
 <script src="graph.js"></script>
 <script src="sources.js"></script>
-<script src="collections.js?v=20261215i"></script>
+<script src="collections.js?v=20261216a"></script>
 <script src="era-data.js"></script>
-<script src="periods.js?v=20261215i"></script>
+<script src="periods.js?v=20261216a"></script>
 <script src="events.js"></script>
 <script src="branches.js"></script>
 <script src="arcs.js"></script>
 <script src="modern-stories.js"></script>
-<script src="plates.js?v=20261215i"></script>
+<script src="plates.js?v=20261216a"></script>
 <!-- 档案摘要必须早于主程序，原始档案由检索线程按需加载。 -->
-<script src="archive-index.js"></script>
-<script src="atlas.js?v=20261215i"></script>
-<script src="event-reader.js?v=20261215i"></script>
-<script src="chapter.js?v=20261215i"></script>
-<script src="panorama.js?v=20261215i"></script>
+<script src="archive-counts.js"></script>
+<script src="atlas.js?v=20261216b"></script>
+<script src="event-reader.js?v=20261216a"></script>
+<script src="chapter.js?v=20261216a"></script>
+<script src="panorama.js?v=20261216a"></script>
 </body></html>

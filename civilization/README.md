@@ -27,6 +27,14 @@
 4. 点开事件后可进入时期。地址形式为 `#era/时期键/事件引用`，基础引用是 e 加数字，补充事件使用 code。进入专题后地址变成 `#event/专题键/节号`。节号从 1 开始，数组下标从 0 开始。
 5. 子专题可以有多个父入口。浏览器状态记录实际入口，直接打开深链接时使用默认父入口。检查返回路径时需要分别测试这两种情况。
 
+## 全图布局
+
+打开 [全图模式](https://mathehex.github.io/home/civilization/#overview) 可同时看到起点与终点。宽屏从左往右读，窄屏从上往下读。每个点的位置由实际年代和它在整张图中的先后次序共同决定，因此不能拿画面距离计算相隔年数。需要等长年份时切换到时间长卷。
+
+- 地区色带按收录时段绘制，颜色与地区开关及事件连线对应。开关会同时改变可见图钉、标题组与望远镜中的事件。区间仅说明收录范围。
+- 点小圆点会以最近的事件为中心打开望远镜。点大圆环或标题会直接打开详情。用方向键或左右滑动可更换标题组。
+- 换组时保留底图和图钉，只替换连线与可读标题。更改地区、屏幕尺寸或望远镜状态时重新计算坐标。卷首插图在打开镜窗或横屏高度不足时收起。
+
 ## 数据边界
 
 下列文件名说明完整版接口。精简包仅保留程序和接口说明。各层记录互有复用，请勿将数量直接相加。
@@ -38,7 +46,8 @@
 | 时期 | era-data.js | 每期的 tracks 是轨道名称，codes 按基础事件顺序给出轨道下标，major 标记大事，extras 为补充。 |
 | 嵌套专题 | events.js、branches.js、arcs.js、modern-stories.js | 节点按年份、日期、轨道、标题、说明、来源下标解释。来源下标只在本专题有效。children 的键是本专题节点下标。 |
 | 检索 | sources.dat、archive-index.js | 前者是 gzip 压缩的七列 TSV，依次为年、地区、主题、标题、记录号、日期文本、附注或链接。摘要在每组首行前附记录数和从 0 开始的起始行号。 |
-| 图像 | plates/、根目录 SVG 与 PNG | 仅作视觉提示，不作为事件证据。 |
+| 页面计数 | archive-counts.js | 仅保留每组的条数、年份与地区编号，供时期统计。更新完整索引后运行 `python3 review/build_archive_counts.py` 重新生成。 |
+| 图像 | scroll-ink.webp、plates/、根目录 SVG 与 PNG | 仅作视觉提示，不作为事件证据。 |
 
 调整基础事件顺序会影响数字引用。导入后需要检查既有的时期编码、专题锚点和分享链接。档案须按定位年升序排列，否则检索线程会提前停止。档案来源与统计口径见 [SOURCES.md](SOURCES.md)。
 
@@ -61,6 +70,10 @@ python3 review/verify.py --archive-only
 python3 -m pip install playwright
 python3 -m playwright install chromium
 python3 review/verify.py
+python3 review/build_archive_counts.py --check
+python3 review/overview.py
+python3 review/story.py
+python3 review/archive.py
 ```
 
 第一个命令只依赖 Python 3.10+ 标准库。完整检查会临时启动只监听本机的 HTTP 服务。已有 Chromium 时可以传入 `--chromium /path/to/chromium`。人工浏览可另行启动 `python3 -m http.server 8000 --bind 127.0.0.1` 并打开 [本地网站](http://127.0.0.1:8000/)。
@@ -68,4 +81,7 @@ python3 review/verify.py
 - [verify.py](review/verify.py) 从原始档案逐行计算预期结果，逐组对照索引，再与浏览器线程的总数、分页行号和字段比较。
 - [probe.js](review/probe.js) 重建大事集合，从时期正向遍历专题，检查无效引用、循环、缺失轨道与来源字段。运行时阅读器则沿父链建立路径。
 - 浏览器逐个切换时期、故事和专题链接，核对标题或首节。另在 6 种视口中独立收集长卷镜窗、全图镜窗和全图标题组，检查覆盖范围。
+- [overview.py](review/overview.py) 用 18 种视口遍历每组标题，实测文字宽度、遮挡、边界、命中位置和全量覆盖。另测小点取景、地区切换、旧书签冷启动、补充编号搜索和从全图进入同期对照。
+- [story.py](review/story.py) 检查专题首尾分支、刷新、跨层返回、公元前后检索以及切换视图后的浮层。
+- [archive.py](review/archive.py) 逐行重算时期档案数，检查同期窗口、搜索定位和世行项目分类。模拟档案或检索线程首次下载失败，分别验证重试与关闭重开。
 - 此流程不会打开外部史料页面。来源链接格式通过不代表链接仍有效，也不能证明正文或年份正确。复核具体历史判断仍须回到原始材料。

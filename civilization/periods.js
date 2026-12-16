@@ -21,7 +21,7 @@ const EraLibrary=(()=>{
     for(const [m,x] of (plan.extras||[]).entries()){
      const code='local-'+key+'-'+(m+1)
      const e={...x,k,id:records.length,code,uid:code,theme:a.label,ref:x.note,approx:Number(/约|世纪|至|—/.test(x.date)),priority:2,rank:200,t:toT(x.year),order:m,extra:true}
-     e.full=[names[k],a.label,e.date,e.title,e.detail,e.cat,e.src,x.note,fmt(e.year)].join(' ').toLowerCase()
+     e.full=[code,names[k],a.label,e.date,e.title,e.detail,e.cat,e.src,x.note,fmt(e.year)].join(' ').toLowerCase()
      byID.set(e.id,x.track);records.push(e);row.push(e)
      if(x.major)majorIDs.add(e.id)
     }
@@ -40,7 +40,7 @@ const EraLibrary=(()=>{
    if(!p.threads.includes(x.lane))p.threads.push(x.lane)
    const e={...x,id:records.length,uid:x.code,k,theme:p.label,t:toT(x.year),priority:2,rank:200,
     order:p.row.length,ref:'',approx:0,extra:true,eras:{[k]:p.key}}
-   e.full=[p.region,p.label,x.lane,x.date,x.title,x.detail,x.cat,x.src,fmt(x.year)].join(' ').toLowerCase()
+   e.full=[x.code,p.region,p.label,x.lane,x.date,x.title,x.detail,x.cat,x.src,fmt(x.year)].join(' ').toLowerCase()
    p.byID.set(e.id,p.threads.indexOf(x.lane))
    records.push(e);p.row.push(e);p.row.sort(sorted)
    if(e.major)majorIDs.add(e.id)

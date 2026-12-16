@@ -170,7 +170,7 @@ function launch(id,i=0){
  const e=byId.get(id)
  if(!e)return
  const h=location.hash,path='#event/'+id+'/'+(i+1)
- if(h.startsWith('#era/')||h.startsWith('#story/')){
+ if(h.startsWith('#era/')||h.startsWith('#story/')||h==='#warring'||h.startsWith('#warring/')){
   history.pushState({fromEra:h,trail:[]},'',path)
   window.resumeEra()
  }else location.hash=path
@@ -213,8 +213,9 @@ function open(e,i,p,under){
  gestures.clear();gesture=null;dragged=false
  const prev=byId.get(state.trail.at(-1)?.id)
  const trail=state.trail.map(({id},j)=>'<button data-hop="'+(state.trail.length-j)+'">'+esc(byId.get(id)?.title||'')+'</button>').join('<i>›</i>')
- const origin=state.under.startsWith('#story/us')?'美国史':p.label
- const parent=!trail&&e.parents?.find(a=>a.home===p)
+ const [type,key]=state.under.slice(1).split('/')
+ const origin=type==='story'?(key==='us'?'美国史':StoryShelf.books[key]?.title||p.label):type==='warring'?'战国七雄':p.label
+ const parent=!trail&&(e.parents?.find(a=>a.home===p)||e.parents?.[0])
  const shortcut=parent?'<i>›</i><button data-up="'+parent.id+'">'+esc(parent.title)+(parent.folded?'图':'')+'</button>':''
  $('#eventOrigin').innerHTML='<span>'+esc(p.region)+' · '+esc(origin)+'</span>'+(trail?'<i>›</i>'+trail:shortcut)
  $('#eventTitle').textContent=e.title
@@ -433,7 +434,7 @@ room.onclick=ev=>{
  const d=b.dataset
  if(d.up){
   const parent=byId.get(d.up),i=+Object.keys(parent.children).find(k=>parent.children[k]===state.entry.id)
-  history.replaceState({...history.state,resume:null},'','#event/'+d.up+'/'+(i+1))
+  history.replaceState({...history.state,landing:state.under,resume:null},'','#event/'+d.up+'/'+(i+1))
   window.resumeEra();return
  }
  if(d.hop){history.go(-Number(d.hop));return}

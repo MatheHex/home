@@ -9,7 +9,7 @@ body>header{gap:12px}
 body>header #searchbox{left:48%;width:clamp(210px,26vw,480px)}
 #stage #tools{left:50%;transform:translateX(-50%);width:max-content}
 #stage #filters{max-width:calc(100vw - 24px)}
-#panorama{touch-action:pan-y pinch-zoom;position:absolute;inset:0;overflow:hidden;mix-blend-mode:multiply}
+#panorama{touch-action:pan-y pinch-zoom;position:absolute;inset:0;overflow:hidden;}
 .panoramic #roll{visibility:hidden;pointer-events:none}
 .panoramic :is(#compass,#tip,#return,#rangeLink,#spanbar),.panoramic body>footer :is(#nav,#interval,.zoom){display:none!important}
 .panoramic #stage #tools{top:12px}
@@ -30,7 +30,6 @@ body>header #searchbox{left:48%;width:clamp(210px,26vw,480px)}
 #panNodes button:focus-visible{outline:2px solid var(--hue)}
 #panNodes button[data-bank=left]{align-items:flex-end;text-align:right}
 #panNodes button[data-bank=right]{align-items:flex-start;text-align:left}
-#panNodes button[data-bank=left] time:before{order:2}
 #panEmpty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;color:var(--accent)}
 #panEmpty button{background:var(--accent);color:white;padding:10px 16px}
 #panPager{display:flex;align-items:center;gap:4px;color:var(--accent);font-size:14px;font-variant-numeric:tabular-nums}
@@ -224,4 +223,65 @@ body>header #searchbox{left:48%;width:clamp(210px,26vw,480px)}
  :root:not(.panoramic) .zoom button{width:27px}
  :root:not(.panoramic) #percent{width:43px;font-size:13px}
  :root:not(.panoramic) :is(#catalog,#threads,#interval){font-size:13px;padding-inline:3px}
+}
+
+/* 卷首随舞台可用高度收放。望远镜与超矮横屏优先保留事件空间。 */
+.panoramic #stage{background:radial-gradient(ellipse at center,#fffcf5 10%,#faf7ee 80%,#f5efe0)}
+.panoramic #terrain{opacity:.23}
+#panCover{position:absolute;inset:0 0 auto;height:var(--cover);display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;pointer-events:none;color:#193f38;gap:clamp(5px,1.1vh,14px)}
+#stage:not(.hasCover) #panCover{display:none}
+#panCover:before,#panCover:after{content:"";position:absolute;inset:0;z-index:-1}
+#panCover:before{background:url("scroll-ink.webp") center 35% / 100% 141% no-repeat;mask-image:linear-gradient(black 74%,transparent)}
+#panCover:after{background:radial-gradient(ellipse 24% 70% at 50% 50%,#fffaf0d9,transparent)}
+#panCover h1{display:flex;align-items:center;font:700 clamp(25px,min(5.8vw,calc(var(--cover)*.33)),64px)/1.2 var(--serif);letter-spacing:.17em;margin:0 0 0 .3em;text-shadow:0 1px 4px #fffbe9}
+#panCover h1 span{writing-mode:vertical-rl;font:600 .34em/1.28 var(--serif);padding:.24em .055em .11em;letter-spacing:.14em;border-radius:3px;border:1px solid #a03b25;background:#b5472c;box-shadow:inset 0 0 0 1px #fce8c5;color:#fff6dc;text-shadow:none;transform:rotate(2deg)}
+#panCover>div{display:flex;align-items:center;gap:12px;font:600 clamp(11px,1.25vw,17px)/1.5 Georgia,var(--serif);letter-spacing:.09em;color:#665335;text-shadow:0 1px 3px #fffaea,0 0 5px #fffaf1}
+#panCover i{height:1px;width:clamp(18px,3.4vw,53px);background:#a98b5e;display:grid;place-items:center}
+#panCover i:after{content:"";background:#a98b5e;width:5px;height:5px;transform:translateY(-2px) rotate(45deg)}
+.panoramic #stage.hasCover #tools{top:var(--cover)}
+.panoramic #stage #tools{background:none;box-shadow:none;border:0;padding:0 3px}
+.panoramic #tools:before,.panoramic #tools:after{content:"";display:block;position:absolute;width:min(11vw,188px);top:50%;height:1px;right:calc(100% + 15px);background:linear-gradient(to right,transparent,#bc9d66)}
+.panoramic #tools:after{left:calc(100% + 15px);transform:rotate(180deg)}
+.panoramic #stage.hasCover #filters{max-height:min(65dvh,560px,calc(100dvh - var(--cover) - 185px))}
+.panoramic #civs i{width:12px;height:12px;box-shadow:inset 0 0 0 1px #fff9ef}
+.panoramic #civs button[aria-pressed=false] i{box-shadow:none;opacity:.65}
+.panoramic #civs i svg{display:none}
+.panoramic #tools #regionMenu{background:#e8eee5}
+@media(min-width:981px){
+ .panoramic #tools #regionMenu b{display:none}
+ .panoramic #tools #regionMenu:after{content:"";height:5px;width:5px;transform:translateY(-1px) rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0;margin:0 2px 0 6px}
+}
+#panNodes time em{font:500 .92em/1.1 var(--sans);font-style:normal;letter-spacing:0;border-right:1px solid color-mix(in srgb,currentColor 43%,transparent);padding-right:6px}
+.panTrace path{transition:opacity .12s,stroke-width .12s}
+.panTrace.tracing path{stroke-width:2.8;opacity:1}
+#panPager svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#panCaption{display:flex;position:absolute;bottom:0;left:0;right:0;height:28px;align-items:center;justify-content:center;font-size:13px;color:#726956;gap:12px;pointer-events:none}
+#panCaption span+span:before{content:"";display:inline-block;width:4px;height:4px;background:#a68957;transform:translateY(-.22em) rotate(45deg);margin-right:12px}
+#panCaption span:first-child{font-weight:600;color:#3f655b}
+.panoramic #scopeSwitch{border-color:#265147;background:#204f46;color:#fffdf3}
+.panoramic #scopeSwitch:hover,.panoramic #scopeSwitch[aria-pressed=true]{background:#153c35;color:#ffdda4}
+@media(min-width:981px){
+ .panoramic #panPager #panFirst:after{content:"大事"}
+ .panoramic #panPager #panFirst{gap:0}
+ .panoramic #scopeSwitch{padding-inline:18px}
+}
+@media(max-width:900px){
+ #panCover:before{background-size:100% 127%}
+ #panCover:after{background:radial-gradient(ellipse 28% 67% at 50% 50%,#fffaf0ed 20%,transparent)}
+}
+@media(max-width:650px){
+ #panCover:before{background-size:100% 116%}
+ #panCover:after{background:radial-gradient(ellipse 36% 64% at 50% 50%,#fffaf2 7%,#fffaf0a8 42%,transparent)}
+ #panCover h1{font-size:clamp(24px,7.4vw,36px)}
+ #panCover>div{letter-spacing:.02em;gap:5px}
+ #panCaption{font-size:11px;gap:7px}
+ #panCaption span+span:before{margin-right:7px}
+ #panNodes button time{font-size:12px;gap:4px}
+ #panNodes button{gap:2px}
+ .panoramic #tools:before,.panoramic #tools:after{display:none}
+}
+@media(max-width:369px){
+ #panNodes button time:before{display:none}
+ #panNodes button time{font-size:11px}
+ #panNodes time em{padding-right:4px}
 }

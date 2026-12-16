@@ -2,7 +2,16 @@
 let table
 async function read(blob){
  // 正式页面按相对路径载入 gzip 字节。另一入口兼容旧版内嵌的 Base64 数据。
- const raw=blob==='remote'?new Uint8Array(await (await fetch(new URL('sources.dat',self.location.href))).arrayBuffer()):Uint8Array.fromBase64?Uint8Array.fromBase64(blob):(()=>{const b=atob(blob),buf=new Uint8Array(b.length);for(let i=0;i<b.length;i++)buf[i]=b.charCodeAt(i);return buf})()
+ let raw
+ if(blob==='remote'){
+   const response=await fetch(new URL('sources.dat',self.location.href))
+   if(!response.ok)throw Error('Archive HTTP '+response.status)
+   raw=new Uint8Array(await response.arrayBuffer())
+ }else if(Uint8Array.fromBase64)raw=Uint8Array.fromBase64(blob)
+ else{
+   const decoded=atob(blob)
+   raw=Uint8Array.from(decoded,c=>c.charCodeAt(0))
+ }
  const s=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).text()
  return s.split('\n')
 }

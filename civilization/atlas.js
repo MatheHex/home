@@ -82,37 +82,59 @@ stories.forEach((s,i)=>{for(const e of records)if(s.links.includes(e.title)){
 }})
 const map=$('#map'),ctx=map.getContext('2d'),ruler=$('#ruler'),rc=ruler.getContext('2d'),stage=$('#stage')
 const serif='Georgia,"Songti SC","Noto Serif CJK SC",SimSun,serif',sans='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif'
-// 摘要按内部年份 t 分桶。batchCount 代表档案行数，摘要本身不算一条地图大事。
+// 按内部年份分桶，供时期目录汇总档案数量。
 const yearly=new Map()
-for(const [count,...row] of ARCHIVE_INDEX){
- const e=asEvent(row);e.batchCount=count;e.rank=398
- if(!yearly.has(e.t))yearly.set(e.t,[])
- yearly.get(e.t).push(e)
+for(const [batchCount,year,k] of ARCHIVE_COUNTS){
+ const t=toT(year)
+ if(!yearly.has(t))yearly.set(t,[])
+ yearly.get(t).push({batchCount,year,k})
 }
 let engine,serial=0
 // Worker 返回的查询可能晚于下一次输入。通过递增请求号和列表是否仍在页面中排除过期响应。
 function archive(q='',k='',topic='',lo='',hi='',page=0,top=0,mask=null){
  const allow=mask?.allow,groups=mask?.groups
  const opts=arr=>arr.map(x=>'<option>'+x+'</option>').join('')
- showPanel('list archive','档案检索','<div class="ah">'+(mask?.origin?'<button data-period="'+mask.origin+'" data-ref="'+mask.ref+'">返回'+esc(EraLibrary.entries.get(mask.origin).label)+'</button>':mask?'沿用地图筛选':'史料档案 · 262,645 条')+'　<button data-action="list">事件目录</button></div><div class="af"><input id="aq" placeholder="姓名、官职、地名、编号或原文" aria-label="检索档案"><select id="ak" aria-label="区域"><option value="">四个区域</option>'+names.slice(0,4).map((v,i)=>allow&&!allow.includes(i)?'':'<option value="'+i+'">'+v+'</option>').join('')+'</select><select aria-label="专题" id="at"><option value="">全部专题</option>'+opts(['科举与入仕','历代任职','清代缙绅录','馆藏创作','馆藏断代','世行项目批准'].filter(t=>!groups||groups.includes(t)))+'</select><input type="number" id="al" placeholder="起年 −3000" aria-label="起年"><input type="number" id="au" placeholder="止年 2026" aria-label="止年"></div><div class="ah"><button id="now">取当前区间</button><button id="ac">清除条件</button><button id="an">依据与限制</button></div><div id="asum" aria-live="polite"></div><div id="listItems"></div><div class="ah"><button id="ap">上一页</button><span id="apage"></span><button id="ax">下一页</button></div>')
+ const heading=mask?.origin
+  ?'<button data-period="'+mask.origin+'" data-ref="'+mask.ref+'">返回'+esc(EraLibrary.entries.get(mask.origin).label)+'</button>'
+  :mask?.back?'<button id="archiveBack">返回'+esc(mask.back.name)+'</button>'
+  :allow||groups?'沿用地图筛选':'史料档案 · 262,645 条'
+ showPanel('list archive','档案检索','<div class="ah">'+heading+'　<button data-action="list">事件目录</button></div><div class="af"><input id="aq" placeholder="姓名、官职、地名、编号或原文" aria-label="检索档案"><select id="ak" aria-label="区域"><option value="">四个区域</option>'+names.slice(0,4).map((v,i)=>allow&&!allow.includes(i)?'':'<option value="'+i+'">'+v+'</option>').join('')+'</select><select aria-label="专题" id="at"><option value="">全部专题</option>'+opts(['科举与入仕','历代任职','清代缙绅录','馆藏创作','馆藏断代','世行项目批准'].filter(t=>!groups||groups.includes(t)))+'</select><input type="number" id="al" placeholder="起年 −3000" aria-label="起年"><input type="number" id="au" placeholder="止年 2026" aria-label="止年"></div><div class="ah"><button id="now">取当前区间</button><button id="ac">清除条件</button><button id="an">依据与限制</button></div><div id="asum" aria-live="polite"></div><div id="listItems"></div><div class="ah"><button id="ap">上一页</button><span id="apage"></span><button id="ax">下一页</button></div>')
  const inputs=['#aq','#ak','#at','#al','#au'].map($),items=$('#listItems'),sum=$('#asum')
  inputs.forEach((el,i)=>el.value=[q,k,topic,lo,hi][i])
+ if(mask?.back)$('#archiveBack').onclick=mask.back.fn
  let timer
+ const resetResults=()=>{
+  $('#ap').disabled=$('#ax').disabled=true
+  items.replaceChildren();$('#apage').textContent=''
+ }
+ function loadError(){
+  engine?.terminate();engine=null
+  if(!items.isConnected)return
+  const retry=document.createElement('button')
+  retry.textContent='重试';retry.onclick=update
+  sum.replaceChildren('无法读取档案。',retry)
+ }
  function update(){
   if(!items.isConnected)return
+  clearTimeout(timer)
   const [q,k,topic,l,h]=inputs.map(e=>e.value),lo=Number(l||-3000),hi=Number(h||2026)
-  $('#ap').disabled=$('#ax').disabled=true;items.innerHTML='';$('#apage').textContent=''
+  resetResults()
   const id=++serial
-  if(!Number.isInteger(lo)||!Number.isInteger(hi)||lo>hi||lo< -3000||hi>2026||!lo||!hi){sum.textContent='请检查起止年份。公元前使用负数，没有 0 年。';return}
+  if(inputs.slice(3).some(el=>el.validity.badInput)||!Number.isInteger(lo)||!Number.isInteger(hi)||lo>hi||lo< -3000||hi>2026||!lo||!hi){sum.textContent='请检查起止年份。公元前使用负数，没有 0 年。';return}
   sum.textContent='正在检索本地档案…'
   if(!engine){
    if(!window.DecompressionStream){sum.textContent='浏览器不支持解压，请使用新版浏览器或数据包内的档案索引。';return}
-   engine=new Worker('archive-worker.js')
-   engine.postMessage({init:'remote'})
+   try{
+    engine=new Worker('archive-worker.js?v=20261216b')
+    engine.postMessage({init:'remote'})
+   }catch{
+    loadError();return
+   }
   }
+  engine.onerror=loadError
   engine.onmessage=({data:d})=>{
    if(d.id!==serial||!items.isConnected)return
-   if(d.error){sum.textContent='解压失败，请使用压缩包中的索引。';return}
+   if(d.error){loadError();return}
    sum.dataset.ms=d.ms
    sum.textContent=d.count?d.count.toLocaleString()+' 条 · '+d.counts.map((n,i)=>n?names[i]+' '+n:'').filter(Boolean).join(' / '):'无匹配记录，请调整条件'
    $('#apage').textContent=(page+1)+' / '+Math.max(1,Math.ceil(d.count/40))
@@ -127,9 +149,16 @@ function archive(q='',k='',topic='',lo='',hi='',page=0,top=0,mask=null){
   }
   engine.postMessage({id,q,k,topic,lo,hi,page,allow,groups})
  }
- inputs.forEach(el=>el.oninput=()=>{clearTimeout(timer);page=0;timer=setTimeout(update,120)})
+ inputs.forEach(el=>el.oninput=()=>{
+  clearTimeout(timer);serial++;page=0;top=0
+  resetResults();sum.textContent='正在检索本地档案…'
+  timer=setTimeout(update,120)
+ })
  $('#ap').onclick=()=>{page--;update()};$('#ax').onclick=()=>{page++;update()}
- $('#ac').onclick=()=>archive()
+ $('#ac').onclick=()=>{
+  const origin=EraLibrary.entries.get(mask?.origin)
+  archive('',origin?.k??'','',origin?.from??'',origin?.to??'',0,0,mask)
+ }
  $('#now').onclick=()=>{inputs[3].value=toY(M.lens?Math.ceil(M.lo):focusT);inputs[4].value=toY(M.lens?Math.floor(M.hi):focusT);page=0;update()}
  $('#now').textContent=M.lens?'取当前区间':'取焦点年份'
  $('#an').onclick=()=>{const a=inputs.map(x=>x.value);showPanel('help','档案依据','<p>世界总图精选 '+milestones.length+' 个转折点。全部 '+records.length.toLocaleString()+' 个事件按时期和线索展开，另有 262,645 条档案。点档案详情可进入相应的时期。取当前区间按定位年筛选，公元前输入负数。</p><h3>为什么单独分层？</h3><p>档案中约 97.5% 来自中国地区，特别集中在科举和清代官职。记录数反映资料覆盖，不适合衡量文明发展。档案按数据库字段筛查，尚未逐件独立复审。</p><p>中国历代人物传记资料库 CBDB 单机版 20261212，中文简化、抽样与重排，衍生数据依 CC BY-NC-SA 4.0 共享。馆藏按大都会和克利夫兰艺术博物馆公开编目，世行按董事会批准日。仅供非商业学习。</p><button class="primary" id="areturn">返回检索</button>');$('#areturn').onclick=()=>archive(...a,page,0,mask)}
@@ -142,7 +171,8 @@ function asEvent([j,y,k,t,n,c,f,s]){
  const url=met?'https://www.metmuseum.org/art/collection/search/'+c.slice(3):cma?s:bank?'https://projects.worldbank.org/en/projects-operations/project-detail/'+c:'https://cbdb.hsites.harvard.edu/download-cbdb-standalone-database'
  const src=met?'大都会艺术博物馆':cma?'克利夫兰艺术博物馆':bank?'世界银行项目库':'CBDB 20261212 · CC BY-NC-SA 4.0'
  const detail=met||cma?'馆方断代为 '+f+'。区间以中点定位。作品年代与画中事件、出土时间分开计算。':bank?'世界银行项目库列出的董事会批准日期为 '+f+'，项目实际执行时间可能不同。':exam?y+' 年的人物入仕资料。按数据库科别展示，未据此推定名次或首次授官时间。':y+' 年的任职记录。采用数据库所列起年，可能是名录首次记载的年份，不能据此确定实际到任日。'
- return {id:1000000+j,k,year:y,t:toT(y),theme:t,title:n,code:c,url,src,detail,ref:met?s:cma?c:bank?c:(exam?'ENTRY_DATA':'POSTED_TO_OFFICE_DATA #'+c.slice(2))+' · '+f+' · '+s,priority:3,rank:300,order:0,approx:+(t==='馆藏断代'),cat:met||cma||bank?'文化':'人物'}
+ const cat=bank?'经济':met||cma?'文化':'人物'
+ return {id:1000000+j,k,year:y,t:toT(y),theme:t,title:n,code:c,url,src,detail,ref:met?s:cma?c:bank?c:(exam?'ENTRY_DATA':'POSTED_TO_OFFICE_DATA #'+c.slice(2))+' · '+f+' · '+s,priority:3,rank:300,order:0,approx:+(t==='馆藏断代'),cat}
 }
 
 let M=null,visible=[],hits=[],hover=null,target=null,w=0,h=0,dpr=1,focusT=Math.round(T/2),marker=null,raf=0,anim=0,moveState=null,shown=null
@@ -669,8 +699,8 @@ function snapYears(m){
  const count=Math.round(m.count),a=clamp(Math.round(m.mid-(count-1)/2),0,T+1-count)
  return lens(w,h,a+(count-1)/2,count,m.dy)
 }
-function setRange(mid,count,dy=0){
- window.Panorama?.leave()
+function setRange(mid,count,dy=0,write=true){
+ window.Panorama?.leave(write)
  cancel();hideTip();marker=target=null
  const m=snapYears(lens(w,h,mid,count,dy))
  showFrame(m,true)
@@ -1062,7 +1092,7 @@ function showPanel(type,heading,body){
  panel.focus({preventScroll:true})
 }
 function closePanel(){
- if(typeof location!=='undefined'&&(location.hash==='#shelf'||location.hash==='#periods'||location.hash.startsWith('#compare/')))history.replaceState(null,'',window.Panorama?.active?'#overview':'#world')
+ if(typeof location!=='undefined'&&(['#shelf','#periods','#archive'].includes(location.hash)||location.hash.startsWith('#compare/')))history.replaceState(null,'',window.Panorama?.active?'#overview':'#world')
  panel.hidden=backdrop.hidden=true;panel.innerHTML='';context=null
  if(lastButton&&lastButton.isConnected)lastButton.focus({preventScroll:true})
 }
@@ -1119,23 +1149,24 @@ function compare(t=focusT,span=100){
    if(e){setRange((lo+hi)/2,hi-lo+1);focusT=marker=u}
    context={name:'同期对照',fn:()=>compare(u,radius)}
    $('#bounds').textContent=fmt(toY(lo))+(lo===hi?'':' 至 '+fmt(toY(hi)))
-   const order=names.map((n,k)=>k).filter(k=>activeAt(k,year))
+   const order=names.map((n,k)=>k).filter(k=>k<4||lo<=toT(regionFor(k).to)&&hi>=toT(regionFor(k).from))
    if(w<=900)order.sort((a,b)=>Number(b>=4)-Number(a>=4))
    if(typeof location!=='undefined'&&location.hash.startsWith('#compare/'))history.replaceState(null,'','#compare/'+year+'/'+radius)
    $('.cols').dataset.count=order.length
    $('.cols').innerHTML=order.map(k=>{
     const n=names[k]
     const events=records.filter(e=>belongs(e,k)&&e.t>=lo&&e.t<=hi).map(e=>perspective(e,k)).sort((a,b)=>Math.abs(a.t-u)-Math.abs(b.t-u)||a.t-b.t)
-    const stage=EraLibrary.forEvent({year},k)
+    const regionYear=k<4?year:clamp(year,regionFor(k).from,regionFor(k).to)
+    const stage=EraLibrary.forEvent({year:regionYear},k)
     const rows='<button class="alink" data-period="'+stage.key+'">展开本期</button>'+(k>=4?'<button class="alink compactLink" data-read="'+regionFor(k).id+'" data-ref="'+(events[0]?.regions?.find(v=>v.r.k===k)?.a.id||'')+'">地区故事</button>':'<button class="alink compactLink" data-areg="'+k+'" data-start="'+toY(lo)+'" data-stop="'+toY(hi)+'">同期档案</button>')+events.map(e=>'<button data-perspective="'+k+'" data-id="'+e.id+'"><small>'+short(e.year,e.approx)+' · '+e.cat+'</small><b>'+esc(e.title)+'</b><p>'+esc(e.detail)+'</p></button>').join('')
-    return '<div class="col" style="--c:'+inks[k]+'"><h3>'+n+' <span>'+period(k,year)[1]+'</span></h3>'+rows+(events.length?'':'<p class="muted" style="display:block">这段时间暂无收录，可放宽年限。</p>')+'</div>'
+    return '<div class="col" style="--c:'+inks[k]+'"><h3>'+n+' <span>'+stage.label+'</span></h3>'+rows+(events.length?'':'<p class="muted" style="display:block">这段时间暂无收录，可放宽年限。</p>')+'</div>'
    }).join('')
    $('.cols').scrollTop=0;requestDraw()
  }
  $('.periodForm').onsubmit=update;$('#span').onchange=update;$('#bc').onchange=()=>{$('#yr').max=$('#bc').value==='-1'?3000:2026};update()
 }
 function help(){
- showPanel('help','读图指南','<h3>先看转折，再读细节</h3><p>左上角可以切换两种读法。时间长卷从上往下读，向上滑动查看更晚的年代。全图模式保留整段年代，按事件密度调整间距。彩点表示大事件，左右滑动或点「换一组」可轮换标题。两种模式都能打开「望远镜」。沿时间线拖动镜窗或点选位置，附近的彩点会依次展开。长卷只列出当前屏内的大事，滑动或缩放时跟随更新。底部刻度尺可微调，左右箭头可逐段查看。点开标题后可以在长卷中定位。世界总图保留 '+milestones.length+' 个决定性事件。无论放大多少倍，其他事件都留在各自的时期里。点任一色块、时期名或地标，直接展开多线时间图。在时期页点时间线上带 ↗ 的色带，可以沿多条线索读一件事的前因后果。专题里再遇到 ↗，还能继续深入。也可以从「时期目录」查找全部 '+EraLibrary.entries.size+' 个分期。</p><h3>在时期内阅读</h3><p>点线索名可单独跟读。点气泡查看事件和出处，点密集的圆点可选择同年记录。下方可以切换实际年距和节点等距。考古材料常用约年定位，详情保留断代说明。分期按代表性年代划分，政权可能并存。</p><h3>浏览世界总图</h3><p>上下滑动或滚动鼠标滚轮浏览。双指或按住 Ctrl 滚轮缩放，最大 600% 时锁定横向位置。拖动底部时间尺可快速跳转，点区间设置起止年份。点年份进入同期对照。巴格达、日本、美国、苏联在相应时段加入。</p><h3>检索与档案</h3><p>搜索覆盖所有分期。点击具体细节会直接读到对应节点。「档案」保留独立馆藏、履历和其他记录。资料密度因地区而异。</p>')
+ showPanel('help','读图指南','<h3>先看转折，再读细节</h3><p>左上角可以切换两种读法。时间长卷从上往下读，向上滑动查看更晚的年代。全图模式保留整段年代，按事件密度调整间距。小圆点标记大事。轻点小圆点可放大附近事件，点标题或对应的圆环可读详情。左右滑动或用下方箭头切换标题。两种模式都能打开「望远镜」。沿时间线拖动镜窗或点选位置，附近的彩点会依次展开。长卷只列出当前屏内的大事，滑动或缩放时跟随更新。底部刻度尺可微调，左右箭头可逐段查看。点开标题后可以在长卷中定位。世界总图保留 '+milestones.length+' 个决定性事件。无论放大多少倍，其他事件都留在各自的时期里。点任一色块、时期名或地标，直接展开多线时间图。在时期页点时间线上带 ↗ 的色带，可以沿多条线索读一件事的前因后果。专题里再遇到 ↗，还能继续深入。也可以从「时期目录」查找全部 '+EraLibrary.entries.size+' 个分期。</p><h3>在时期内阅读</h3><p>点线索名可单独跟读。点气泡查看事件和出处，点密集的圆点可选择同年记录。下方可以切换实际年距和节点等距。考古材料常用约年定位，详情保留断代说明。分期按代表性年代划分，政权可能并存。</p><h3>浏览世界总图</h3><p>上下滑动或滚动鼠标滚轮浏览。双指或按住 Ctrl 滚轮缩放，最大 600% 时锁定横向位置。拖动底部时间尺可快速跳转，点区间设置起止年份。点年份进入同期对照。巴格达、日本、美国、苏联在相应时段加入。</p><h3>检索与档案</h3><p>搜索覆盖所有分期。点击具体细节会直接读到对应节点。「档案」保留独立馆藏、履历和其他记录。资料密度因地区而异。</p>')
 }
 function parseYear(q){
  let a=q.trim().replace(/\s/g,'').match(/^(公元前|前|-|公元)?([0-9]{1,4})年?$/)
@@ -1206,13 +1237,17 @@ function locate(e){
 query.onfocus=search;query.oninput=search
 query.onkeydown=e=>{
  if(e.isComposing)return
- const buttons=$$('#results button:not(#lookup)')
+ const buttons=$$('#results button')
  if(['ArrowUp','ArrowDown'].includes(e.key)&&buttons.length){
    e.preventDefault();activeSearch=clamp(activeSearch+(e.key==='ArrowDown'?1:-1),0,buttons.length-1)
    buttons.forEach((b,i)=>b.classList.toggle('active',i===activeSearch))
    buttons[activeSearch].scrollIntoView({block:'nearest'})
  }
- if(e.key==='Enter')buttons[Math.max(0,activeSearch)]?.click()
+ if(e.key==='Enter'){
+   e.preventDefault()
+   const button=activeSearch<0?buttons.find(b=>b.id!=='lookup')||buttons[0]:buttons[activeSearch]
+   button?.click()
+ }
 }
 document.addEventListener('pointerdown',e=>{
  if(!e.target.closest('#searchbox')&&!e.target.closest('[data-action="search"]'))hideSearch()
@@ -1235,7 +1270,7 @@ document.addEventListener('click',e=>{
  if(btn.dataset.epoch){const t=toT(+btn.dataset.epoch),hi=Math.min(T,t+10);setRange((hi+t-10)/2,hi-t+11);compare(t,10);return}
  if(btn.dataset.wgo){window.toWarring(btn.dataset.wgo);return}
  let {k,cat,action,id,year}=btn.dataset
- if(btn.dataset.areg!=null){archive('',btn.dataset.areg,'',btn.dataset.start,btn.dataset.stop);return}
+ if(btn.dataset.areg!=null){archive('',btn.dataset.areg,'',btn.dataset.start,btn.dataset.stop,0,0,{back:context});return}
  if(btn.dataset.story!=null){
    const match=results.contains(btn)?query.value.trim():''
    readStory(+btn.dataset.story,btn.dataset.section==null?null:+btn.dataset.section,match,btn.dataset.ref);return
@@ -1346,7 +1381,7 @@ function readLink(){
   const year=Number(comparison[1]),radius=Number(comparison[2]??10)
   if(year&&year>=-3000&&year<=2026&&[0,10,25,50,100,250,500].includes(radius)){
    const lo=Math.max(0,toT(year)-radius),hi=Math.min(T,toT(year)+radius)
-   setRange((lo+hi)/2,hi-lo+1);compare(toT(year),radius)
+   setRange((lo+hi)/2,hi-lo+1,0,false);compare(toT(year),radius)
   }
   return
  }
@@ -1354,10 +1389,12 @@ function readLink(){
  if(key==='archive')return archive();if(id<0||!M)return
  const [a,b]=stories[id].window
  preferred=id
- setRange((toT(a)+toT(b))/2,toT(b)-toT(a)+1)
+ setRange((toT(a)+toT(b))/2,toT(b)-toT(a)+1,0,false)
  readStory(id)
 }
 if(typeof location!=='undefined'){
  window.addEventListener('hashchange',readLink)
- readLink()
+ // 旧书签需要 chapter.js 注册的 readCollection。等所有经典脚本装载后再首次解析。
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',readLink,{once:true})
+ else readLink()
 }

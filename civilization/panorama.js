@@ -39,22 +39,31 @@ window.Panorama=(()=>{
   remaining.forEach((e,i)=>more[i%more.length].push(e))
   return [records.filter(e=>anchors.has(e)),...more]
  }
- function render(){
+ // 换标题时只更新连线和标题。尺寸、地区或望远镜改变时重建底图和命中坐标。
+ let background
+ function render(onlyTitles=false){
   if(!active)return
   const W=sheet.clientWidth,H=sheet.clientHeight
   if(!W||!H)return
+  const glass=scope.open
+  const fullHeight=glass||H<352?0:Math.round(Math.min(W*.27,H*(W<630?.148:.246),242))
+  stage.style.setProperty('--cover',fullHeight+'px')
+  stage.classList.toggle('hasCover',!!fullHeight)
   const top=$('#tools').getBoundingClientRect().bottom-sheet.getBoundingClientRect().top+5
   const tall=W<690&&H>W*.92||H>W*1.13
-  const height=H-top
+  const note=$('#panCaption')
+  note.hidden=glass||H<475||W<380||H<W*.45||!visible.length
+  const height=H-top-(note.hidden?0:28)
   const tight=height<240
   sheet.classList.toggle('panWide',!tall)
   const span=tall?height:W
-  const pad=tall?35:Math.min(82,W*.108),length=span-pad*2
+  const pad=tall?31:Math.min(82,W*.108),length=span-pad*2
   const room=tall?length:span-22
-  const cols=Math.max(2,Math.min(15,Math.floor(room/(tall?(W<370?81:76):tight?142:145))))
+  const cols=Math.max(2,Math.min(15,Math.floor(room/(tall?(W<370?76:70):tight?142:158))))
   const cap=cols*2
-  const size=tall?clamp(Math.floor(W/26),13,18):tight?13:clamp(Math.floor(W/79),14,18)
+  const size=tall?clamp(Math.round(W/25),13,19):tight?13:clamp(Math.round(W/74),15,19)
   const all=visible.slice().sort((a,b)=>a.t-b.t||a.id-b.id)
+  $('#panQuantity').textContent=all.length+' 件大事'
   pages=groups(all,cap)
   index=clamp(index,0,pages.length-1)
   const page=pages[index]
@@ -63,56 +72,81 @@ window.Panorama=(()=>{
   $('#panFirst').setAttribute('aria-pressed',String(!index))
   $('#panPrev').disabled=$('#panNext').disabled=pages.length===1
   $('#panEmpty').hidden=!!all.length
-  labels.replaceChildren();ink.replaceChildren()
-  sheet.onclick=sheet.onpointermove=null
+  const reuse=onlyTitles===true&&!glass&&background?.W===W&&background.H===H&&background.top===top&&background.events===visible
+  labels.replaceChildren()
+  if(reuse)ink.querySelector('.panLinks')?.remove()
+  else{ink.replaceChildren();background=null}
+  sheet.onclick=sheet.onpointermove=null;sheet.style.cursor=''
   if(!all.length){scope.update([]);return}
-  const glass=scope.open
   const cross=tall?W:height
   const center=glass?(tall?(W<355?22:30):height<315?27:Math.min(138,height*.235)):cross/2
-  const amp=glass?(tall?4:Math.min(height*.023,14)):tall?Math.min(14,W*.026):Math.min(height*.073,38)
-  const breadth=glass?(tall?Math.min(5,W*.011):clamp(height*.013,3.3,9)):tall?Math.min(6,W*.012):clamp(height*.021,4,13)
-  const curve=u=>center+amp*(.81*Math.sin(u*9.6-.7)+.19*Math.cos(u*15.2))
+  const amp=glass?(tall?4:Math.min(height*.023,14)):tall?Math.min(17,W*.032):Math.min(height*.087,45)
+  const breadth=glass?(tall?Math.min(5,W*.011):clamp(height*.013,3.3,9)):tall?Math.min(7,W*.012):clamp(height*.028,4.5,16)
+  const curve=u=>center+amp*(.76*Math.sin(u*9.8-.83)+.24*Math.sin(u*16.5+.3))
   const xy=(along,across)=>tall?[across,top+along]:[along,top+across]
   const point=(u,offset=0)=>xy(pad+length*u,curve(u)+offset)
-  const spots=new Map()
+  const spots=reuse?background.spots:new Map()
   // 综合年份与全局大事排名，筛选后仍沿用原位置。不能从这一距离直接推算真实年代差。
   const place=e=>.028+.944*(.36*e.t/T+.64*rank.get(e.id)/Math.max(1,milestones.length-1))
-  const offset=k=>k<4?k-1.5:k%2?2.42:-2.42
+  // 古代四条水脉贯穿画面。其余地区在收录时段流入，端部逐渐收束。
+  const offset=k=>k<4?k-1.5:k%2?2.48:-2.48
+  const lane=(u,k)=>breadth*(offset(k)*(1+.075*Math.cos(20*u-1))+.12*Math.sin(18*u+k*1.9))
+  function yearAt(t){
+   let i=allYears.findIndex(e=>e.t>=t)
+   if(i===-1)return 1
+   if(!i||allYears[i].t===t)return place(allYears[i])
+   const a=allYears[i-1],b=allYears[i]
+   return mix(place(a),place(b),(t-a.t)/(b.t-a.t))
+  }
+  const allYears=milestones
   const dot=(x,y,r,fill,stroke='none',width=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'"/>'
   const stroke=(d,color,lw,alpha=1)=>'<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+lw+'" opacity="'+alpha+'" stroke-linecap="round" stroke-linejoin="round"/>'
   let svg=''
-  function ribbon(k,start,end){
-   let d=''
-   for(let i=0;i<=170;i++){
-    const u=mix(start,end,i/170)
-    const shift=k==null?0:breadth*(offset(k)+.16*Math.sin(u*18+2*k))
-    d+=(i?'L':'M')+point(u,shift).map(n=>n.toFixed(2)).join(' ')
+  function stream(k,start,end){
+   const n=Math.max(10,Math.ceil((end-start)*190)),points=[]
+   for(let i=0;i<=n;i++){
+    const f=i/n,u=mix(start,end,f)
+    const feather=k<4?.84+.16*Math.sin(f*Math.PI):.12+.88*Math.min(1,Math.sin(f*Math.PI)*3.6)
+    const radius=breadth*feather*(.78+.085*Math.sin(u*27+k)+.045*Math.cos(u*53-2*k))
+    points.push([u,lane(u,k),radius])
    }
-   if(k==null)return stroke(d,'#59472e',1,.68)
-   return stroke(d,colors[k],breadth*1.42,.30)+stroke(d,colors[k],.75,.5)
+   const coords=(edge=0)=>points.map(([u,d,r])=>point(u,d+edge*r).map(v=>v.toFixed(2)).join(','))
+   const path=(edge)=>'M'+coords(edge).join('L')
+   const block=path(1)+'L'+coords(-1).reverse().join('L')+'Z'
+   const tone=colors[k]
+   return '<g><path d="'+block+'" fill="'+tone+'" opacity=".33"/>'+
+    stroke(path(-.94),tone,.65,.70)+stroke(path(.92),tone,.6,.45)+
+    stroke(path(-.52),'#fffaf1',1.1,.53)+stroke(path(.38),tone,.5,.48)+
+    stroke(path(0),tone,1.3,.8)+'</g>'
   }
-  for(let k=0;k<names.length;k++){
-   if(!civs.has(k))continue
-   const range=milestones.filter(e=>belongs(e,k))
-   if(k>=4&&!range.length)continue
-   svg+=ribbon(k,k<4?0:place(range[0])-.007,k<4?1:place(range.at(-1))+.007)
-  }
-  svg+=ribbon(null,0,1)
-  for(const e of all){
-   const [x,y]=point(place(e),offset(e.k)*breadth)
-   spots.set(e,[x,y])
-   svg+=dot(x,y,tall?1.5:2,colors[e.k],'#fff9ed',.5)
-  }
-  if(!glass)scope.update(all,spots,tall,top,W,H,center,breadth,amp)
-  for(const u of [0,1]){
-   const [x,y]=point(u)
-   svg+=dot(x,y,5,'#fffdf5','#8b6937',1.3)+dot(x,y,2.5,'#9b6838')
-   const stamp=document.createElement('div')
-   stamp.className='panEnd';stamp.textContent=u?'2026 年':'前 3000 年'
-   stamp.style.left=(tall?(glass?53:x):u?W-pad/2:pad/2)+'px'
-   stamp.style.top=(y+(tall?(u?20:-20):0))+'px'
-   if(!tall)stamp.textContent=u?'2026':'前3000'
-   ink.append(stamp)
+  if(!reuse){
+   for(let k=0;k<names.length;k++){
+    if(!civs.has(k))continue
+    if(k<4)svg+=stream(k,0,1)
+    else{
+     const r=extraRegions.find(v=>v.k===k)
+     const range=milestones.filter(e=>belongs(e,k))
+     if(!r||!range.length)continue
+     svg+=stream(k,Math.max(0,Math.min(yearAt(toT(r.from)),place(range[0]))-.007),
+       Math.min(1,Math.max(yearAt(toT(r.to)),place(range.at(-1)))+.007))
+    }
+   }
+   for(const e of all){
+    const u=place(e),[x,y]=point(u,lane(u,e.k))
+    spots.set(e,[x,y])
+    svg+='<g data-point="'+e.id+'">'+dot(x,y,tall?1.7:2.25,inks[e.k],'#fffcf1',.7)+'</g>'
+   }
+   if(!glass)scope.update(all,spots,tall,top,W,H,center,breadth,amp)
+   for(const u of [0,1]){
+    const [x,y]=point(u)
+    svg+=dot(x,y,5,'#fffdf5','#8b6937',1.3)+dot(x,y,2.5,'#9b6838')
+    const stamp=document.createElement('div')
+    stamp.className='panEnd';stamp.textContent=u?'2026 年':'前 3000 年'
+    stamp.style.left=(tall?(glass?53:x):u?W-pad/2:pad/2)+'px'
+    stamp.style.top=(y+(tall?(u?20:-20):0))+'px'
+    if(!tall)stamp.textContent=u?'2026':'前3000'
+    ink.append(stamp)
+   }
   }
   if(glass){
    // Keep the entire ribbon visible alongside the lens, including the magnified dots.
@@ -142,28 +176,40 @@ window.Panorama=(()=>{
    scope.update(all,spots,tall,top,W,H,center,breadth,amp)
    return
   }
+  if(!reuse){
+   background={W,H,top,spots,events:visible}
+   ink.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 '+W+' '+H+'">'+svg+'</svg>')
+  }
+  svg=''
   const count=Math.max(1,Math.ceil(page.length/2))
-  const width=tall?Math.floor(W/2-amp-4*breadth-20):Math.min(200,Math.floor(room/count-10))
+  const width=tall?Math.floor(W/2-amp-3.4*breadth-16):Math.min(210,Math.floor(room/count-8))
   sheet.style.setProperty('--label',size+'px')
   sheet.style.setProperty('--date',(size<=14?12:14)+'px')
   const nodes=[]
   page.forEach((e,i)=>{
    const bank=i%2?1:-1
    const sideCount=bank===1?Math.floor(page.length/2):count
-   const f=(Math.floor(i/2)+.5+bank*(tall?.18:0))/sideCount
+   const f=(Math.floor(i/2)+.5+bank*(tall?.19:.045))/sideCount
    const along=tall?pad+length*f:clamp(11+room*f,width/2+8,W-width/2-8)
-   const rise=tall?0:Math.min(cross*(tight?.324:.257),158)
-   const across=tall?center+bank*(amp+breadth*3.7+width/2+7):center+bank*rise
+   const rise=tall?0:Math.min(cross*(tight?.315:.325),200)
+   const across=tall?center+bank*(amp+breadth*3.4+width/2+7):center+bank*rise
    const [x,y]=xy(along,across)
    const b=document.createElement('button')
    const date=short(e.year,e.approx)
    b.dataset.bank=tall?(bank<0?'left':'right'):(bank<0?'top':'bottom')
    b.dataset.pin=e.id
    b.style.cssText='--hue:'+inks[e.k]+';left:'+x+'px;top:'+y+'px;width:'+width+'px'
-   b.innerHTML='<time>'+esc(date)+'</time><span>'+esc(briefs[e.uid]||e.title)+'</span>'
+   b.innerHTML='<time><em>'+names[e.k]+'</em>'+esc(date)+'</time><span>'+esc(briefs[e.uid]||e.title)+'</span>'
    b.setAttribute('aria-label',names[e.k]+' · '+date+' · '+e.title)
    b.title=names[e.k]+' · '+e.title
    if(e.id===selected)b.setAttribute('aria-current','true')
+   b.onpointerenter=()=>{
+    ink.querySelector('.tracing')?.classList.remove('tracing')
+    ink.querySelector('[data-line="'+e.id+'"]')?.classList.add('tracing')
+   }
+   b.onpointerleave=()=>{ink.querySelector('.tracing')?.classList.remove('tracing')}
+   b.onfocus=()=>b.onpointerenter()
+   b.onblur=()=>b.onpointerleave()
    b.onclick=()=>{
     labels.querySelector('[aria-current]')?.removeAttribute('aria-current')
     b.setAttribute('aria-current','true');selected=e.id
@@ -172,15 +218,18 @@ window.Panorama=(()=>{
    labels.append(b)
    nodes.push({b,x,y,e,bank})
   })
+  // 某些中文字体允许书名号悬挂在行尾。仅在实测越界时收紧，保留完整标题。
+  const overflows=nodes.map(({b})=>b.lastElementChild).filter(t=>t.scrollWidth>t.clientWidth+1)
+  for(const t of overflows)t.style.fontSize=(size-1)+'px'
   let dots=''
   for(const {b,x,y,e,bank} of nodes){
    const [a,c]=spots.get(e)
    const X=tall?x-bank*(width/2-1):x,Y=tall?y:y-bank*(b.offsetHeight/2+3)
    const control=tall?[mix(a,X,.65),c,mix(a,X,.35),Y]:[a,mix(c,Y,.68),X,mix(c,Y,.32)]
-   svg+=stroke('M'+a+','+c+'C'+control+' '+X+','+Y,colors[e.k],1.15,.82)
-   dots+=dot(a,c,tall?4.5:5.5,'#fffdf5',colors[e.k],1.5)+dot(a,c,tall?2.4:3.1,colors[e.k])
+   svg+='<g class="panTrace" data-line="'+e.id+'">'+stroke('M'+a+','+c+'C'+control+' '+X+','+Y,colors[e.k],1.22,.74)+'</g>'
+   dots+='<g data-spot="'+e.id+'">'+dot(a,c,tall?5.2:7,'#fffdf5',colors[e.k],1.7)+dot(a,c,tall?2.8:4,colors[e.k])+'</g>'
   }
-  ink.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 '+W+' '+H+'">'+svg+dots+'</svg>')
+  ink.querySelector('svg').insertAdjacentHTML('beforeend','<g class="panLinks">'+svg+dots+'</g>')
   // Touching the narrow central line opens the closest dated records.
   const nearby=event=>{
    const bounds=sheet.getBoundingClientRect(),x=event.clientX-bounds.left,y=event.clientY-bounds.top
@@ -191,40 +240,26 @@ window.Panorama=(()=>{
    if(!active||event.target.closest('button'))return
    const around=nearby(event)
    if(!around.length)return
-   const highlighted=around.find(p=>p.d<7&&page.includes(p.e))
-   if(highlighted||around.length===1){
-    const e=(highlighted||around[0]).e
+   // 密集区域优先选实际最近的点，避免旁边略大的图钉截获点击。
+   const highlighted=around[0].d<(tall?6:8)&&page.includes(around[0].e)?around[0]:null
+   if(highlighted){
+    const e=highlighted.e
     const button=labels.querySelector('[data-pin="'+e.id+'"]')
     if(button)button.click()
     else detail(e)
-   }else cluster(around.slice(0,12).map(p=>p.e))
+   }else{
+    // 不截掉密集节点。放大最近的真实编号，保留前后所有事件可滚动访问。
+    selected=around[0].e.id
+    scope.enable(selected)
+   }
   }
   sheet.onpointermove=event=>{
    if(event.pointerType==='mouse')sheet.style.cursor=nearby(event).length?'pointer':''
   }
-  // These engravings are decorative; their space is separate from the labels.
-  if(tall&&height>470){
-   for(const [name,x,y] of [['giza',.80,top+23],['pudong',.20,H-22]]){
-    const tile=document.createElement('img')
-    tile.alt='';tile.src=Plates.url(name)
-    tile.style.cssText='width:'+Math.min(82,W*.19)+'px;height:40px;top:'+y+'px;left:'+x*100+'%'
-    ink.append(tile)
-   }
-  }
-  if(!tall&&height>=380){
-   const heightArt=Math.min(105,(height/2-Math.min(height*.257,158)-50)*.91)
-   const skyline=['giza','athens','changan','baghdad','frigate','liberty','pudong']
-   skyline.forEach((img,i)=>{
-    const tile=document.createElement('img')
-    tile.alt='';tile.src=Plates.url(img)
-    tile.style.cssText='width:'+Math.min(W*.17,heightArt*1.86)+'px;height:'+heightArt+'px;top:'+(top+(i%2?height-heightArt*.57:heightArt*.57))+'px;left:'+((i+.64)/7.28*100)+'%'
-    ink.append(tile)
-   })
-  }
  }
  function change(n){
   index=(n+pages.length)%pages.length
-  render()
+  render(true)
  }
  // 换模式时保存长卷焦点。望远镜在新模式完成布局之后重新打开，避免复用旧屏幕坐标。
  function switchTo(on,write=true){
@@ -462,9 +497,10 @@ window.Panorama=(()=>{
    if(active&&data.length)render()
    else if(!active)resizeRuler()
   }
-  function open(){
+  function open(pin){
    if(!visible.length)return
    filters.hidden=true;hideSearch();hideTip()
+   if(active&&pin!=null)focus=data.findIndex(e=>e.id===pin)
    if(active&&focus<0){
     focus=data.findIndex(e=>e.id===selected)
     if(focus<0)focus=nearestIndex(vertical?(h+top)/2:w/2)
@@ -501,6 +537,8 @@ window.Panorama=(()=>{
    const e=data.find(v=>v.id===+btn.dataset.lens)
    if(!e)return
    selected=e.id
+   focus=data.indexOf(e)
+   if(!active)dragY=clamp(axis[focus],top,h-8)
    items.querySelector('[aria-current]')?.removeAttribute('aria-current')
    btn.setAttribute('aria-current','true')
    detail(e)
@@ -589,7 +627,7 @@ window.Panorama=(()=>{
   else if(location.hash==='#world'||!location.hash)switchTo(false,false)
  }
  window.addEventListener('hashchange',route)
- return {get active(){return active},route,leave(){switchTo(false)},refilter(){if(active){index=0;render()}else scope.follow(M,true)},follow:scope.follow,aimAt:scope.aimAt,cancelDrag:scope.stop,
+ return {get active(){return active},route,leave(write=true){switchTo(false,write)},refilter(){if(active){index=0;render()}else scope.follow(M,true)},follow:scope.follow,aimAt:scope.aimAt,cancelDrag:scope.stop,
   get magnifying(){return scope.open},
   key(e){
    if(scope.open){scope.key(e);return}

@@ -600,9 +600,15 @@ function route4(){
  const reader=window.Episodes
  if(type==='event'&&reader?.byId.has(key)){
   const entry=reader.byId.get(key),parent=reader.parentPage(entry)
-  if(!live()||story?.era!==parent&&!(history.state?.fromEra?.startsWith("#story/")&&story?.id===history.state.fromEra.split("/")[1])){
-   activate(EraLibrary.read(parent))
-   enter(history.state?.landing?.split('/')[2]||entry.ref,parent.key)
+  const [originType,originKey,originRef]=(history.state?.fromEra||history.state?.landing||'').slice(1).split('/')
+  const originBook=originType==='story'&&Object.hasOwn(books,originKey)?books[originKey]:null
+  const baseKey=originType==='warring'?undefined:originBook?.id||parent.key
+  // 直接链接使用自己的锚点，不能沿用同一时期上次选中的节点。
+  const baseRef=originType?originRef:entry.ref
+  if(!live()||story?.id!==baseKey||baseRef&&selected!==baseRef){
+   activate(baseKey?originBook||EraLibrary.read(parent):null)
+   enter(baseRef,baseKey||originKey)
+   if(originRef&&N[originRef]&&small())sheet(true)
   }
   if(!modal.hidden)hidePop()
   reader.open(entry,Number(id||1)-1,story?.era||parent,fragment(book,selected))
@@ -610,7 +616,7 @@ function route4(){
  }
  if(reader?.openNow()){
   const stay=reader.dismiss()
-  if(location.hash===stay&&story?.id===key&&live())return
+  if(location.hash===stay&&live()&&(type==='warring'?!story:story?.id===key))return
  }
  if(type==='era'&&EraLibrary.entries.has(key)){
   activate(EraLibrary.read(EraLibrary.entries.get(key)))
@@ -621,7 +627,7 @@ function route4(){
  if(type==='periods'){leave();EraLibrary.directory();return}
  if(type==='shelf'){leave();storyList();return}
  if(type==='story'&&Object.hasOwn(books,key)){activate(books[key]);enter(id,key);return}
- if(type!=='warring'){leave();if((type==='world'||!type)&&!panel.hidden)closePanel();return}
+ if(type!=='warring'){leave();if((type==='world'||type==='overview'||!type)&&!panel.hidden)closePanel();return}
  activate(null);enter(id,key)
 }
 function openStory(key,id=''){
@@ -670,9 +676,11 @@ function index(tab='stories',term=''){
  dialog(story?.era?'本期目录':story?'本卷目录':'战国目录','<div class="wseg">'+[['stories','脉络'],['people',story?'人物与机构':'人物'],['all','事件']].filter(([k])=>k!=='people'||Object.keys(P).length).map(([k,n])=>'<button data-tab="'+k+'" aria-current="'+(k===tab?'page':'false')+'">'+n+'</button>').join('')+'</div><div class="winput"><input id="wq" type="search" value="'+esc(term)+'" placeholder="搜人物、节点、线索或年份" aria-label="搜索专题"></div><div id="wfound"></div>')
  const input=bq('#wq')
  function search4(){
-  const txt=input.value.trim().toLowerCase(),yr=txt.match(/^(?:公元)?([前-]?)(\d{1,4})年?$/)
+  const txt=input.value.trim().toLowerCase(),yr=txt.match(/^(公元)?([前-]?)(\d{1,4})年?$/)
   const q=txt.split(/\s+/)
-  const ns=all.filter(n=>yr?n.real===(yr[1]||D.scope[1]<0?-1:1)*Number(yr[2]):q.every(t=>cache.get(n).includes(t)))
+  const bc=yr&&(yr[2]||(!yr[1]&&D.scope[1]<0))
+  const year=yr?Number(yr[3])*(bc?-1:1):null
+  const ns=all.filter(n=>year===null?q.every(t=>cache.get(n).includes(t)):n.real===year)
   const ps=Object.keys(P).filter(p=>personTags(p).some(a=>a.includes(txt))).sort((a,b)=>P[b].length-P[a].length||a.localeCompare(b,'zh'))
   let gs=Object.keys(G).filter(g=>G[g].title.includes(txt)||ns.some(n=>n.groups.includes(g)))
   if(story&&tab==='stories'&&!txt){bq('#wfound').innerHTML=(story.era?window.Episodes?.directory(story.era)||'':'')+states.map((s,i)=>'<div class="wsub" style="color:'+palette[i]+'">'+esc(s)+'</div>'+all.filter(n=>n.state===s).map(nodeRow).join('')).join('');return}
@@ -721,7 +729,7 @@ root.addEventListener('click',e=>{
  if(d.overview){gotoNode(d.ref,d.overview);return}
  if(d.node){
   const n=N[d.node]
-  if(n&&window.Episodes?.launchAt?.(story?.era,n.worldID))return
+  if(n&&!b.closest('.wsequence')&&window.Episodes?.launchAt?.(story?.era,n.worldID))return
   choose(d.node);return
  }
  if(d.state){trackChoice(d.state);if(!root.classList.contains('reading'))notice(focus?'聚焦'+focus+' · 再点一次显示全部':'已显示全部线索');return}
