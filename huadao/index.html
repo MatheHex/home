@@ -1,0 +1,2381 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>花岛 · 第一阶段 | MatheHex</title><style>body{margin:0;background:#fafbf8}</style></head><body><style id="islandPaper">
+#islandBook {
+  --paper:#fafbf8; --ink:#212d29; --mute:#566963; --leaf:#245f50; --bud:#a64934;
+  --line:#d7e0da; --hover:#eaf0eb; --page-size:32rem;
+  --song:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","Noto Serif SC","SimSun",serif;
+  --hei:"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif;
+  --face:var(--song); --type:1.25rem; --leading:1.9;
+  color-scheme:light; background:var(--paper); color:var(--ink);
+  width:100%; margin:0 auto; text-align:left; position:relative;
+  font:400 1rem/1.55 var(--hei); letter-spacing:normal; direction:ltr;
+  -webkit-text-size-adjust:100%; container-type:inline-size; isolation:isolate;
+}
+#islandBook[data-paper="cream"]{--paper:#faf4e7;--ink:#392f25;--mute:#705b46;--leaf:#446441;--bud:#9d4c36;--line:#e3d6bd;--hover:#f1e9d7}
+#islandBook[data-paper="night"]{color-scheme:dark;--paper:#182221;--ink:#dce4df;--mute:#a3b5b0;--leaf:#a6d9c2;--bud:#efaa8f;--line:#344845;--hover:#243532}
+@media(prefers-color-scheme:dark){#islandBook:not([data-paper]),#islandBook[data-paper="auto"]{color-scheme:dark;--paper:#182221;--ink:#dce4df;--mute:#a3b5b0;--leaf:#a6d9c2;--bud:#efaa8f;--line:#344845;--hover:#243532}}
+#islandBook *,#islandBook *::before,#islandBook *::after{box-sizing:border-box}
+#islandBook [hidden],#islandBook:not(.ready) .withJs,#islandBook.ready .plain{display:none!important}
+#islandBook ::selection{background:#aed7c2;color:#162a23}
+#islandBook button,#islandBook a{color:inherit;cursor:pointer;font:inherit;letter-spacing:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+#islandBook button{border:0;background:none;margin:0;box-shadow:none;min-height:44px;min-width:44px;white-space:normal;padding:.4rem .7rem;line-height:1.4;font-weight:400;border-radius:4px;text-align:center}
+#islandBook button[disabled]{opacity:.38;cursor:default}
+#islandBook :focus-visible{outline:2px solid var(--leaf);outline-offset:2px}
+@media(hover:hover){#islandBook button:not([disabled]):hover,#islandBook .toc a:hover{background:var(--hover)}#islandBook .save:hover{text-decoration:underline}}
+#islandBook .bound{width:min(100%,51rem);margin:auto;padding:0 clamp(1rem,4.5%,2.75rem)}
+#islandBook .line{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+#islandBook .mast{border-bottom:1px solid var(--line);padding-block:.54rem;min-height:4rem;color:var(--mute)}
+#islandBook .brand{display:inline-flex;align-items:center;gap:.64rem;color:var(--leaf);font:600 1.48rem/1.45 var(--song);letter-spacing:.14em;white-space:nowrap}
+#islandBook .floret{display:inline-block;position:relative;width:1.25em;height:1.25em;color:var(--leaf);flex:none}
+#islandBook .floret i{position:absolute;display:block;left:36%;top:1%;height:48%;width:28%;border:1px solid currentColor;border-radius:98% 8% 88% 12%;transform-origin:50% 102%;transform:rotate(var(--turn))}
+#islandBook .floret::after{content:"";position:absolute;inset:40%;background:var(--bud);border-radius:50%;box-shadow:0 0 0 .054em var(--paper)}
+#islandBook .actions{display:flex;align-items:center;gap:.12rem;flex-wrap:wrap;font-size:.938rem}
+#islandBook .actions [aria-expanded="true"]{color:var(--leaf);background:var(--hover)}
+#islandBook .actions [data-flag="1"]::after{content:"";display:inline-block;margin-left:.3em;width:.42em;height:.42em;border-radius:50%;background:var(--bud);vertical-align:.2em}
+#islandBook .column{width:min(100%,38.5rem);margin-inline:auto;position:relative}
+#islandBook .stage{padding-block:1.25rem 1rem}
+#islandBook .text{color:var(--ink);font-family:var(--face);font-weight:400;font-size:var(--type);line-height:var(--leading);letter-spacing:.025em;line-break:strict;overflow-wrap:anywhere;word-break:normal;display:flow-root}
+#islandBook .text p{font:inherit;color:inherit;background:none;letter-spacing:inherit;line-height:inherit;text-align:justify;text-align-last:start;text-indent:2em;padding:0;margin:0 0 .58em;white-space:normal}
+#islandBook h2,#islandBook h3,#islandBook details,#islandBook section,#islandBook article,#islandBook nav,#islandBook footer{padding:0;margin:0;background:none;color:inherit;border:0}
+#islandBook .chapterTitle{font:500 1.46em/1.4 var(--song);letter-spacing:.21em;text-align:center;padding:.5em 0 .98em .21em;color:var(--ink);margin:0;break-after:avoid}
+#islandBook .chapterTitle .cloud{display:flex;align-items:center;justify-content:center;font:400 .5em/1.35 var(--song);letter-spacing:.24em;color:var(--bud);margin:0 0 .8em}
+#islandBook .cloud:before,#islandBook .cloud:after{content:"";width:2.1rem;height:1px;background:var(--line);margin-inline:.9rem}
+#islandBook .text .interlude{color:var(--leaf);text-indent:0;text-align:center;text-align-last:center;font:500 1em/1.3 var(--song);letter-spacing:.25em;margin:.75rem auto 1.6rem;padding-left:.25em}
+#islandBook .scene{letter-spacing:.25em;display:flex;align-items:center;justify-content:center;margin:1.3em 0 1.5em;font:400 .79em/1 var(--song);color:var(--leaf);gap:.75rem}
+#islandBook .scene:before,#islandBook .scene:after{content:"";width:1.5rem;height:1px;background:var(--line)}
+#islandBook .text>.scene:first-child{margin-top:0}
+#islandBook .text p:last-child{margin-bottom:0}
+#islandBook .screen{min-height:var(--page-size);touch-action:pan-y pinch-zoom}
+#islandBook .proof{visibility:hidden;position:absolute;pointer-events:none;inset:0 0 auto;height:0;overflow:hidden}
+#islandBook .proof .limit{height:var(--page-size)}
+#islandBook .progressLine{height:2px;width:100%;background:var(--line);margin:0 0 .35rem}
+#islandBook .progressLine span{display:block;width:0;height:100%;background:var(--leaf)}
+#islandBook .pageControl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.5rem;color:var(--leaf);font-size:.938rem}
+#islandBook .pageControl button{padding-inline:.38rem}
+#islandBook .pageControl output{text-align:center;color:var(--mute);font:400 .875rem/1.65 var(--hei);font-variant-numeric:tabular-nums}
+#islandBook .bottom{padding:.45rem 0 .85rem;color:var(--mute);font-size:.813rem;gap:.25rem}
+#islandBook .bottom a,#islandBook .plain summary{color:var(--leaf);padding:.65rem .22rem;display:inline-flex;align-items:center;min-height:44px}
+#islandBook .plain summary{cursor:pointer;display:list-item;padding:.85rem 0}
+#islandBook .plain article{padding:.9rem 0 2rem}
+#islandBook .panel{min-height:var(--page-size);padding-block:0 1rem}
+#islandBook .panelTitle{margin:0 0 .85rem;font-size:.875rem;color:var(--mute)}
+#islandBook .panelTitle h3{font:500 1.325rem/1.5 var(--song);color:var(--ink);letter-spacing:.09em}
+#islandBook .toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.5rem}
+#islandBook .toc a{display:flex;align-items:center;min-width:0;min-height:3.2rem;padding:.52rem .32rem;gap:.68rem;font:500 1rem/1.65 var(--song);border-bottom:1px solid var(--line)}
+#islandBook .toc a[data-active="1"]{color:var(--leaf);background:var(--hover);box-shadow:inset .13rem 0 var(--bud);padding-inline-start:.7rem}
+#islandBook .toc b{font-weight:500;flex:none}
+#islandBook .toc small{color:var(--mute);font:400 .875rem/1.45 var(--song);white-space:normal;overflow-wrap:anywhere}
+#islandBook .option{margin:0;padding:1.05rem 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;font-size:.938rem}
+#islandBook .option>span{color:var(--mute)}
+#islandBook .choice{display:flex;align-items:center;flex-wrap:wrap;gap:.22rem}
+#islandBook .choice button[aria-pressed="true"],#islandBook .record{background:var(--leaf);color:var(--paper)}
+#islandBook .choice button[aria-pressed="true"]:hover,#islandBook button.record:hover{background:var(--leaf);color:var(--paper)}
+#islandBook .markList{margin-top:1rem}
+#islandBook .markItem{display:grid;grid-template-columns:1fr auto;gap:.4rem;border-bottom:1px solid var(--line);align-items:center;padding:.35rem 0}
+#islandBook .markItem button:first-child{text-align:left;color:var(--leaf);padding:.5rem .1rem;font-family:var(--song)}
+#islandBook .markItem small{display:block;font-size:.875rem;line-height:1.8;color:var(--mute)}
+#islandBook .markItem button+button{font-size:.875rem;color:var(--mute)}
+#islandBook .info{color:var(--mute);font-size:.875rem;margin:.75rem 0}
+#islandBook .min{min-width:3.4rem;text-align:center;font-variant-numeric:tabular-nums}
+#islandBook .plain a.back{display:inline-block;font-size:.875rem;color:var(--leaf);margin:1.35rem auto}
+#islandBook .hiddenLabel{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;overflow:hidden}
+@container(max-width:35rem){
+ #islandBook .toc small{display:none}
+ #islandBook .toc a{min-height:2.85rem;justify-content:center}
+ #islandBook .actions button{padding-inline:.42rem}
+ #islandBook .stage{padding-top:1rem}
+ #islandBook .pageControl output{font-size:.825rem}
+ #islandBook .column{--page-size:28rem}
+ #islandBook[data-env="file"] .column{--page-size:clamp(16rem,calc(100svh - 12rem),52rem)}
+}
+@container(max-width:23rem){
+ #islandBook .brand{font-size:1.22rem;gap:.38rem}
+ #islandBook .actions{font-size:.875rem;gap:0}
+ #islandBook .bottom{font-size:.794rem}
+ #islandBook .actions button{padding-inline:.25rem}
+}
+@media print{
+ #islandBook .withJs,#islandBook .mast,#islandBook .bottom,#islandBook details,#islandBook .back{display:none!important}
+ #islandBook.ready .plain{display:block!important}
+ #islandBook .plain article{break-before:page}
+ #islandBook .plain article:first-of-type{break-before:auto}
+ #islandBook{--paper:white!important;--ink:black!important;--leaf:black!important;--bud:black!important;--type:12pt!important;--leading:1.7!important}
+ #islandBook .bound,#islandBook .column{width:100%;max-width:none;padding:0}
+}
+
+#islandBook .footnote{border-top:1px solid var(--line);color:var(--mute)}
+#islandBook .footnote summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;padding:.7rem .15rem;font:500 1rem/1.6 var(--song);color:var(--leaf);list-style:none}
+#islandBook .footnote summary::-webkit-details-marker{display:none}
+#islandBook .footnote summary span::before{content:"＋";margin-right:.45em;font:400 .875rem/1 var(--hei)}
+#islandBook .footnote[open] summary span::before{content:"－"}
+#islandBook .footnote summary small{font:400 .813rem/1.4 var(--hei);color:var(--mute)}
+#islandBook .footnote .text{padding-block:.3em 1.2em}
+#islandBook .footnote h3{font:500 1.18em/1.55 var(--song);margin:.8em 0 1em;color:var(--leaf);text-align:center}
+#islandBook .footnote h3:not(:first-child){margin-top:1.9em}
+#islandBook .preview{margin-top:1.4em}
+#islandBook .preview p{text-indent:0}
+@media print{#islandBook .footnote[open]{display:block!important;break-before:page}}
+#islandBook .jacket{background:#103d39;color:#fff2cf;text-align:center;padding:2rem 1rem;min-height:78svh;display:grid;justify-items:center;align-content:center;gap:1rem}#islandBook .jacket svg{max-width:27rem}#islandBook .jacket h1{font:500 4rem/1.2 var(--song);letter-spacing:.35em;margin:0 0 0 .35em}#islandBook .jacket p{max-width:23em;font:1rem/1.95 var(--song);margin:0;text-align:left}#islandBook .jacket button{background:#fff2cf;color:#103d39;padding:.7rem 2rem;border-radius:2px}#islandBook:not(.ready) .jacket button,#islandBook.ready:not(.covering) .jacket,#islandBook.ready.covering .bound{display:none}#islandBook .text h4{color:var(--leaf);margin:1em 0;font:600 1em/1.6 var(--song)}@media print{#islandBook.ready.covering .bound{display:block!important}#islandBook .jacket{display:none!important}}</style><div id="islandBook" lang="zh-CN" data-env="file">
+<section class="jacket"><small>第一阶段　／　全十六章</small><svg viewBox="0 0 600 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="display:block;width:100%;background:#103d39"><g transform="translate(300 180) rotate(-17)" fill="none" stroke="#c7b982"><ellipse rx="125" ry="52" opacity=".55"/><ellipse rx="170" ry="74" opacity=".55"/><ellipse rx="215" ry="96" opacity=".55"/><ellipse rx="260" ry="118" opacity=".55"/><ellipse rx="305" ry="140" opacity=".55"/><circle cx="215" r="5" fill="#fff1cd"/><circle cx="-260" r="8" fill="#e58c64"/><path transform="rotate(0)" d="M0 0 Q-48 -41 0 -116 Q41 -53 0 0Z" fill="#fff4ce" fill-opacity=".26" stroke="#fff4ce"/><path transform="rotate(27.692307692307693)" d="M0 0 Q-48 -41 0 -116 Q41 -53 0 0Z" fill="#fff4ce" fill-opacity=".26" stroke="#fff4ce"/><path transform="rotate(55.38461538461539)" d="M0 0 Q-48 -41 0 -116 Q41 -53 0 0Z" fill="#fff4ce" fill-opacity=".26" stroke="#fff4ce"/><path transform="rotate(83.07692307692308)" d="M0 0 Q-48 -41 0 -116 Q41 -53 0 0Z" fill="#fff4ce" fill-opacity=".26" stroke="#fff4ce"/><path transform="rotate(110.76923076923077)" d="M0 0 Q-48 -41 0 -116 Q41 -53 0 0Z" fill="#fff4ce" fill-opacity=".26" stroke="#fff4ce"/><path transform="rotate(138.46153846153845)" d="M0 0 Q-48 -41 0 -116 Q41 -53 0 0Z" fill="#fff4ce" fill-opacity=".26" stroke="#fff4ce"/><path transform="rotate(166.15384615384616)" d="M0 0 Q-48 -41 0 -116 Q41 -53 0 0Z" fill="#fff4ce" fill-opacity=".26" stroke="#fff4ce"/><path transform="rotate(193.84615384615384)" d="M0 0 Q-48 -41 0 -116 Q41 -53 0 0Z" fill="#fff4ce" fill-opacity=".26" stroke="#fff4ce"/><path transform="rotate(221.53846153846155)" d="M0 0 Q-48 -41 0 -116 Q41 -53 0 0Z" fill="#fff4ce" fill-opacity=".26" stroke="#fff4ce"/><path transform="rotate(249.23076923076923)" d="M0 0 Q-48 -41 0 -116 Q41 -53 0 0Z" fill="#fff4ce" fill-opacity=".26" stroke="#fff4ce"/><path transform="rotate(276.9230769230769)" d="M0 0 Q-48 -41 0 -116 Q41 -53 0 0Z" fill="#fff4ce" fill-opacity=".26" stroke="#fff4ce"/><path transform="rotate(304.61538461538464)" d="M0 0 Q-48 -41 0 -116 Q41 -53 0 0Z" fill="#fff4ce" fill-opacity=".26" stroke="#fff4ce"/><path transform="rotate(332.3076923076923)" d="M0 0 Q-48 -41 0 -116 Q41 -53 0 0Z" fill="#fff4ce" fill-opacity=".26" stroke="#fff4ce"/><circle r="15" fill="#efaa71"/></g></svg><h1>花岛</h1><p>六年前，小镇为牧师家的孩子摆了一场流水席。六年后，孩子独自走进旧渡口的酒馆。他要找的人正趴在桌上睡觉。</p><button id="is-enter">开始阅读</button></section><div class="bound">
+  <div class="mast line">
+   <button class="brand" id="is-cover" aria-label="返回封面"><span class="floret" aria-hidden="true"><i style="--turn:0deg"></i><i style="--turn:51deg"></i><i style="--turn:103deg"></i><i style="--turn:154deg"></i><i style="--turn:206deg"></i><i style="--turn:257deg"></i><i style="--turn:309deg"></i></span><span>花岛</span></button>
+   <div class="actions withJs" role="group" aria-label="阅读工具">
+    <button type="button" data-show="contents" aria-expanded="false" aria-controls="is-menu">目录</button>
+    <button type="button" data-show="bookmarks" id="is-markButton" aria-expanded="false" aria-controls="is-bookmarks">书签</button>
+    <button type="button" data-show="settings" aria-expanded="false" aria-controls="is-settings">排版</button>
+   </div>
+  </div>
+  <div class="column">
+   <div class="withJs">
+    <div class="proof" aria-hidden="true"><div class="limit" id="is-limit"></div><div id="is-probe" class="text"></div></div>
+    <div class="stage">
+      <div id="is-reading">
+        <div id="is-screen" role="region" class="text screen"></div>
+      </div>
+      <section id="is-menu" class="panel" data-panel="contents" hidden>
+        <div class="line panelTitle"><h3>目录</h3><button type="button" data-close>返回正文</button></div><div id="is-toc"></div>
+      </section>
+      <section id="is-bookmarks" class="panel" data-panel="bookmarks" hidden>
+        <div class="line panelTitle"><h3>书签</h3><button type="button" data-close>返回正文</button></div><button id="is-toggle" type="button" class="record">记下这一页</button>
+        <p id="is-info" class="info"></p>
+        <div id="is-marks" class="markList"></div>
+      </section>
+      <section id="is-settings" class="panel" data-panel="settings" hidden>
+        <div class="line panelTitle"><h3>排版</h3><button type="button" data-close>返回正文</button></div>
+        <div class="option"><span>纸色</span><div class="choice" role="group" aria-label="纸色"><button type="button" data-setting="paper" data-value="auto">跟随系统</button><button type="button" data-setting="paper" data-value="day">素白</button><button type="button" data-setting="paper" data-value="cream">暖纸</button><button type="button" data-setting="paper" data-value="night">夜间</button></div></div>
+        <div class="option"><span>字体</span><div class="choice" role="group" aria-label="字体"><button type="button" data-setting="face" data-value="song">宋体</button><button type="button" data-setting="face" data-value="hei">黑体</button></div></div>
+        <div class="option"><span>字号</span><div class="choice">
+          <button type="button" id="is-smaller" aria-label="减小字号">小</button>
+          <output id="is-size" class="min" aria-label="当前字号">20</output>
+          <button type="button" id="is-larger" aria-label="增大字号">大</button>
+        </div></div>
+        <div class="option"><span>行距</span><div class="choice" role="group" aria-label="行距"><button type="button" data-setting="spacing" data-value="1.65">紧凑</button><button type="button" data-setting="spacing" data-value="1.9">适中</button><button type="button" data-setting="spacing" data-value="2.15">宽松</button></div></div>
+        <div class="text preview"><p>手术室内，仪器发出轻轻的摩擦声。</p><p>屋子是木头搭的，里面很干净，除了一张床和几样接生用的器具，没摆什么东西。</p></div>
+      </section>
+    </div>
+    <div id="is-tail">
+     <div class="progressLine" aria-hidden="true"><span id="is-progress"></span></div>
+     <div role="group" class="pageControl" aria-label="翻页">
+       <button type="button" id="is-prev">上一页</button><output aria-live="polite" id="is-pager"></output><button type="button" id="is-next">下一页</button>
+     </div>
+    </div>
+   </div>
+   <div class="plain">
+    <details id="is-plainmenu" open><summary>目录</summary><nav class="toc" aria-label="章节"><a href="#island-ch-1"><b>第一章</b><small>手术室内，仪器发出轻…</small></a><a href="#island-ch-2"><b>第二章</b><small>夫妇俩带着孩子回了村…</small></a><a href="#island-ch-3"><b>第三章</b><small>第一声枪响的时候，外…</small></a><a href="#island-ch-4"><b>第四章</b><small>“马库斯先生，您能不…</small></a><a href="#island-ch-5"><b>第五章</b><small>镇上的人渐渐不再提起…</small></a><a href="#island-ch-6"><b>第六章</b><small>马库斯家里开了一家酒…</small></a><a href="#island-ch-7"><b>第七章</b><small>孩子四岁的时候，到了…</small></a><a href="#island-ch-8"><b>第八章</b><small>“你给他找点事情做吧…</small></a><a href="#island-ch-9"><b>第九章</b><small>六年间，再也没有人到…</small></a><a href="#island-ch-10"><b>第十章</b><small>雨下得很大。…</small></a><a href="#island-ch-11"><b>第十一章</b><small>牧师家的后院连着一片…</small></a><a href="#island-ch-12"><b>第十二章</b><small>父亲把孩子抱了出来。…</small></a><a href="#island-ch-13"><b>第十三章</b><small>从果园到旧渡口，有一…</small></a><a href="#island-ch-14"><b>第十四章</b><small>孩子在石屋里坐了很久…</small></a><a href="#island-ch-15"><b>第十五章</b><small>旧渡口比孩子想象中的…</small></a><a href="#island-ch-16"><b>第十六章</b><small>天色渐渐暗了下来。…</small></a></nav></details>
+    <article class="text" id="island-ch-1"><h2 class="chapterTitle">第一章</h2><p>手术室内，仪器发出轻轻的摩擦声。</p>
+<p>屋子是木头搭的，里面很干净，除了一张床和几样接生用的器具，没摆什么东西。</p>
+<p>穿着白大褂的牧师对夫妇俩说。</p>
+<p>“恭喜你，虔诚的牧师。一位灵魂已经降到这个世上，愿你的虔诚传递给这个新的灵魂。”</p>
+<p>这套话一天大概要念上百遍。念完，医生带着惯常的笑容看向孩子的父亲。</p>
+<p>“好。”</p>
+<p>就这么一个字。</p>
+<p>医生脸上的笑还没收起来。</p>
+<p>三年前，第一次产检，也有一位医生这样向他道喜。</p>
+<p>那时候，夫妇俩还住在花海。主治医生有自己的办公室，墙上挂着几枝叫不出名字的花。桌上已经备好了茶，茶叶在透亮的壶里慢慢舒展开来，一看就不便宜。</p>
+<p>妻子坐在桌旁。</p>
+<p>那是个相貌端庄的女人，看上去像是个贵族的小姐。</p>
+<p>医生看了两遍检查单，抬起头来。</p>
+<p>“恭喜您，伟大的战士。您的妻子腹中孕育了一个强大的灵魂，愿您的勇猛传递给这位新生的战士。”</p>
+<p>没人道谢。</p>
+<p>妻子接过检查单，对折了，放在膝上。医生看看两人，没再多问，只交代了下次来检查的日子。</p>
+<p>桌上的茶还没动过。</p>
+<p>回家的路上，男人把那趟差事从头算了一遍。哪天出的门，哪天回来的，中间有没有回过花海，都记得清清楚楚。</p>
+<p>还是想找出哪一天记错了，好让妻子怀孕这件事说得通。</p>
+<p>这孩子不是他的。</p>
+<p>这个答案很难接受，可日子算来算去，好像也只能是这样。</p>
+<p>快到家时，男人才开口。</p>
+<p>“你没有什么要跟我说的吗？”</p>
+<p>妻子掏出钥匙，开了门。</p>
+<p>“没有。”</p>
+<p>男人在门外站了一会儿，才跟进去。</p>
+<p>从前每次接到差事，妻子总要问上一句，什么时候才能不走了。</p>
+<p>有一回说再做两趟。</p>
+<p>第二趟回来，第三张委托已经送到了家里。拆信的时候，妻子就坐在对面，没再问。</p>
+<p>那天晚上，男人背对着妻子。</p>
+<p>“你不是一直想过安稳一点的日子吗？”</p>
+<p>“嗯。”</p>
+<p>“我们去塞罗莱因城吧。找间带院子的屋子，我在那里做个牧师。”</p>
+<p>妻子抬起头来。</p>
+<p>“那你那些队员呢？”</p>
+<p>“我会跟他们说的。”</p>
+<p>“以后都不去了？”</p>
+<p>“不去了。”</p>
+<p>妻子低头把手里那张检查单摊平了，又沿着原来的折痕折了起来。</p>
+<p>“什么时候走？”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>木屋里，仪器还在响。</p>
+<p>父亲说完那个“好”字，就没再开口。</p>
+<p>穿白大褂的医生顿了一下，又说。</p>
+<p>“这……这是一位男婴。”</p>
+<p>“我知道了。你先出去吧。”</p>
+<p>医生出去后，男人走到床边。</p>
+<p>妻子醒着，还是三年前那副端庄的样子。她把被角往孩子肩上提了提。</p>
+<p>男人深深地望了孩子一眼。</p>
+<p>孩子的脸朝着母亲，从他站的地方，只能看见一只耳朵。</p>
+<p>那件事在心里已经确认过无数次了。可真到了床边，还是想亲眼看看孩子的脸，看看究竟长得像不像自己。</p>
+<p>但到底没有开口。</p>
+<p>孩子在被子里动了一下，又哭起来。</p>
+<p>男人以为妻子会叫自己过去搭把手。</p>
+<p>妻子什么也没说，伸手把孩子抱了起来。</p></article><a class="back" href="#is-plainmenu">回到目录</a>
+<article class="text" id="island-ch-2"><h2 class="chapterTitle">第二章</h2><p>夫妇俩带着孩子回了村庄。</p>
+<p>照镇上的规矩，有一个新的灵魂降生，就要请邻里来吃一顿。</p>
+<p>主人家大摆流水席。</p>
+<p>院子里摆满了桌子，连同隔壁几家的桌椅也都借了过来。桌上是各家凑来的野果，吃完一盘，厨房再端一盘。</p>
+<p>来道贺的人进进出出，却没见到夫妇俩，也没见到孩子。</p>
+<p>马库斯晃了晃手里的杯子。</p>
+<p>“只有花海的人才会那样摇晃那种深色的红酒。”</p>
+<p>镇上的神父长走了过来。</p>
+<p>“听说他们有那种透亮得像水晶一样的玻璃杯。马库斯先生，你似乎还没忘记从前的日子，是不喜欢这里吧？”</p>
+<p>马库斯笑了笑。</p>
+<p>“我一直希望做个镇上的人，融入这里的生活。只是有些习惯改不掉罢了。”</p>
+<p>“不像这间屋子的主人。”</p>
+<p>两人一同望向内室。</p>
+<p>“他怎么不出来？”</p>
+<p>“谁知道呢。这场宴席大概也不是他们自己想办的。镇上家家都这么办，轮到他们，也只好照办。”</p>
+<p>“你了解这家的主人吗？”</p>
+<p>“教会上头派来的。以前镇上没谁认识他，来了以后也不大跟人来往。你是他的邻居，我还以为你比我更了解他。”</p>
+<p>“我倒是想跟他多说几句。昨天大概是我们认识以来，说话最多的一次。”</p>
+<p>“哦？说了些什么？”</p>
+<p>“问我家里有几张桌子。”</p>
+<p>神父长笑了起来。</p>
+<p>马库斯低头望着手里的杯子。</p>
+<p>那是一只仙人掌壳做的碗，外面的刺已经剔干净了，碗口还细细地修了一圈花边。</p>
+<p>碗里盛着清澈的水。</p>
+<p>“最近来了很多生面孔。”</p>
+<p>“不只是镇上。听说荒野别处也一样。”</p>
+<p>“来找什么的？”</p>
+<p>“谁知道呢。”</p>
+<p>两人都没再往下说，转头望向宴席。</p>
+<p>最靠边的一张桌子有些破旧，桌脚下垫着一片碎瓦。坐在那里的多是流民，衣服洗得有些褪色，有几个连鞋也没穿。</p>
+<p>一盘野果刚端上去，转眼就只剩下果核。</p>
+<p>厨房再端出来一盘，手又纷纷伸了过去。</p>
+<p>后来，端盘子的姑娘干脆站在桌边，等他们分完了，好把空盘子一道带回去。</p>
+<p>席上大半吃的，都送到了这一桌。</p>
+<p>荒野神教的教徒坐在另一边。</p>
+<p>他们吃得慢，有人把一枚野果掰开，分给身边的人。谁家的屋顶还没修好，谁家的孩子明天要去帮忙，就着桌上那点吃的，有一搭没一搭地聊着。</p>
+<p>也有人特意换了身干净衣服，过来同神父长打个招呼。问了几句牧师夫人的身体，听说还在休息，便托人带上一句祝福，去找相熟的人说话了。</p>
+<p>还有几个生面孔。</p>
+<p>衣服穿得齐整，看着不像本地人。面前的果子还剩着，也没见他们跟旁边的人搭过话。</p>
+<p>有一个人甚至从坐下以后，就没碰过桌上的东西。</p>
+<p>马库斯和神父长的目光，在那几个人身上多停了一会儿。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>内室里，母亲独自抱着孩子。</p>
+<p>外面有人在笑，听声音，大概有好几十个人。</p>
+<p>她侧过脸，用袖口擦了一下眼睛。</p>
+<p>孩子动了动，又往怀里收了些。</p>
+<p>父亲早就出了门。</p>
+<p>走之前去过一趟厨房，交代厨师，盘子空了就接着上，不用来问他。又看了看各家送来的东西，问够不够。</p>
+<p>厨师说够了。</p>
+<p>临走时，男人去了一趟内室。</p>
+<p>“我出去了。”</p>
+<p>“嗯。”</p>
+<p>“还有什么需要的吗？”</p>
+<p>妻子想了想。</p>
+<p>“出去的时候，把门给我带上吧。”</p>
+<p>那时候，她还以为丈夫是出去陪客人了。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>“你家不是还在摆席吗？”</p>
+<p>酒保擦着手里的杯子。</p>
+<p>父亲苦笑了一下。</p>
+<p>“我听说你妻子怀了三年。这在镇上可算件奇事。好不容易生下来了，怎么也不在家多待一会儿？”</p>
+<p>“调你的酒吧。再给我一杯威士忌，加冰。”</p>
+<p>酒保给他添了酒，没马上走开。</p>
+<p>“我知道你身手不凡。以前的事，你不提，我不问。”</p>
+<p>说着，俯近了一些。</p>
+<p>“不过最近来了几个怪人。这地方没什么好游玩的，他们倒像是来找东西的。”</p>
+<p>父亲抬眼看他。</p>
+<p>“你想说什么？”</p>
+<p>“没什么。”</p>
+<p>酒保直起身，笑了一下。</p>
+<p>“你知道的，在这里站上一晚上，什么风声都能听见。你不用在意。”</p>
+<p>父亲若有所思地望着杯中的威士忌。</p>
+<p>冰块碰了碰杯壁。</p>
+<p>顺着柜台望过去，酒吧里果然多了许多没见过的脸。</p>
+<p>在这里做了两年半的牧师，镇上的人大多认得。这么偏的地方，平常一天也见不了几个过客。</p>
+<p>今天倒是热闹。</p>
+<p>有个人偏过头去，耳朵里露出一件很小的东西。</p>
+<p>父亲的瞳孔微微缩了一下。</p>
+<p>认得那种通讯器。</p>
+<p>以前带队做赏金任务的时候经常佩戴。即便是在自己的队伍里，也只有接到一些特别的委托，才舍得给所有人配发。</p>
+<p>这里有什么值得他们来的？</p>
+<p>又往旁边看了看。</p>
+<p>有几个陌生人已经在身边站了很久。刚才只顾喝酒，竟没留意他们是什么时候过来的。</p>
+<p>难道是自己暴露了？</p>
+<p>男人很快想起几桩旧差事，几张本以为再也不会见到的脸。</p>
+<p>越想，额上的汗越多。</p>
+<p>快一瓶威士忌带来的困意也没了。</p>
+<p>酒保看了他一眼，把擦了一半的杯子放下，默默退进了后台。</p>
+<p>一个年轻女人走了过来。</p>
+<p>“先生，这里有人坐吗？”</p>
+<p>没得到回答。</p>
+<p>女人伸手碰了碰男人的胳膊，又朝旁边挪了挪，想让他给自己腾个位置。</p>
+<p>这才发现，整间酒吧已经没有几个人在看自己的酒了。</p>
+<p>一阵桌椅翻倒的响动。</p>
+<p>女人踉跄着退了出去，扶住旁边的桌子。</p>
+<p>等她站稳，离男人最近的那个人已经被按在了地上。</p>
+<p>酒杯碎了一地。</p>
+<p>父亲抬起头来，看着周围的人。</p>
+<p>“你们是谁？到底要干什么？”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>宴席上还有人进进出出。</p>
+<p>隔着灯火，能看见厨房的人端着新盘子在桌间走动。几个孩子在院子里追逐，被家里的大人呵斥了几句，又跑到院子外面去了。</p>
+<p>稍远一些的地方，站着一群制服整齐的人。</p>
+<p>领头的看了看身边几个队长。</p>
+<p>“Alpha队应该已经开始行动了。我们也开始吧。”</p>
+<p>几个人互相看了一眼，点点头，朝宴席走去。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>神父长还在同一个邻人说话。</p>
+<p>马库斯端详着手里那碗清澈的水。</p>
+<p>先前那桌外乡人中，有一个站了起来。</p>
+<p>旁边的客人好心把长凳往里收了收，给他让了条路。</p>
+<p>马库斯抬起眼。</p>
+<p>终于要动手了吗？</p>
+<p>放下碗，手扶向腰间。</p></article><a class="back" href="#is-plainmenu">回到目录</a>
+<article class="text" id="island-ch-3"><h2 class="chapterTitle">第三章</h2><p>第一声枪响的时候，外面还有人在往里走。</p>
+<p>有人问是不是又端了什么好东西上来。</p>
+<p>还没人答，一张桌子就翻了，野果滚了一地。</p>
+<p>靠近院门的几个人最先跑了出去。后面的人还不知道发生了什么事，迎面撞上，又把人挤了回来。</p>
+<p>“往这边走！”</p>
+<p>神父长把本来正在同自己说话的邻人往院外送。</p>
+<p>等他回过头，一个外乡人已经到了内室门前。</p>
+<p>“这边不待客。”</p>
+<p>那人回过身来。</p>
+<p>马库斯只来得及往那边看上一眼。再看时，人已经倒在地上了。</p>
+<p>神父长站在原地，一只袖口裂开了。</p>
+<p>低头看了看，便把那截袖子卷了起来。</p>
+<p>“马库斯！”</p>
+<p>“知道了。”</p>
+<p>院子里又传来一阵响动。</p>
+<p>靠边的那张大桌子整个翻了过来。原先坐在桌边的人早就跑散了，底下还蹲着个孩子，手里攥着两个没吃完的野果。</p>
+<p>那张桌子没能落下去。</p>
+<p>马库斯一只手扶着桌沿，低头看着他。</p>
+<p>“你怎么还在这儿？”</p>
+<p>孩子仰着脸。</p>
+<p>“我妈妈让我在这里等她。”</p>
+<p>马库斯往院子里看了一圈。</p>
+<p>“哪个是你妈妈？”</p>
+<p>孩子伸出手，指了半天，也没找着。</p>
+<p>“好吧。”</p>
+<p>马库斯把整张桌子掀到一边，空出手来，抱起了孩子。</p>
+<p>这张桌子是昨天从他家借来的。厨师带着三个年轻人，费了好大的力气才搬进院子。</p>
+<p>“马库斯先生！”</p>
+<p>院门外有人叫他。</p>
+<p>几个熟悉的面孔。</p>
+<p>其中两个原先就坐在席上，还有一个已经回了家，听见动静又赶了回来，脚上还穿着拖鞋。</p>
+<p>马库斯把孩子交了过去。</p>
+<p>“带他们到我家去。”</p>
+<p>“你呢？”</p>
+<p>“我得照看一下邻居。”</p>
+<p>那人看了看满院子的狼藉。</p>
+<p>“你倒是挺喜欢这个邻居的。”</p>
+<p>马库斯笑了笑。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>酒吧里，父亲还在等那群人开口。</p>
+<p>地上的人抬眼看了看自己的同伴。</p>
+<p>没有人说话。</p>
+<p>从前带队的时候，父亲手底下也有过几个这样的年轻人。身手好，胆子大，接了差事，哪怕受了伤，也总想把事情做完。</p>
+<p>为了这些人，自己没少赔过钱。</p>
+<p>只是眼前这几个人，身手比想象中还要好一些。</p>
+<p>有个人已经伤得站不稳了，扶着桌子喘了几口气，又走了回来。</p>
+<p>酒吧里的客人陆续走了个干净。</p>
+<p>刚才那个年轻女人在门边跌了一跤，慌忙爬起来，从几个人中间跑了出去。</p>
+<p>没人拦她。</p>
+<p>酒保从后台探出半个脑袋，看了一眼，又缩了回去。</p>
+<p>也没人理会他。</p>
+<p>父亲松开地上那个人，朝门口走了两步。</p>
+<p>几个人又围了过来。</p>
+<p>男人停下脚步。</p>
+<p>看了看门口，又看了看他们。</p>
+<p>忽然想起家里正在摆的那场流水席。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>院子外面来了更多的人。</p>
+<p>神父长退回走廊的时候，马库斯正从外面进来。衣服上沾了些血，手里还拎着一个人。</p>
+<p>“外面怎么样？”</p>
+<p>“差不多了。”</p>
+<p>“你那几个朋友呢？”</p>
+<p>“送客人去了。”</p>
+<p>神父长探头往院子里看了一眼。</p>
+<p>原先从院门进来的那群人，横七竖八地躺了一地。</p>
+<p>“都是你一个人干的？”</p>
+<p>“有两个是你干的。”</p>
+<p>马库斯把手里的人放了下来。</p>
+<p>那人还清醒着，抬头看了看马库斯。</p>
+<p>从刚才开始，就一直在看他。</p>
+<p>“认识我？”</p>
+<p>没有回答。</p>
+<p>“做雇佣兵的时候见过？”</p>
+<p>那人还是没说话。</p>
+<p>马库斯蹲下来，仔细端详了一下这张脸。</p>
+<p>“我倒是没什么印象了。”</p>
+<p>走廊的另一头传来小孩的哭声。</p>
+<p>两人同时回过头。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>内室里，母亲抱着孩子，坐在床边。</p>
+<p>外面刚开始乱起来的时候，她还开过一次门。</p>
+<p>见到神父长，刚想问一句出了什么事，便被他催了回去。</p>
+<p>“把门关好。”</p>
+<p>后来听见有人叫马库斯，也听见好几个人在叫牧师。</p>
+<p>不知道是不是在叫自己的丈夫。</p>
+<p>孩子睡得倒是很熟，直到刚才，一声很近的响动，才把他惊醒。</p>
+<p>母亲轻轻拍着孩子的背，在屋子里来回走了两趟。</p>
+<p>外面有人在推门。</p>
+<p>“谁？”</p>
+<p>没人回答。</p>
+<p>门又动了一下。</p>
+<p>母亲抱着孩子退到床边。</p>
+<p>门框上的木头裂开了一道口子。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>酒保从后台走出来的时候，父亲正在找自己的外套。</p>
+<p>“挂在那儿呢。”</p>
+<p>顺着酒保指的地方看过去，外套还好好挂在原来的位置上。</p>
+<p>男人拿了衣服就往外走。</p>
+<p>“喂！”</p>
+<p>回头看了一眼。</p>
+<p>酒保指了指地上的人。</p>
+<p>“这怎么办？”</p>
+<p>“找神父长。”</p>
+<p>人已经出去了。</p>
+<p>酒保站了一会儿，看看空荡荡的门口，又看了看满屋子的伤员。</p>
+<p>“我上哪儿给你找神父长去……”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>父亲赶到家时，院门还敞着。</p>
+<p>席上的灯倒是一盏都没灭。</p>
+<p>一个穿着整齐制服的男人正从地上爬起来，抬头看见来人，愣了一下。</p>
+<p>父亲也认出了那身衣服。</p>
+<p>酒吧里有一个人的外套底下，穿的就是这样一件。</p>
+<p>两个人很快撞在了一起。</p>
+<p>听见院子里的动静，马库斯回过头来。</p>
+<p>“牧师先生？”</p>
+<p>父亲没答话。</p>
+<p>走廊尽头，内室的门已经开了一条缝。一个人正往里挤，门里有什么东西抵着，半天没能进去。</p>
+<p>另一个人绕过神父长，也朝那边赶了过去。</p>
+<p>马库斯刚要上前，身旁忽然多了个人。</p>
+<p>先前还在院子里的牧师已经越过了他。</p>
+<p>一声闷响。</p>
+<p>内室的门重重地合上了。</p>
+<p>抵在门后的母亲踉跄了几步，跌坐在床边，怀里的孩子又大声哭了起来。</p>
+<p>门外传来丈夫的声音。</p>
+<p>“是我。”</p>
+<p>母亲抬起头。</p>
+<p>“你有没有事？”</p>
+<p>“没有。”</p>
+<p>“孩子呢？”</p>
+<p>低头看了看怀里哭得满脸通红的孩子。</p>
+<p>“也没有。”</p>
+<p>脚步声又远了。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>走廊里只剩下最后几个人。</p>
+<p>其中一个看见父亲，脸上的神情终于有了些变化。</p>
+<p>回头往院子里望去。</p>
+<p>马库斯就站在院门口。</p>
+<p>那人张了张嘴，似乎想说些什么。</p>
+<p>父亲原本还想听听。</p>
+<p>直到最后，也没听见一个字。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>神父长坐在一张还算完好的长凳上，任由一个教徒给自己包扎伤口。</p>
+<p>厨房里的人陆陆续续回来了。</p>
+<p>有个姑娘站在院子里，看着满地的野果，有些不知所措。见到厨师，问了一句。</p>
+<p>“还要上吗？”</p>
+<p>厨师看了看她，又看了看父亲。</p>
+<p>“还有多少？”</p>
+<p>“后面还有两筐。”</p>
+<p>“送到隔壁去吧。”</p>
+<p>父亲望了一眼马库斯。</p>
+<p>“人都在你那里？”</p>
+<p>“嗯。”</p>
+<p>“麻烦你了。”</p>
+<p>“倒也不麻烦。就是家里没几张桌子，都借给你了。”</p>
+<p>父亲这才认出院子里翻倒的那几张桌子。</p>
+<p>有一张已经断了两条腿。</p>
+<p>“明天我给你修好。”</p>
+<p>“好。”</p>
+<p>马库斯走回自己原先坐的地方。</p>
+<p>那只仙人掌碗居然还在，里面的水已经洒了大半。</p>
+<p>端起来，把剩下的喝了个干净。</p>
+<p>“牧师先生。”</p>
+<p>“嗯？”</p>
+<p>“你以前是做什么的？”</p>
+<p>父亲正在把一张倒扣着的椅子扶起来。</p>
+<p>听到这句话，手上停了一下。</p>
+<p>“以前在花海做过几年的赏金猎人。”</p>
+<p>“哦。”</p>
+<p>马库斯点点头。</p>
+<p>“我以前是个雇佣兵。”</p>
+<p>“看得出来。”</p>
+<p>“是吗？”</p>
+<p>父亲看了一眼院子里那些穿着制服的人。</p>
+<p>“以前请过不少雇佣兵。”</p>
+<p>马库斯来了些兴致。</p>
+<p>“哪一家的？”</p>
+<p>父亲已经往内室走去了。</p>
+<p>马库斯在后面站了一会儿，转头望向神父长。</p>
+<p>“你看，我说得没错吧。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>内室里，母亲正把孩子身上的小衣服一件一件解开。</p>
+<p>“怎么了？”</p>
+<p>“我看看有没有伤到哪里。”</p>
+<p>父亲把灯拿了过来。</p>
+<p>两个人凑在床边，从头到脚看了一遍。孩子嫌冷，蹬了几下腿，母亲便又把被子盖了上去。</p>
+<p>“这里怎么红了？”</p>
+<p>母亲拨开孩子耳边的头发。</p>
+<p>“生下来的时候就有。”</p>
+<p>妻子看了丈夫一眼。</p>
+<p>“你看过了？”</p>
+<p>“嗯。”</p>
+<p>男人把灯放回桌上。</p>
+<p>“就看见这只耳朵了。”</p>
+<p>妻子低头摸了摸那一小块红色的地方，没再说话。</p>
+<p>外面还有人在收拾桌椅。</p>
+<p>隔壁院子里传来几声说笑，似乎已经有些客人重新吃上了。</p>
+<p>“那些是什么人？”</p>
+<p>“不知道。”</p>
+<p>“是你以前……”</p>
+<p>“可能吧。”</p>
+<p>男人拖了把椅子过来，坐在床边。</p>
+<p>“以前做过不少得罪人的事情。有些人，我大概都记不得了。”</p>
+<p>“那他们怎么知道我们在这里？”</p>
+<p>“我也想知道。”</p>
+<p>妻子把孩子的衣服重新系好。</p>
+<p>“你刚才去哪儿了？”</p>
+<p>“酒吧。”</p>
+<p>“有人去找你吗？”</p>
+<p>“有。”</p>
+<p>“他们知道你在那里？”</p>
+<p>“嗯。”</p>
+<p>妻子的手停了下来。</p>
+<p>“那他们还来家里做什么？”</p>
+<p>男人抬起头来。</p>
+<p>妻子也在看着他。</p>
+<p>外面有人敲门，问厨房剩下的东西放在哪里。</p>
+<p>男人起身出去了。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>第二天，神父长带人来过一趟。</p>
+<p>问了问昨天的事情，又去了一趟马库斯家。</p>
+<p>镇上很快便有了许多说法。</p>
+<p>有人说是流民在席间抢东西，动起了手。有人说是外面来的雇佣兵寻仇。也有人信誓旦旦地说，自己亲眼见到神父长一个人打倒了十几个。</p>
+<p>神父长听了，倒是很高兴。</p>
+<p>马库斯不大高兴。</p>
+<p>那两张桌子，牧师答应了第二天给他修好。</p>
+<p>第三天了，还摆在院子里。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>妻子这几天睡得不大好。</p>
+<p>门框已经换了新的，床边也多放了一盏灯。孩子夜里稍微有些动静，便要起来看上一眼。</p>
+<p>有一回半夜醒来，身边又没了人。</p>
+<p>披了件衣服走到外面，见院子里放着一把椅子。</p>
+<p>丈夫坐在那里，脚边放着一瓶威士忌。</p>
+<p>瓶子已经空了大半。</p>
+<p>“怎么起来了？”</p>
+<p>“你在这里干什么？”</p>
+<p>“喝酒。”</p>
+<p>妻子走近了些。</p>
+<p>“我还以为你又出去了。”</p>
+<p>男人拿起酒瓶，看了看里面还剩多少。</p>
+<p>“以后在家里喝。”</p>
+<p>妻子在旁边站了一会儿，转身回屋。</p>
+<p>经过院门时，伸手推了推，确认已经关好了。</p>
+<p>“明天记得把人家的桌子修了。”</p>
+<p>“嗯。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>隔壁的马库斯也还没睡。</p>
+<p>听见动静，从矮墙那头探出半个身子。</p>
+<p>“牧师先生。”</p>
+<p>男人回过头。</p>
+<p>“这么晚了，还没睡？”</p>
+<p>“你不也没睡吗？”</p>
+<p>马库斯看了看地上的酒瓶。</p>
+<p>“还有吗？”</p>
+<p>“有。”</p>
+<p>“加冰？”</p>
+<p>“有冰。”</p>
+<p>马库斯回屋搬了把椅子过来。</p>
+<p>刚把椅子放下，正准备坐，牧师忽然抬了抬手。</p>
+<p>“等一下。”</p>
+<p>两个人都安静了下来。</p>
+<p>远处传来几声脚步，沿着院子外面的小路，慢慢走近了。</p>
+<p>一个背着筐的老人从门前经过。</p>
+<p>马库斯认得，住在村子最东头，平日里总是天不亮就出去采果子。</p>
+<p>牧师也认得。</p>
+<p>等脚步声走远，男人把酒倒进马库斯带来的那只仙人掌碗里。</p>
+<p>“你刚才问我要什么？”</p>
+<p>“冰。”</p>
+<p>“哦，对。”</p>
+<p>男人起身进了屋。</p>
+<p>马库斯端着碗，望了望那把空出来的椅子。</p>
+<p>从那个位置坐下去，正好能看见院门，厨房，还有内室的窗户。</p>
+<p>冰拿来了。</p>
+<p>马库斯晃了晃碗里的酒。</p>
+<p>这一次，倒是没人再笑话他了。</p></article><a class="back" href="#is-plainmenu">回到目录</a>
+<article class="text" id="island-ch-4"><h2 class="chapterTitle">第四章</h2><p>“马库斯先生，您能不能再打一个？”</p>
+<p>“夫人，这个恐怕有些困难。”</p>
+<p>“就再打一个。”</p>
+<p>马库斯有些为难地看着牧师夫人。</p>
+<p>“哪有人想打喷嚏就能打喷嚏的？”</p>
+<p>孩子四个月大了。</p>
+<p>那天下午，马库斯受邀到隔壁喝茶。也不知道是茶叶的缘故，还是屋子里新摆了几盆花，刚坐下就接连打了好几个喷嚏。</p>
+<p>坐在母亲怀里的孩子笑了。</p>
+<p>牧师夫人高兴极了。</p>
+<p>马库斯也是头一回见到这孩子笑，便凑近了些，学着刚才的样子，又打了几个喷嚏。</p>
+<p>孩子很安静。</p>
+<p>两只眼睛望着前面，任由母亲怎么逗弄，也没再笑过。</p>
+<p>“刚才您也看见了吧？”</p>
+<p>“看见了。”</p>
+<p>“笑了两次。”</p>
+<p>“是啊，笑了两次。”</p>
+<p>那天晚上，马库斯回到家，坐在椅子上想了半天。</p>
+<p>好像是笑了。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>牧师夫人很喜欢带着孩子出门。</p>
+<p>天气好的时候，常常能在教堂前面的空地上看见她。几个年纪相仿的母亲坐在一起，交流一些养育孩子的经验。</p>
+<p>谁家的孩子开始长牙了，谁家的孩子夜里总是哭闹，还有一个刚学会翻身，早上从床上掉了下来，把全家人吓得不轻。</p>
+<p>“还是你家的好带。”</p>
+<p>女人抱怨完自己家的孩子，伸手捏了捏牧师家小孩的脸蛋。</p>
+<p>孩子没什么反应。</p>
+<p>“长得也漂亮，跟他妈妈一样。”</p>
+<p>牧师夫人笑了笑。</p>
+<p>有个年纪稍大些的孩子，已经能扶着母亲的腿站起来了。见到别的孩子，兴奋地伸着手，嘴里咿咿呀呀地叫个不停。</p>
+<p>几个女人都笑了起来。</p>
+<p>牧师夫人也把自己的孩子竖了起来，扶着两边的腋下，让两只小脚踩在自己的膝盖上。</p>
+<p>孩子的腿弯了下去。</p>
+<p>又扶了一次。</p>
+<p>还是弯了下去。</p>
+<p>“还早呢。”</p>
+<p>旁边的女人安慰她。</p>
+<p>“我们家的这个，也才刚刚学会。”</p>
+<p>“你们家的多大了？”</p>
+<p>“九个月。”</p>
+<p>牧师夫人低头看了看怀里的孩子。</p>
+<p>“哦。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>快满周岁的时候，夫妇俩又去了一趟那间木屋。</p>
+<p>还是上次接生的医生。</p>
+<p>仪器发出轻轻的摩擦声。</p>
+<p>医生拿着一件小东西，在孩子眼前左右晃了晃，又在耳边弄出了些声音。</p>
+<p>“平时叫他，知道回头吗？”</p>
+<p>“有时候知道。”</p>
+<p>“认得你吗？”</p>
+<p>“认得。”</p>
+<p>“别人抱他的时候会哭吗？”</p>
+<p>妻子想了一下。</p>
+<p>“倒是不怎么哭。”</p>
+<p>医生伸出手。</p>
+<p>“来，让我抱抱。”</p>
+<p>孩子很顺利地到了医生怀里。</p>
+<p>“平时饿了怎么办？”</p>
+<p>“我会喂他。”</p>
+<p>“我是说，要是你忘了呢？”</p>
+<p>女人没听明白。</p>
+<p>“我怎么会忘了呢？”</p>
+<p>医生抬头看了看她，又看了看坐在旁边的牧师。</p>
+<p>男人正在翻阅上一次的检查记录。</p>
+<p>“有些孩子会晚一些。”</p>
+<p>医生把孩子还给了母亲。</p>
+<p>“再等等看吧。”</p>
+<p>回去的路上，妻子抱着孩子，走得有些慢。</p>
+<p>“在花海的时候，那位医生说过，他会是一个很强大的灵魂。”</p>
+<p>走在前面的男人嗯了一声。</p>
+<p>“你还记得吗？”</p>
+<p>“记得。”</p>
+<p>“我们要不要回花海去看看？”</p>
+<p>“路太远了。”</p>
+<p>“可是……”</p>
+<p>“等大一点吧。”</p>
+<p>男人接过妻子手里的检查单，折好，放进了衣服口袋。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>周岁那天，马库斯送来了一张小桌子。</p>
+<p>桌面打磨得很光滑，四个角都修成了圆的。</p>
+<p>“我自己做的。”</p>
+<p>牧师夫人很喜欢。</p>
+<p>“没想到您还有这样的手艺。”</p>
+<p>“以前做过不少东西。”</p>
+<p>马库斯把桌子放在院子里，左右看了看，又往屋檐下挪了挪。</p>
+<p>“等他能自己坐起来，就可以在这里吃东西了。”</p>
+<p>“谢谢您。”</p>
+<p>“对了，他父亲呢？”</p>
+<p>“在教堂。”</p>
+<p>“今天也在教堂？”</p>
+<p>“嗯，今天有两场洗礼。”</p>
+<p>马库斯弯下腰，冲着孩子做了个鬼脸。</p>
+<p>孩子安静地躺在母亲怀里。</p>
+<p>马库斯又打了个喷嚏。</p>
+<p>这次是真的。</p></article><a class="back" href="#is-plainmenu">回到目录</a>
+<article class="text" id="island-ch-5"><h2 class="chapterTitle">第五章</h2><p>镇上的人渐渐不再提起那场流水席了。</p>
+<p>起初还有不少人来打听，有人从很远的地方赶来，穿着教会的衣服，在神父长那里住了好些天。临走的时候，带走了几大箱东西。</p>
+<p>后来又来过几批人。</p>
+<p>再后来就很少见到了。</p>
+<p>院门换了新的，内室的门框也修好了。</p>
+<p>隔壁那两张桌子，牧师到底还是给修好了。</p>
+<p>有一张腿短了一点，马库斯拿回去以后，找了一片碎瓦垫在底下。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>孩子两岁那年，终于学会了走路。</p>
+<p>最先发现这件事的是马库斯。</p>
+<p>那天，牧师夫人在厨房里忙着，孩子坐在屋檐下的小桌子旁。桌上放着一碗水，还有几个已经切好的果子。</p>
+<p>马库斯从矮墙那头探出脑袋。</p>
+<p>“嘿，小家伙。”</p>
+<p>孩子抬起头。</p>
+<p>“过来。”</p>
+<p>马库斯伸出手。</p>
+<p>孩子扶着桌子站了起来，摇摇晃晃地走了几步，一头栽在地上。</p>
+<p>马库斯吓了一跳。</p>
+<p>等他翻过矮墙，孩子已经自己爬了起来，接着往刚才的方向走。</p>
+<p>走到墙边，又停了下来。</p>
+<p>马库斯蹲在身后，伸手拍了拍他的肩膀。</p>
+<p>孩子回过头。</p>
+<p>“我在这儿呢。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>从那以后，两家的院门白天很少关着。</p>
+<p>牧师夫人有事要出门，便把孩子送到隔壁。马库斯在院子里做自己的事情，孩子就坐在那张小桌子旁。</p>
+<p>有时候一坐就是一个下午。</p>
+<p>马库斯年轻时去过很多地方。</p>
+<p>认识他的人都知道，只要肯听，给他一壶酒，他能从头一天晚上讲到第二天早晨。</p>
+<p>现在倒是有了个很好的听众。</p>
+<p>“你知道花岛吗？”</p>
+<p>孩子看着他。</p>
+<p>“花岛。”</p>
+<p>“对，花岛。你妈妈以前住的地方离那里就很近。”</p>
+<p>“妈妈。”</p>
+<p>“嗯，你妈妈。你妈妈年轻的时候一定很漂亮。”</p>
+<p>“漂亮。”</p>
+<p>马库斯很满意。</p>
+<p>“比你爸爸有意思多了。”</p>
+<p>有一回，神父长过来找他，正好听见马库斯描述自己年轻时候的一次远航。</p>
+<p>已经讲到第三天遭遇风暴的事情了。</p>
+<p>“你跟他讲这些干什么？”</p>
+<p>“他喜欢听。”</p>
+<p>神父长走到孩子身边。</p>
+<p>“喜欢听吗？”</p>
+<p>“喜欢听。”</p>
+<p>“想不想回家？”</p>
+<p>“回家。”</p>
+<p>“还是想留在马库斯叔叔这里？”</p>
+<p>“马库斯叔叔这里。”</p>
+<p>神父长看了马库斯一眼。</p>
+<p>“挺好的。”</p>
+<p>马库斯把手里的酒壶往旁边挪了挪。</p>
+<p>“你到底有什么事？”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>孩子慢慢学会了说一些简单的话。</p>
+<p>妈妈、爸爸、喝水、吃饭。</p>
+<p>还有马库斯叔叔。</p>
+<p>最后一个称呼学得最久。</p>
+<p>牧师夫人教了好些天，孩子总是只能说出最后两个字。后来马库斯觉得这样也不错，干脆就让他叫叔叔。</p>
+<p>有一天，母亲端着晚饭从厨房出来。</p>
+<p>“去叫爸爸吃饭。”</p>
+<p>孩子从椅子上下来，走到院子里。</p>
+<p>父亲靠在椅子上，已经睡着了。一本书摊在腿上，旁边的酒瓶里还剩着一点酒。</p>
+<p>孩子站在椅子旁边。</p>
+<p>母亲出来的时候，见他正伸手去碰父亲的脸。</p>
+<p>“嘘。”</p>
+<p>女人赶忙走过去，拉住了那只小手。</p>
+<p>“爸爸在睡觉。”</p>
+<p>孩子望着母亲。</p>
+<p>“睡觉。”</p>
+<p>“睡觉的时候，不可以打扰别人。记住了吗？”</p>
+<p>“记住了。”</p>
+<p>母亲把父亲腿上的书拿了下来，放到一旁。</p>
+<p>“我们先吃吧。”</p>
+<p>吃完饭，女人去厨房收拾东西。</p>
+<p>等她回来，孩子又不见了。</p>
+<p>院子里，父亲还躺在椅子上。</p>
+<p>孩子搬了一张小凳子，坐在父亲身边。</p>
+<p>“你在这里干什么？”</p>
+<p>“吃饭。”</p>
+<p>“你不是已经吃过了吗？”</p>
+<p>“爸爸吃饭。”</p>
+<p>女人站了一会儿。</p>
+<p>“那好吧，等爸爸醒了，你再叫他。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>天已经黑了。</p>
+<p>牧师醒来的时候，差点一脚踢翻了面前的小凳子。</p>
+<p>低头一看，自己的儿子坐在上面。</p>
+<p>“你坐在这里干什么？”</p>
+<p>“爸爸吃饭。”</p>
+<p>男人往屋里望去。</p>
+<p>饭桌早就收拾干净了。</p>
+<p>“知道了。”</p>
+<p>孩子坐着没动。</p>
+<p>男人站起来，往屋里走了几步，又回头看他。</p>
+<p>“你也进来吧。”</p>
+<p>孩子这才从凳子上下来。</p></article><a class="back" href="#is-plainmenu">回到目录</a>
+<article class="text" id="island-ch-6"><h2 class="chapterTitle">第六章</h2><p>马库斯家里开了一家酒馆。</p>
+<p>老板是厨师家的小女儿。</p>
+<p>酒保是住在街对面的一个男孩，另外还有两个负责招待客人的姑娘。</p>
+<p>至于客人，只有牧师家的孩子一个。</p>
+<p>“先生，您想喝点什么？”</p>
+<p>“什么？”</p>
+<p>“我们有很好的果酒，还有威士忌。”</p>
+<p>“威士忌。”</p>
+<p>“好的，先生。”</p>
+<p>小姑娘很熟练地从桌子底下摸出一只碗，抓了一把沙子放进去，又从旁边捡了两块小石头。</p>
+<p>“您的威士忌，加冰。”</p>
+<p>孩子接过碗。</p>
+<p>“谢谢。”</p>
+<p>“不能真的喝！”</p>
+<p>几个小孩慌忙伸手，把碗抢了回来。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>马库斯下午回家的时候，院子里已经多了两家酒馆。</p>
+<p>一家开在屋檐下，一家开在院门口。</p>
+<p>两家酒馆为了争夺唯一的客人，吵得不可开交。</p>
+<p>最后还是马库斯做了主。</p>
+<p>上午去这家，下午去那家。</p>
+<p>“可是今天上午已经过去了。”</p>
+<p>“那就从明天开始。”</p>
+<p>“明天他妈妈要带他去教堂。”</p>
+<p>“那后天。”</p>
+<p>“后天我们要去摘果子。”</p>
+<p>马库斯想了想。</p>
+<p>“我也可以喝酒。”</p>
+<p>几个孩子商量了一下，同意了。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>牧师夫人很高兴儿子能有几个朋友。</p>
+<p>每次那些孩子过来，总会准备一些吃的。后来几个小孩发现，即便牧师家的孩子不在，去敲一敲门，也一样能分到东西。</p>
+<p>来得就更勤快了。</p>
+<p>有一回，厨师家的小女儿跑来问。</p>
+<p>“夫人，今天能让他跟我们出去玩吗？”</p>
+<p>“去哪里？”</p>
+<p>“教堂后面。”</p>
+<p>“谁带着他？”</p>
+<p>“我。”</p>
+<p>“你上次也这么说。”</p>
+<p>小姑娘有些不好意思。</p>
+<p>上一次，几个孩子去看外面来的商队，一路跟着那些漂亮的大船跑了很远。等到天黑回家，才想起来少了一个人。</p>
+<p>全村找了半天。</p>
+<p>最后在教堂后面找到了他。</p>
+<p>坐在一块石头上，手里拿着几个孩子交给他保管的东西。</p>
+<p>“这次我一定带他回来。”</p>
+<p>小姑娘再三保证。</p>
+<p>“我会一直牵着他的手。”</p>
+<p>女人把孩子的外套给穿好，又拿了一小包果干。</p>
+<p>“不要让他一个人待着。”</p>
+<p>“知道了。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>教堂后面有一片很大的空地。</p>
+<p>天气好的时候，可以看见远处来往的船只。有些船很大，慢慢从两块大陆之间经过，船身上挂着各种颜色的旗帜。</p>
+<p>荒野的孩子能认得其中不少。</p>
+<p>运送粮食的，教会的，商人的，还有雇佣兵的。</p>
+<p>马库斯以前教过他们怎么分辨。</p>
+<p>几个孩子最喜欢的，是那些从环世界回来的船。</p>
+<p>偶尔能在上面看见一些从没见过的东西，还有一些长得很奇怪的外星人。</p>
+<p>“快看！快看那边！”</p>
+<p>几个孩子兴奋地跑了过去。</p>
+<p>小姑娘刚跑出去几步，手上忽然一紧。</p>
+<p>回头一看，牧师家的孩子还站在原地。</p>
+<p>“走呀。”</p>
+<p>孩子跟着走了几步。</p>
+<p>“快一点。”</p>
+<p>又走了几步。</p>
+<p>等两人赶到，船已经过去了。</p>
+<p>“唉。”</p>
+<p>小姑娘坐在地上，拆开那包果干。</p>
+<p>“你怎么这么笨呀？”</p>
+<p>孩子也坐了下来。</p>
+<p>“笨。”</p>
+<p>小姑娘看了他一眼。</p>
+<p>“这个不用学。”</p>
+<p>分了几片果干给他。</p>
+<p>过了一会儿，又忍不住问。</p>
+<p>“你知道什么是笨吗？”</p>
+<p>孩子低头吃着东西。</p>
+<p>小姑娘等了一会儿，自己又拿了一片。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>回家的路上，几个孩子商量着明天要玩的游戏。</p>
+<p>有人提议去做赏金猎人。</p>
+<p>“我要当队长。”</p>
+<p>“那我当船长。”</p>
+<p>“那他呢？”</p>
+<p>几个人回头，看了看走在最后面的孩子。</p>
+<p>“让他当老板吧。”</p>
+<p>“老板要做什么？”</p>
+<p>“给我们发钱。”</p>
+<p>“他又不会数钱。”</p>
+<p>“那不是更好吗？”</p>
+<p>几个孩子笑成一团。</p>
+<p>小姑娘也跟着笑了起来。</p>
+<p>笑完了，伸手把落在后面的孩子牵了过来。</p></article><a class="back" href="#is-plainmenu">回到目录</a>
+<article class="text" id="island-ch-7"><h2 class="chapterTitle">第七章</h2><p>孩子四岁的时候，到了该去教堂学习的年纪。</p>
+<p>牧师夫人提前做了两套衣服。</p>
+<p>一套白的，一套浅灰色的。</p>
+<p>清晨出门的时候，孩子穿着那套白色的衣服，头发梳得整整齐齐。女人拉着孩子的手，站在院子里，等丈夫一起出门。</p>
+<p>牧师出来看了一眼。</p>
+<p>“今天就去？”</p>
+<p>“不是说今天开始吗？”</p>
+<p>“嗯。”</p>
+<p>男人接过妻子递来的书，夹在胳膊底下，走在前面。</p>
+<p>母子俩跟在后面。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>荒野神教的孩子，最早要学习的是冥想。</p>
+<p>教堂里有一间很大的屋子，地上铺着柔软的草垫。每个孩子都有自己的位置。</p>
+<p>第一天，负责教导他们的牧师很满意。</p>
+<p>尤其是坐在最前面的那个小孩。</p>
+<p>别的孩子坐上一会儿，便开始东张西望。有人偷偷睁开眼睛，发现旁边的人也在看自己，忍不住笑了出来。</p>
+<p>还有一个干脆睡着了。</p>
+<p>牧师把自己的外套脱下来，给他盖上。</p>
+<p>只有最前面的那个孩子，从头到尾都没动过。</p>
+<p>结束以后，年轻的牧师特意去找了孩子的父亲。</p>
+<p>“您平时在家里也会教导他吗？”</p>
+<p>“谁？”</p>
+<p>“您的儿子。”</p>
+<p>男人从书里抬起头来。</p>
+<p>“没有。”</p>
+<p>“真是个虔诚的孩子。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>半个月以后，年轻的牧师又来了一趟。</p>
+<p>这一次在门口站了很久。</p>
+<p>“有什么事吗？”</p>
+<p>“关于您的儿子……”</p>
+<p>“嗯。”</p>
+<p>“平时在家里，您让他做一件事情，他能听明白吗？”</p>
+<p>“简单的可以。”</p>
+<p>“那稍微复杂一些的呢？”</p>
+<p>男人合上书。</p>
+<p>“你去问问他母亲吧。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>那年的灵能检查，安排在秋天。</p>
+<p>孩子们排着队，一个一个进入教堂后面的小屋。</p>
+<p>桌上放着几株长着细长白叶的植物。孩子们把手放在上面，跟着牧师的指引，尝试控制那些叶子的开合。</p>
+<p>有的孩子还没等牧师把话说完，叶子就已经卷了起来。</p>
+<p>有的要试上好几次。</p>
+<p>轮到牧师家的孩子时，外面已经没有几个人了。</p>
+<p>“把手放在这里。”</p>
+<p>孩子照做了。</p>
+<p>“闭上眼睛。”</p>
+<p>孩子闭上眼睛。</p>
+<p>屋里很安静。</p>
+<p>牧师低头看了看那几片叶子，又看了看站在旁边的母亲。</p>
+<p>“平时练习过吗？”</p>
+<p>“每天都练。”</p>
+<p>“那再试一次。”</p>
+<p>又试了几次。</p>
+<p>外面等候的几个孩子陆续被家人接走了。</p>
+<p>医生换了一株新的植物。</p>
+<p>“把手放上去。”</p>
+<p>孩子把手放了上去。</p>
+<p>过了很久，其中一片细小的叶子微微动了一下。</p>
+<p>“有了！”</p>
+<p>母亲先叫了出来。</p>
+<p>医生俯下身，仔细看了看。</p>
+<p>叶子又动了一下。</p>
+<p>“嗯，有的。”</p>
+<p>女人松了口气。</p>
+<p>“那他以后也可以成为一位灵能者吧？”</p>
+<p>医生重新坐了下来。</p>
+<p>“夫人，您先让他把手拿开。”</p>
+<p>女人低下头。</p>
+<p>孩子仍旧闭着眼睛，手放在那株植物上。</p>
+<p>“好了，可以睁开眼睛了。”</p>
+<p>孩子睁开眼。</p>
+<p>“把手拿回来。”</p>
+<p>这才把手收了回来。</p>
+<p>医生拿起笔，在表格上填了几项。</p>
+<p>“暂时还很微弱。他这个年纪，有灵能已经很不错了。至于其他的事情，等以后再看看吧。”</p>
+<p>母亲接过表格。</p>
+<p>“谢谢您。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>母子俩回到教堂的时候，父亲正在教一个男孩认字。</p>
+<p>那个男孩把两个很相似的字弄混了，男人拿了张纸，重新写了一遍。见他还是分辨不出来，又画了两幅很难看的画。</p>
+<p>男孩笑了。</p>
+<p>男人也笑了。</p>
+<p>牧师夫人站在门口，等到那个男孩收拾好东西离开，才把检查结果递了过去。</p>
+<p>“他有灵能。”</p>
+<p>男人看了一遍。</p>
+<p>“嗯。”</p>
+<p>“医生说，以后还是有希望的。”</p>
+<p>“那就好。”</p>
+<p>“你晚上有时间吗？我想让你教教他。”</p>
+<p>“晚上要去北边，有一户人家请我过去。”</p>
+<p>“那明天呢？”</p>
+<p>“明天再说吧。”</p>
+<p>男人把表格还给了妻子。</p>
+<p>孩子趴在桌子边，看着刚才那两幅画。</p>
+<p>父亲收拾好东西，抽走了那张纸。</p>
+<p>“走的时候记得把门关上。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>第二天，马库斯家里多了一盆长着细长白叶的植物。</p>
+<p>老兵坐在院子里，花了整整一个上午，试图让其中一片叶子卷起来。</p>
+<p>“这东西是不是坏了？”</p>
+<p>孩子摇摇头。</p>
+<p>“没有坏。”</p>
+<p>“那你来试试。”</p>
+<p>孩子把手放上去。</p>
+<p>过了很久。</p>
+<p>马库斯把椅子往前挪了挪。</p>
+<p>又过了很久。</p>
+<p>“动了！”</p>
+<p>马库斯高兴地拍了一下自己的大腿。</p>
+<p>孩子睁开眼睛。</p>
+<p>“动了。”</p>
+<p>“你比我强多了，小家伙。”</p>
+<p>那天下午，马库斯逢人便讲，自己家隔壁住着个小灵能者。</p></article><a class="back" href="#is-plainmenu">回到目录</a>
+<article class="text" id="island-ch-8"><h2 class="chapterTitle">第八章</h2><p>“你给他找点事情做吧。”</p>
+<p>那天晚上，马库斯照例带着自己的碗，到隔壁喝酒。</p>
+<p>牧师夫人坐在灯下，给孩子补衣服。</p>
+<p>“总不能什么事情都要别人替他做。以后长大了怎么办？”</p>
+<p>马库斯回头看了看。</p>
+<p>孩子已经睡着了。</p>
+<p>“他还小呢。”</p>
+<p>“五岁了。”</p>
+<p>“我五岁的时候，连自己的裤子都穿不好。”</p>
+<p>牧师夫人抬头看他。</p>
+<p>“真的？”</p>
+<p>“当然是真的。”</p>
+<p>“那你是什么时候学会的？”</p>
+<p>马库斯端起碗，喝了一大口酒。</p>
+<p>“这个我倒是记不得了。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>第二天，马库斯给孩子安排了第一份差事。</p>
+<p>把一个空篮子送到街对面的果铺，再把装满果子的篮子提回来。</p>
+<p>果铺离家很近。</p>
+<p>站在院门口就能看得见。</p>
+<p>马库斯亲自带着孩子走了一趟，又让他自己走了一趟。</p>
+<p>第三趟，老兵没有跟过去。</p>
+<p>孩子提着篮子，穿过街道，走进果铺。</p>
+<p>过了一会儿，又提着满满一篮子果子走了出来。</p>
+<p>“怎么样？”</p>
+<p>马库斯得意地望向牧师夫人。</p>
+<p>女人笑了起来。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>这份差事做了整整一个多月。</p>
+<p>开始的时候，果铺的老板每次见到孩子，还会问一问今天要什么果子。后来发现问了也没用，便按照马库斯之前交代的，挑些新鲜的给装上。</p>
+<p>有时候多放两个。</p>
+<p>有时候见孩子站在柜台边，便把洗好的果子递给他。</p>
+<p>“这个是给你吃的。”</p>
+<p>孩子接过去，放进篮子里。</p>
+<p>“你自己吃。”</p>
+<p>孩子又把果子拿了出来。</p>
+<p>过了些日子，果铺的老板也学会了。</p>
+<p>见到孩子，直接把洗好的果子递到嘴边。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>有一天，马库斯等了很久，也没见孩子回来。</p>
+<p>起初还以为果铺里忙。</p>
+<p>等到碗里的酒喝完了，出去看了一眼。</p>
+<p>街上停着一辆很大的货车。</p>
+<p>孩子提着满满一篮子果子，站在车子的另一边。</p>
+<p>“嘿！”</p>
+<p>马库斯喊了一声。</p>
+<p>孩子抬起头。</p>
+<p>“怎么不回来？”</p>
+<p>孩子看着他。</p>
+<p>马库斯走了过去。</p>
+<p>“怎么了？”</p>
+<p>“车。”</p>
+<p>“车怎么了？”</p>
+<p>孩子又看了看面前的货车。</p>
+<p>马库斯顺着他的目光看过去。</p>
+<p>车子停在平时经过的那条路上，旁边空着很大一片地方，几个搬运货物的人正进进出出。</p>
+<p>“你可以从旁边走啊。”</p>
+<p>孩子没动。</p>
+<p>马库斯往旁边走了几步，朝他招招手。</p>
+<p>“来。”</p>
+<p>孩子跟了过来。</p>
+<p>走过货车，又沿着原来的路，提着篮子回了家。</p>
+<p>那天，马库斯特意去果铺问了一趟。</p>
+<p>“他什么时候从你这里出去的？”</p>
+<p>“早就出去了。”</p>
+<p>“有多久？”</p>
+<p>老板想了想。</p>
+<p>“你们教堂敲钟以前吧。”</p>
+<p>马库斯往教堂的方向望了一眼。</p>
+<p>那已经是两个多小时以前的事情了。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>晚上，老兵没提货车的事。</p>
+<p>从口袋里摸出一枚硬币，放到孩子面前。</p>
+<p>“这是你的赏金。”</p>
+<p>孩子拿起来看了看。</p>
+<p>“赏金。”</p>
+<p>“你替我做了一个月的事情，这是你应得的。”</p>
+<p>“谢谢叔叔。”</p>
+<p>“想不想知道叔叔以前是怎么赚钱的？”</p>
+<p>孩子点点头。</p>
+<p>老兵来了兴致。</p>
+<p>从自己第一次加入雇佣兵团，讲到跟着船队进入环世界，又讲到花岛开放的时候，多少人从各个地方赶过去。</p>
+<p>“那时候，只要能从花岛里面带点东西出来，就能换好多好多的钱。”</p>
+<p>“好多好多的钱。”</p>
+<p>“对。还有能源、材料，各种各样的资源。外面有钱也买不到的东西，在那里到处都是。”</p>
+<p>“资源。”</p>
+<p>“你长大了想做什么？”</p>
+<p>孩子望着他。</p>
+<p>“想不想跟叔叔一样，当个兵？”</p>
+<p>“当兵。”</p>
+<p>马库斯哈哈大笑。</p>
+<p>“好小子。”</p>
+<p>院子另一边，牧师放下手里的酒杯。</p>
+<p>“别跟他讲这些。”</p>
+<p>“怎么了？”</p>
+<p>“他听得懂什么？”</p>
+<p>马库斯扭过头。</p>
+<p>“听不懂我还不能讲了？”</p>
+<p>男人没再说话。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>那枚硬币，母亲替孩子收了起来。</p>
+<p>买了一个很小的盒子，放在床头。</p>
+<p>后来马库斯又给过几次赏金。</p>
+<p>帮忙浇花，收拾院子，给果铺送篮子。</p>
+<p>每次拿到钱，孩子都会交给母亲。</p>
+<p>有一天，母亲打开盒子，数了数里面的硬币。</p>
+<p>“已经有这么多了。以后你想买什么？”</p>
+<p>“买什么？”</p>
+<p>“买玩具？还是买好吃的？”</p>
+<p>“好吃的。”</p>
+<p>女人笑着盖上盒子。</p>
+<p>想了想，又问。</p>
+<p>“买好吃的，还是买玩具？”</p>
+<p>“玩具。”</p>
+<p>女人把盒子放回了原处。</p></article><a class="back" href="#is-plainmenu">回到目录</a>
+<article class="text" id="island-ch-9"><h2 class="chapterTitle">第九章</h2><p>六年间，再也没有人到这个小镇上闹过事。</p>
+<p>当年被掀翻的那几张桌子，早就又参加过许多场流水席。</p>
+<p>神父长换了两件新的长袍。</p>
+<p>厨师家的小女儿长高了不少，已经能帮着父亲做些事情。那个曾经躲在桌子底下，手里还攥着两个野果的孩子，去年跟着一艘商船去了环世界。</p>
+<p>偶尔有人提起当年的事情，已经说不清楚究竟来了多少人。</p>
+<p>马库斯记得。</p>
+<p>神父长也记得。</p>
+<p>每逢有陌生的船只靠岸，神父长总要问上一句，从哪里来的，什么时候走。</p>
+<p>马库斯搬到了临街的那间屋子睡觉。</p>
+<p>牧师家的院门，六年来一共换过三次。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>父亲后来还是回了酒吧。</p>
+<p>最初只是偶尔去坐坐，渐渐地，又成了那里的常客。</p>
+<p>酒保知道他的习惯。</p>
+<p>一杯威士忌，加冰。喝完了再添，晚些时候，把剩下的半瓶带回家。</p>
+<p>镇上的人很喜欢这位牧师。</p>
+<p>家里有了难处，找他帮忙，大多都能得到些照应。有几个流民家的孩子，直到现在还穿着他出钱置办的衣服。</p>
+<p>平日里遇见孩子们，男人也会停下来，说上几句话。</p>
+<p>牧师家的孩子有时候跟着马库斯出门，在街上碰见父亲。</p>
+<p>“牧师先生好。”</p>
+<p>旁边的孩子们会这样问候。</p>
+<p>“牧师先生好。”</p>
+<p>他也跟着说。</p>
+<p>头一回听见这句话，男人停下来，看了儿子一眼。</p>
+<p>后来便也同其他孩子一样，点一点头。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>孩子六岁生日那天，母亲起了个大早。</p>
+<p>前一天托人从镇上带回来的面粉，装在一个很小的袋子里。还有一罐果酱，是去年秋天自己做的。</p>
+<p>她想给孩子做一个花海那边常吃的糕点。</p>
+<p>很久没做了，头一个烤得有些焦。</p>
+<p>马库斯来的时候，正好赶上第二个出炉。</p>
+<p>“我记得这个东西。”</p>
+<p>老兵弯下腰，闻了闻。</p>
+<p>“以前在花海，一小块就要卖好几个钱。”</p>
+<p>“尝尝？”</p>
+<p>“今天我可有口福了。”</p>
+<p>女人把烤焦的那一个递了过去。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>下午，厨师一家也来了。</p>
+<p>几个孩子围着小桌子，眼巴巴地等着分糕点。</p>
+<p>“今天几岁了？”</p>
+<p>小姑娘问。</p>
+<p>“五岁。”</p>
+<p>“昨天是五岁，今天呢？”</p>
+<p>“五岁。”</p>
+<p>“今天六岁了。”</p>
+<p>“六岁。”</p>
+<p>小姑娘转头望向马库斯。</p>
+<p>“叔叔，我能吃了吗？”</p>
+<p>“你问我干什么，又不是我的生日。”</p>
+<p>小姑娘又转过头。</p>
+<p>“我能吃了吗？”</p>
+<p>“能吃了。”</p>
+<p>几个孩子欢呼起来。</p>
+<p>母亲端着刚刚洗好的盘子出来，看着已经少了一大半的糕点，忍不住笑了。</p>
+<p>“给他爸爸留一块。”</p>
+<p>小姑娘赶忙把手里那一块放了回去。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>傍晚，天色开始暗了下来。</p>
+<p>荒野很少下雨。</p>
+<p>院子里的人见到远处渐渐聚拢的云层，都有些高兴。厨师跟妻子商量着，赶紧把家里那几个大缸洗干净。</p>
+<p>孩子们顾不上吃东西，争先恐后地往外跑。</p>
+<p>马库斯起身帮着收拾桌椅。</p>
+<p>“牧师先生今天还不回来吗？”</p>
+<p>“北边有个老人快不行了，早上家里就来请过。”</p>
+<p>“哦，那个养牲口的老头？”</p>
+<p>“嗯。”</p>
+<p>“上个月还跟我打过一架呢。”</p>
+<p>牧师夫人笑了。</p>
+<p>“您可真是的，跟那么大年纪的人打架。”</p>
+<p>“他先动的手。”</p>
+<p>孩子坐在小桌子旁，两只手捧着剩下的那块糕点。</p>
+<p>“给爸爸的。”</p>
+<p>“对，给爸爸的。”</p>
+<p>女人拿来一只盘子，倒扣在糕点上面。</p>
+<p>第一滴雨落下来的时候，马库斯正准备回家。</p>
+<p>临走前，又望了一眼院门外面。</p>
+<p>街道尽头，停着几辆下午才到的货车。</p>
+<p>车上没有货物。</p>
+<p>赶车的人也不知道去了哪里。</p>
+<p>“夫人。”</p>
+<p>“嗯？”</p>
+<p>“晚上记得把门关好。”</p>
+<p>女人顺着他的目光往外看了看。</p>
+<p>“知道了。”</p></article><a class="back" href="#is-plainmenu">回到目录</a>
+<article class="text" id="island-ch-10"><p class="interlude">雨夜</p><h2 class="chapterTitle">第十章</h2><p>雨下得很大。</p>
+<p>屋檐下摆着的几个陶罐，很快就满了。</p>
+<p>女人披上外套，把其中两个搬进厨房，又换了两个空的出来。</p>
+<p>孩子跟在后面。</p>
+<p>“你进去。”</p>
+<p>孩子回了屋。</p>
+<p>等她再出来，孩子又站在门口。</p>
+<p>“进去，外面冷。”</p>
+<p>孩子往后退了两步。</p>
+<p>女人有些好笑。</p>
+<p>“好吧，你就站在那里。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>马库斯家里来了客人。</p>
+<p>三个男人，衣服湿了大半。其中一个脱下外套，拧了拧下摆上的水。</p>
+<p>“真是场好雨。”</p>
+<p>马库斯站在门边，没请他们进去。</p>
+<p>“找谁？”</p>
+<p>“请问，隔壁住的是不是镇上的一位牧师？”</p>
+<p>“是。”</p>
+<p>“他在家吗？”</p>
+<p>“不在。”</p>
+<p>“什么时候回来？”</p>
+<p>“我怎么知道？”</p>
+<p>男人笑了笑。</p>
+<p>“听说你们是很好的朋友。”</p>
+<p>马库斯也笑了起来。</p>
+<p>“那你一定是听错了。他这个人可不大喜欢交朋友。”</p>
+<p>院子外面又来了两个人。</p>
+<p>马库斯往他们身后望去。</p>
+<p>雨水沿着街道往下流，几辆空货车停在原来的位置上。</p>
+<p>“要不进来坐坐？”</p>
+<p>老兵让开了门。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>街对面的果铺刚刚关门。</p>
+<p>老板把最后一扇木板装上去，正准备招呼妻子上楼，听见外面传来一声很大的响动。</p>
+<p>紧接着，隔壁的一面墙塌了下来。</p>
+<p>一个男人连同半扇门，一起摔在街道中央。</p>
+<p>果铺老板张着嘴看了半天。</p>
+<p>从那片倒塌的墙后面，走出来一个只穿着衬衣的老人。</p>
+<p>“还看什么？回屋去！”</p>
+<p>“马库斯？”</p>
+<p>“叫你回屋去！”</p>
+<p>街道另一头响起了枪声。</p>
+<p>果铺老板连滚带爬地进了屋。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>母亲听见了。</p>
+<p>第一声响动的时候，孩子还站在门口。</p>
+<p>她连忙把孩子拉进来，关上门。</p>
+<p>又是一声。</p>
+<p>桌上的碗掉在地上，碎成了几片。</p>
+<p>孩子低头去看。</p>
+<p>女人一把将他抱了起来。</p>
+<p>“马库斯先生？”</p>
+<p>没人回答。</p>
+<p>院门外传来很急的脚步声。</p>
+<p>“牧师夫人，开门！”</p>
+<p>女人刚走了两步，又停了下来。</p>
+<p>“谁？”</p>
+<p>“我们是教会的人。外面出了些事情，请您跟我们走一趟。”</p>
+<p>女人低头看着怀里的孩子。</p>
+<p>“神父长呢？”</p>
+<p>门外的人没有马上回答。</p>
+<p>远处传来一阵响动。</p>
+<p>母亲抱紧了孩子，赤着脚退回内室。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>小镇北边，一家人的卧室里。</p>
+<p>牧师坐在床前，一只手握着老人的手。</p>
+<p>老人的几个儿子跪在旁边，跟着牧师低声祈祷。</p>
+<p>呼吸越来越轻了。</p>
+<p>牧师把最后一段祷词念完，轻轻合上书。</p>
+<p>窗外突然亮了起来。</p>
+<p>房间里几个人都抬起了头。</p>
+<p>一道红色的光从镇子的另一头升起，穿过雨幕，在半空中停留了片刻。</p>
+<p>男人站起身，走到窗前。</p>
+<p>“牧师先生？”</p>
+<p>“他还有多久开始喘不过气的？”</p>
+<p>“从下午开始……”</p>
+<p>男人回头看了一眼床上的老人。</p>
+<p>“去请神父长。”</p>
+<p>“您要去哪儿？”</p>
+<p>“我家里出了点事。”</p>
+<p>门外的雨已经积到了台阶上。</p>
+<p>男人走了几步，忽然停下。</p>
+<p>街角站着一个人。</p>
+<p>再远一些，还有两个。</p>
+<p>那几个人都在看他。</p>
+<p>牧师把手里的经书放回门边的窗台上。</p>
+<p>“把门关上。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>马库斯已经到了隔壁。</p>
+<p>院子里躺着几个人，有两个还在动。</p>
+<p>老兵推了推内室的门。</p>
+<p>“夫人，是我。”</p>
+<p>里面传来东西挪动的声音。</p>
+<p>门开了。</p>
+<p>女人怀里抱着孩子，脸色白得吓人。</p>
+<p>“我丈夫呢？”</p>
+<p>“应该已经往回赶了。”</p>
+<p>“外面是什么人？”</p>
+<p>“还不知道。”</p>
+<p>马库斯往外看了一眼，又走进屋。</p>
+<p>“鞋子呢？”</p>
+<p>女人低头看了看自己的脚。</p>
+<p>“我……”</p>
+<p>“算了。”</p>
+<p>老兵从床边拿了一双鞋，放到女人面前。</p>
+<p>“穿上。给孩子也穿上。”</p>
+<p>女人蹲下身子，试了几次，鞋子都没能套进去。</p>
+<p>马库斯接过孩子。</p>
+<p>“我来。”</p>
+<p>孩子很安静地坐在老兵腿上，抬起一只脚。</p>
+<p>穿好了一只，又抬起另一只。</p>
+<p>“叔叔。”</p>
+<p>“嗯。”</p>
+<p>“下雨了。”</p>
+<p>“我知道。”</p>
+<p>门外又传来了说话声。</p>
+<p>马库斯把孩子抱了起来。</p>
+<p>“走。”</p></article><a class="back" href="#is-plainmenu">回到目录</a>
+<article class="text" id="island-ch-11"><h2 class="chapterTitle">第十一章</h2><p>牧师家的后院连着一片晒果子的空地。</p>
+<p>平日里，各家把采回来的野果摆在这里晾晒。到了秋天，地上铺得满满当当，连个落脚的地方都不好找。</p>
+<p>今天下午，见天色不好，果子都收进了棚子。</p>
+<p>空地上只剩下一排排木架。</p>
+<p>马库斯抱着孩子，女人跟在后面。</p>
+<p>雨下得太大，鞋子里灌满了水。刚走出去没多远，女人就跌了一跤。</p>
+<p>老兵回头把她拉了起来。</p>
+<p>“还能走吗？”</p>
+<p>女人点点头。</p>
+<p>棚子另一头，有人提着灯赶了过来。</p>
+<p>“马库斯！”</p>
+<p>是六年前穿着拖鞋赶来帮忙的那个男人。</p>
+<p>这回倒是穿好了鞋。</p>
+<p>“你家里怎么回事？”</p>
+<p>“先帮我照看他们。”</p>
+<p>马库斯把孩子交了过去。</p>
+<p>“去教堂，找到神父长。”</p>
+<p>“教堂那边也有人。”</p>
+<p>老兵停了一下。</p>
+<p>“多少？”</p>
+<p>“不知道。西边两条街已经过不去了。刚才有人来找过我，问我认不认识你。”</p>
+<p>男人抹了一把脸上的雨水。</p>
+<p>“你又得罪谁了？”</p>
+<p>马库斯望向牧师夫人。</p>
+<p>女人正低头整理孩子的外套。</p>
+<p>“不知道。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>牧师回到街口时，果铺已经烧了起来。</p>
+<p>雨水浇在屋顶上，冒出一片白烟。</p>
+<p>一个女人坐在泥水里，抱着受伤的丈夫，见到牧师，急忙叫住了他。</p>
+<p>“牧师先生！牧师先生！”</p>
+<p>男人蹲下来，看了看果铺老板的伤。</p>
+<p>“他家里还有人吗？”</p>
+<p>“两个孩子都出来了。”</p>
+<p>“看见我妻子了吗？”</p>
+<p>“马库斯先生过去了。刚刚还在……”</p>
+<p>女人朝那片倒塌的墙看去。</p>
+<p>男人已经进了院子。</p>
+<p>厨房的门开着。</p>
+<p>几个装满雨水的陶罐倒在地上，灶台上放着一只倒扣的盘子。</p>
+<p>内室没人。</p>
+<p>床边少了孩子的鞋子。</p>
+<p>牧师走到后院，伸手摸了一下门框上的血。</p>
+<p>身后有了动静。</p>
+<p>一个陌生人从厨房里走了出来。</p>
+<p>看清对方的脸，男人皱起了眉头。</p>
+<p>“我们见过？”</p>
+<p>那人没回答。</p>
+<p>“六年前，你也来过？”</p>
+<p>仍旧没有回答。</p>
+<p>外面传来几声呼喊。那人往院门的方向望了一眼。</p>
+<p>牧师慢慢站起身。</p>
+<p>“你们还有多少人？”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>晒果场上，两个老人还在跟几个人纠缠。</p>
+<p>最先赶来的那一批人，已经很少有能站着的了。</p>
+<p>马库斯喘了几口气。</p>
+<p>“还能走吗？”</p>
+<p>“你刚才已经问过一遍了。”</p>
+<p>“我问的是你的腿。”</p>
+<p>男人低头看了看。</p>
+<p>“恐怕不行了。”</p>
+<p>马库斯伸出手去扶。</p>
+<p>“别管我了。你看看那边。”</p>
+<p>空地尽头，牧师夫人正抱着孩子，跌跌撞撞地往前跑。</p>
+<p>有几个人追了过去。</p>
+<p>其中两个从他们身边经过，甚至连看都没看这两个老人一眼。</p>
+<p>马库斯脸上的笑意没了。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>女人已经跑不动了。</p>
+<p>孩子六岁了，平日里抱上一小会儿，胳膊就会发酸。</p>
+<p>刚才跌了几跤，膝盖疼得厉害。</p>
+<p>“自己走一会儿，好吗？”</p>
+<p>她把孩子放在地上，拉着那只小手。</p>
+<p>“跟着妈妈，快一点。”</p>
+<p>孩子跟着走了几步。</p>
+<p>“再快一点。”</p>
+<p>母亲越走越快。</p>
+<p>孩子被拖得踉跄了一下，摔在泥里。</p>
+<p>女人赶紧把他扶起来。</p>
+<p>“对不起，对不起……”</p>
+<p>抱回怀里，接着往前跑。</p>
+<p>前面是果铺用来存放果干的仓房。</p>
+<p>女人推开门，躲了进去。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>屋子里很黑。</p>
+<p>她把孩子放在一只空筐旁，自己跪在地上，双手交握。</p>
+<p>“伟大的诸位，愿我的灵魂……”</p>
+<p>声音抖得厉害。</p>
+<p>平日里念过无数遍的祷词，念到一半，怎么也想不起来下一句。</p>
+<p>女人闭上眼睛。</p>
+<p>重新念了一遍。</p>
+<p>孩子见母亲跪着，也学着跪了下来。</p>
+<p>外面的脚步声越来越近。</p>
+<p>女人睁开眼，望着面前的孩子。</p>
+<p>伸手摸了摸他的脸。</p>
+<p>“我一直都照您说的做。”</p>
+<p>雨水顺着头发流到嘴边。</p>
+<p>“我谁也没告诉。”</p>
+<p>她把孩子搂进怀里。</p>
+<p>“连他爸爸也没告诉。”</p>
+<p>有人在外面喊话。</p>
+<p>女人抬起头，望着屋顶。</p>
+<p>“您答应过我的。”</p>
+<p>等了一会儿。</p>
+<p>雨水从屋顶的一处破洞里滴下来，落在身旁的空筐上。</p>
+<p>“您答应过我的呀……”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>马库斯追到仓房外面的时候，牧师也到了。</p>
+<p>两个人从不同的方向赶来。</p>
+<p>看见对方，都停了一下。</p>
+<p>“他们呢？”</p>
+<p>“进去了。”</p>
+<p>牧师往仓房走了几步。</p>
+<p>“西边还有多少人？”</p>
+<p>“半条街都是。你那边呢？”</p>
+<p>“北边有人在等我。”</p>
+<p>马库斯看着他。</p>
+<p>“你究竟干过些什么？”</p>
+<p>男人没有回答。</p>
+<p>从衣服口袋里摸出一块手帕，擦了擦脸上的水。</p>
+<p>手帕很快就红了。</p>
+<p>“他们没有追你？”</p>
+<p>“开始的时候有。”</p>
+<p>“后来呢？”</p>
+<p>马库斯转头看向仓房。</p>
+<p>男人手里的动作停了下来。</p>
+<p>仓房里传出一声女人的尖叫。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>母亲把孩子塞进了两只大筐之间。</p>
+<p>上面盖着一块平时用来遮雨的厚布。</p>
+<p>“待在这里。”</p>
+<p>孩子望着母亲。</p>
+<p>“不要出来。”</p>
+<p>“不要出来。”</p>
+<p>“也不要说话。”</p>
+<p>孩子闭上嘴。</p>
+<p>女人伸手把垂下来的布角又往下拉了拉。</p>
+<p>起身的时候，腿已经有些不听使唤。</p>
+<p>她扶着旁边的木架站了起来，朝门口走去。</p>
+<p>“求求您……”</p>
+<p>嘴里还在小声地念着。</p>
+<p>门开了。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>男人冲进仓房时，先看见妻子的一只鞋。</p>
+<p>再往前走了几步。</p>
+<p>妻子侧躺在地上。</p>
+<p>旁边的木架倒了一半，散落的果干浸在从门口流进来的雨水里。</p>
+<p>男人蹲下来，把女人的身体翻了过来。</p>
+<p>“喂。”</p>
+<p>拨开贴在脸上的头发。</p>
+<p>“听得见吗？”</p>
+<p>伸手摸了摸颈侧。</p>
+<p>又摸了一次。</p>
+<p>马库斯从外面走了进来。</p>
+<p>“孩子呢？”</p>
+<p>男人仍旧蹲在那里。</p>
+<p>马库斯走近了些，看清地上的女人，慢慢停下脚步。</p>
+<p>“安德烈。”</p>
+<p>男人抬起头。</p>
+<p>下颌咬得很紧，额角的青筋一下一下地跳着。</p>
+<p>“外面还有人吗？”</p>
+<p>“有。”</p>
+<p>“帮我看一会儿。”</p>
+<p>马库斯转身出去了。</p>
+<p>男人把妻子放平，弯下腰，捡起掉在旁边的那只鞋。</p>
+<p>试着给她穿回去。</p>
+<p>手抖得厉害。</p>
+<p>穿了两次，才穿好。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>“出来。”</p>
+<p>仓房里没有声音。</p>
+<p>男人站起身，往里面走去。</p>
+<p>“是爸爸，出来。”</p>
+<p>挪开一只空筐，又掀起一块布。</p>
+<p>没有。</p>
+<p>“听见没有？”</p>
+<p>声音大了一些。</p>
+<p>走到最里面的时候，脚下踩到了什么东西。</p>
+<p>一小截湿透的衣角。</p>
+<p>男人蹲下来，掀开厚布。</p>
+<p>孩子好好地坐在两只筐之间。</p>
+<p>两只手放在膝盖上。</p>
+<p>看见父亲，抬起了头。</p>
+<p>“妈妈叫我不要说话。”</p></article><a class="back" href="#is-plainmenu">回到目录</a>
+<article class="text" id="island-ch-12"><h2 class="chapterTitle">第十二章</h2><p>父亲把孩子抱了出来。</p>
+<p>孩子的头发湿透了，脸上沾着泥。膝盖上有几处擦伤，除此之外，看不出别的伤口。</p>
+<p>“哪里疼？”</p>
+<p>孩子指了指膝盖。</p>
+<p>“还有呢？”</p>
+<p>孩子又指了指膝盖。</p>
+<p>父亲伸手在那条小腿上摸了一遍。</p>
+<p>“能走吗？”</p>
+<p>“能走。”</p>
+<p>门外传来一声很响的撞击。</p>
+<p>马库斯退进仓房，扶着门框站稳。</p>
+<p>“得走了。”</p>
+<p>牧师抱起孩子，走了过去。</p>
+<p>“神父长呢？”</p>
+<p>“还没见着。”</p>
+<p>“镇子外面呢？”</p>
+<p>“东边还能走。过了旧果园，有条路通往渡口。”</p>
+<p>“那边有人吗？”</p>
+<p>“刚才没有。”</p>
+<p>“刚才是多久以前？”</p>
+<p>马库斯看了一眼怀表。</p>
+<p>表面已经碎了。</p>
+<p>“说不好。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>从仓房往东，要经过一片很老的果园。</p>
+<p>果树长得很矮，枝叶一直垂到地面。往年收获的时候，孩子们喜欢钻进去捡那些掉下来的果子。</p>
+<p>这一路，父亲抱着孩子，马库斯走在前面。</p>
+<p>三个人走得很快。</p>
+<p>身后偶尔传来几声枪响，渐渐地，已经听不见镇上的动静了。</p>
+<p>孩子的下巴搭在父亲肩上。</p>
+<p>从这里望过去，可以看见很远的地方。</p>
+<p>镇上的灯还亮着。</p>
+<p>果园尽头有几间废弃的屋子。</p>
+<p>走到那里，马库斯停了下来。</p>
+<p>“歇一会儿。”</p>
+<p>牧师把孩子放下。</p>
+<p>老兵靠着墙坐下，低头解开衬衣。</p>
+<p>衣服底下的伤口比先前看到的还要多。</p>
+<p>男人看了一眼。</p>
+<p>“什么时候伤的？”</p>
+<p>“有几个是刚才，有几个早些时候。”</p>
+<p>“还能走多远？”</p>
+<p>“你要去哪儿？”</p>
+<p>“旧渡口。”</p>
+<p>马库斯点点头。</p>
+<p>“那还行。”</p>
+<p>两人正说着，孩子突然站了起来。</p>
+<p>“妈妈。”</p>
+<p>男人顺着孩子的目光望过去。</p>
+<p>果园的小路上，有几个人影。</p>
+<p>其中一个穿着浅色的长衣。</p>
+<p>远远看去，倒有些像他母亲。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>马库斯站起身。</p>
+<p>“怎么还有这么多？”</p>
+<p>男人看了一会儿。</p>
+<p>“是另外一批。”</p>
+<p>“你认识？”</p>
+<p>“衣服不一样。刚才那一批人里，有几个以前在花海做事。”</p>
+<p>“赏金猎人？”</p>
+<p>“嗯。”</p>
+<p>“现在这些呢？”</p>
+<p>男人摇了摇头。</p>
+<p>远处那几个人已经散开了。</p>
+<p>其中一个弯下腰，似乎在同什么人说话。</p>
+<p>父亲把孩子拉到身边。</p>
+<p>“你带着他走。”</p>
+<p>“你呢？”</p>
+<p>“我还有点事情要弄清楚。”</p>
+<p>马库斯没有接话。</p>
+<p>男人看着越来越近的几个人，伸手抹了一下额头。</p>
+<p>“他们从北边跟了我两条街。到了镇上，见了我就走。”</p>
+<p>“我知道。”</p>
+<p>“刚才在仓房里，有个人明明已经看见我了。”</p>
+<p>马库斯望着他。</p>
+<p>“他在翻那些筐。”</p>
+<p>男人低头看了看儿子。</p>
+<p>孩子正用手去抠裤子上干掉的一小块泥。</p>
+<p>“带他走。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>雨小了一些。</p>
+<p>父亲在孩子面前蹲下来。</p>
+<p>“听爸爸说。”</p>
+<p>孩子抬头。</p>
+<p>“到了旧渡口，沿着大路往前走，有一家挂着红色船帆的酒馆。记得吗？”</p>
+<p>“红色。”</p>
+<p>“酒馆。”</p>
+<p>“酒馆。”</p>
+<p>“进去找一个叫霍恩的人。你叫他霍恩叔叔，告诉他，你是安德烈的儿子。”</p>
+<p>孩子看着父亲。</p>
+<p>“你叫什么名字？”</p>
+<p>孩子说了自己的名字。</p>
+<p>“爸爸叫什么？”</p>
+<p>孩子没有回答。</p>
+<p>“安德烈。”</p>
+<p>“安德烈。”</p>
+<p>“去找谁？”</p>
+<p>“安德烈。”</p>
+<p>男人闭了闭眼睛。</p>
+<p>马库斯蹲了下来。</p>
+<p>“你一次跟他说一件事。”</p>
+<p>“我知道。”</p>
+<p>男人从口袋里摸了摸。</p>
+<p>没有纸。</p>
+<p>又摸了摸外套里面，终于找到一本随身带着的小册子。前面几页已经湿透了，撕下后面一页，在腿上垫着，写了几个字。</p>
+<p>笔尖划破了纸。</p>
+<p>换了一页。</p>
+<p>写完，把纸折好，放进孩子贴身的衣服里。</p>
+<p>“这是什么？”</p>
+<p>“纸。”</p>
+<p>“到了酒馆，给谁？”</p>
+<p>孩子低下头。</p>
+<p>父亲把那张纸拿出来，又给他看了一遍。</p>
+<p>“霍恩叔叔。”</p>
+<p>“霍恩叔叔。”</p>
+<p>“再说一遍。”</p>
+<p>“霍恩叔叔。”</p>
+<p>男人把纸重新放好。</p>
+<p>“他能找到吗？”</p>
+<p>这一次，问的是马库斯。</p>
+<p>老兵看着孩子。</p>
+<p>没有马上回答。</p>
+<p>“我送他过去。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>果园里的人已经到了近前。</p>
+<p>最前面的一个站在雨里，看了看两个男人，又看了看中间的孩子。</p>
+<p>“安德烈先生。”</p>
+<p>牧师站起身。</p>
+<p>“你认识我？”</p>
+<p>“听说过您。”</p>
+<p>“谁让你们来的？”</p>
+<p>那人没有回答。</p>
+<p>“花海的事？”</p>
+<p>还是没有回答。</p>
+<p>男人往前走了一步。</p>
+<p>“你们要什么？”</p>
+<p>那人的目光越过了他。</p>
+<p>马库斯已经抱起孩子，往屋子后面走去。</p>
+<p>几个人立刻跟了过去。</p>
+<p>父亲伸手抓住了最先经过自己的那个人。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>孩子趴在马库斯肩上。</p>
+<p>老兵跑得很快，颠得他有些难受。</p>
+<p>从肩膀上望过去，还能看见父亲。</p>
+<p>有好几个人围着他。</p>
+<p>父亲倒了下去，很快又站了起来。</p>
+<p>马库斯拐过一排果树。</p>
+<p>看不见了。</p>
+<p>“爸爸。”</p>
+<p>“嗯。”</p>
+<p>“爸爸在后面。”</p>
+<p>“我知道。”</p>
+<p>老人喘得越来越厉害。</p>
+<p>到了果园边缘，前面又出现了两个人。</p>
+<p>马库斯把孩子放到地上。</p>
+<p>“在这里等叔叔。”</p>
+<p>孩子站在原地。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>很多年以后，那个雨夜里有许多事情，孩子都记不大清楚了。</p>
+<p>唯独记得父亲最后一次从果园里走出来的样子。</p>
+<p>那时候，马库斯刚刚把他重新抱起来。</p>
+<p>父亲的外套已经不见了，身上的白衬衣几乎全是红色的。</p>
+<p>从前在教堂里，父亲总把那件衬衣穿得很整齐，最上面的一颗扣子也要扣好。</p>
+<p>那天却敞着领口。</p>
+<p>男人走了几步，扶住一棵果树。</p>
+<p>望着他们的方向。</p>
+<p>马库斯也看见了。</p>
+<p>“安德烈！”</p>
+<p>男人抬起一只手，往前挥了挥。</p>
+<p>老兵站了一会儿。</p>
+<p>又是一阵枪响。</p>
+<p>父亲慢慢从树旁滑了下去。</p>
+<p>这一次，很久都没能站起来。</p>
+</article>
+<article class="text" id="island-ch-13"><h2 class="chapterTitle">第十三章</h2><p>从果园到旧渡口，有一段很长的山路。</p>
+<p>那条路，马库斯年轻的时候常走。</p>
+<p>过去附近还有几个很大的聚落，来往的商人很多。后来河道改了方向，大船渐渐不再从这里经过。除了偶尔运送些东西的小船，已经很少有人来。</p>
+<p>路边有几间供人歇脚的石屋。</p>
+<p>再往前，才是通往荒野的那条大路。</p>
+<p>老兵抱着孩子走了一段，实在走不动了，便让孩子自己走。</p>
+<p>“牵着叔叔。”</p>
+<p>孩子伸出手。</p>
+<p>两个人在泥泞的路上慢慢往前走。</p>
+<p>走了很久，孩子突然停下。</p>
+<p>“怎么了？”</p>
+<p>“鞋子。”</p>
+<p>马库斯低头。</p>
+<p>一只鞋不见了。</p>
+<p>回头找了找，落在后面好远的地方。</p>
+<p>“算了，叔叔抱你。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>快到旧渡口时，后面又有人追上来了。</p>
+<p>马库斯发现他们的时候，已经能看见前面石屋的屋顶。</p>
+<p>一共三个人。</p>
+<p>有一个走起路来有些跛。</p>
+<p>老兵把孩子放进路边一间存放货物的小屋里。</p>
+<p>“你在这里坐一会儿。”</p>
+<p>孩子乖乖坐下。</p>
+<p>“叔叔很快回来。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>雨又大了起来。</p>
+<p>小屋里没有灯，只有一扇很小的窗户。</p>
+<p>孩子坐在地上，听见外面有人说话。</p>
+<p>后来有人骂了几句。</p>
+<p>再后来，屋子震了一下，墙上落下许多细碎的灰尘。</p>
+<p>孩子伸手拍了拍自己的头发。</p>
+<p>不知道过了多久，门又开了。</p>
+<p>马库斯站在门口。</p>
+<p>“还在呢？”</p>
+<p>孩子点点头。</p>
+<p>老人笑了起来。</p>
+<p>“真乖。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>最后一段路，马库斯走得很慢。</p>
+<p>天已经有些亮了。</p>
+<p>山谷里积起了很深的雾，隔着雾，可以隐约看见远处渡口那些废弃的船坞。</p>
+<p>再往远些，有几间还住着人的房子。</p>
+<p>马库斯在一间供旅人休息的石屋里坐了下来。</p>
+<p>这里已经离开了小镇的辖地。</p>
+<p>屋子里有一张石床，几块干净的草垫，还有前一个旅人留下来的半罐水。</p>
+<p>老兵把孩子抱上石床，脱下自己的外套，给他裹好。</p>
+<p>“冷不冷？”</p>
+<p>孩子点点头。</p>
+<p>马库斯把水递了过去。</p>
+<p>孩子喝了一口。</p>
+<p>“谢谢叔叔。”</p>
+<p>“别客气。”</p>
+<p>老人往窗外看了很久。</p>
+<p>山路上已经没有人了。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>“还记得爸爸跟你说了些什么吗？”</p>
+<p>孩子望着他。</p>
+<p>“要去哪里？”</p>
+<p>“酒馆。”</p>
+<p>“找谁？”</p>
+<p>“霍恩叔叔。”</p>
+<p>“好。”</p>
+<p>马库斯笑了一下。</p>
+<p>“真聪明。”</p>
+<p>他站起来，走到门口。</p>
+<p>从这个地方，沿着路一直往前走，经过两个小聚落，就能到那家酒馆。平常人走上一个上午，也就到了。</p>
+<p>老兵望着那条路。</p>
+<p>走出去几步，又折了回来。</p>
+<p>“来，叔叔带你走。”</p>
+<p>孩子从床上下来。</p>
+<p>马库斯弯下腰，想把他抱起来。</p>
+<p>试了一次。</p>
+<p>没能站直。</p>
+<p>又试了一次。</p>
+<p>两个人一起跌坐在地上。</p>
+<p>孩子还以为要坐下来休息，又把手放回膝盖上。</p>
+<p>老兵靠着石床，喘了好久。</p>
+<p>“你说你……”</p>
+<p>伸手摸了摸孩子的脑袋。</p>
+<p>“家门口停一辆车，你都不知道怎么回来。”</p>
+<p>孩子看着他。</p>
+<p>“这么远的路，你可怎么走啊。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>天渐渐亮了。</p>
+<p>马库斯让孩子把那张纸拿出来看了一遍。</p>
+<p>上面的字还算清楚。</p>
+<p>又让他背了几遍酒馆的名字和霍恩的名字。</p>
+<p>孩子每一次都答对了。</p>
+<p>“叔叔睡一会儿。”</p>
+<p>马库斯把自己的外套往孩子身上拉了拉。</p>
+<p>“等天亮了，你就去找霍恩叔叔，知道了吗？”</p>
+<p>“知道了。”</p>
+<p>“要是找不到……”</p>
+<p>老兵想了很久。</p>
+<p>“算了，你一定找得到。”</p>
+<p>孩子点点头。</p>
+<p>马库斯闭上了眼睛。</p>
+<p>过了一会儿，又睁开。</p>
+<p>“你知道叔叔叫什么名字吗？”</p>
+<p>“马库斯叔叔。”</p>
+<p>老兵笑了。</p>
+<p>“嗯。”</p></article><a class="back" href="#is-plainmenu">回到目录</a>
+<article class="text" id="island-ch-14"><h2 class="chapterTitle">第十四章</h2><p>孩子在石屋里坐了很久。</p>
+<p>天已经亮了。</p>
+<p>马库斯叔叔还在睡觉。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>外面的雨停了。</p>
+<p>屋檐上偶尔滴下一些积水，落在门口的石头上。</p>
+<p>孩子有些饿。</p>
+<p>他把手伸进衣服口袋，摸到半块已经泡软的果糕。</p>
+<p>昨天，厨师家的小姑娘偷偷塞给他的。</p>
+<p>吃了一口。</p>
+<p>不好吃。</p>
+<p>又吃了一口。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>最先想起来的是母亲的鞋子。</p>
+<p>一只鞋躺在仓房的门口。</p>
+<p>父亲捡起那只鞋，蹲在地上，试了好几次，才给母亲穿好。</p>
+<p>孩子坐在两只筐之间。</p>
+<p>隔着厚布下面的缝隙，看得很清楚。</p>
+<p>母亲的脚一直没有动。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>石屋里有些冷。</p>
+<p>孩子把马库斯的外套往身上裹了裹。</p>
+<p>母亲的鞋子又出现了。</p>
+<p>这一次，还想起了母亲的脸。</p>
+<p>那张脸贴在地上，头发散了一地。父亲用手把头发拨开，叫了她两声。</p>
+<p>母亲没有回答。</p>
+<p>孩子记得母亲平时睡觉的样子。</p>
+<p>跟昨天有些不一样。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>他觉得有些热。</p>
+<p>脱掉了外套，还是热。</p>
+<p>脸上、脖子上，手上，渐渐地全身都热了起来。</p>
+<p>他走到门口，想去外面坐一会儿。</p>
+<p>刚站起来，便一头栽在地上。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>又回到了仓房。</p>
+<p>母亲把他塞进两只大筐之间。</p>
+<p>“待在这里。”</p>
+<p>“不要出来。”</p>
+<p>一块厚布落了下来。</p>
+<p>他看见母亲的脚从面前走过。</p>
+<p>听见母亲在说话。</p>
+<p>“您答应过我的。”</p>
+<p>过了一会儿，那只鞋掉了下来。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>孩子醒了。</p>
+<p>躺在石屋的地上，大口大口地喘着气。</p>
+<p>胸口跳得很厉害。</p>
+<p>他伸手按住那里。</p>
+<p>有些疼。</p>
+<p>很快，又一次失去了知觉。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>父亲站在果树旁边。</p>
+<p>白色的衬衣，敞着的领口。</p>
+<p>一只手扶着树。</p>
+<p>另一只手朝他们挥了挥。</p>
+<p>马库斯叫了一声安德烈。</p>
+<p>父亲从树旁滑了下去。</p>
+<p>孩子想回去看看。</p>
+<p>马库斯还在往前跑。</p>
+<p>“叔叔。”</p>
+<p>老兵没有听见。</p>
+<p>“叔叔，爸爸还在那里。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>再次醒来的时候，外面已经暗了下来。</p>
+<p>孩子躺在地上，脸下面湿了一大片。</p>
+<p>他伸手摸了摸自己的脸。</p>
+<p>又摸了摸眼睛。</p>
+<p>坐起来的时候，眼泪还是不断地往下掉。</p>
+<p>“妈妈。”</p>
+<p>石屋里没有人回答。</p>
+<p>“妈妈……”</p>
+<p>孩子站了起来，走到门口。</p>
+<p>外面是一条很长的山路。</p>
+<p>他不知道家在哪一个方向。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>马库斯仍旧靠在石床边上。</p>
+<p>孩子走过去，在旁边蹲了下来。</p>
+<p>“叔叔。”</p>
+<p>声音很小。</p>
+<p>他伸出手，想推推马库斯的肩膀。</p>
+<p>手伸到一半，又收了回来。</p>
+<p>坐在旁边等了一会儿。</p>
+<p>老兵的头垂着，胸口没有起伏。</p>
+<p>孩子俯下身子，凑到马库斯鼻子下面。</p>
+<p>很久。</p>
+<p>又摸了摸老兵的手。</p>
+<p>“叔叔？”</p>
+<p>这一次，声音大了很多。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>石屋里传出小孩的哭声。</p>
+<p>起初还是很小的，后来越哭越厉害，哭得喘不上气来。</p>
+<p>孩子趴在马库斯腿上，两只手紧紧抓着老兵的衣服。</p>
+<p>从前摔疼了，母亲总会把他抱起来，拍拍他的背。</p>
+<p>有时候是马库斯。</p>
+<p>哭了很久。</p>
+<p>始终没有人来抱他。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>第二天早晨，孩子醒来的时候，头还很疼。</p>
+<p>身上已经没有那么烫了。</p>
+<p>窗户外面有只很小的动物，正在吃昨天掉在地上的果糕。</p>
+<p>见他坐起来，便跑了出去。</p>
+<p>孩子走到水罐旁，把剩下的水喝了一些。</p>
+<p>又倒了一点在手上，洗了洗脸。</p>
+<p>马库斯还坐在那里。</p>
+<p>孩子把外套拿了起来，盖在老人身上。</p>
+<p>外套很大，垂在地上的一角已经被泥水弄脏了。</p>
+<p>他蹲下来，把那一角折了上去。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>临出门的时候，孩子想起了一件事。</p>
+<p>从衣服里面摸出那张纸。</p>
+<p>上面有几个认识的字。</p>
+<p>有一个是父亲在教堂里教过的。</p>
+<p>他把纸翻过来，又翻了回去。</p>
+<p>“霍恩叔叔。”</p>
+<p>小声念了一遍。</p>
+<p>“红色的船帆。”</p>
+<p>又念了一遍。</p>
+<p>走到门口，回头看了看马库斯。</p>
+<p>“叔叔，我走了。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>山路上有一棵被雨水冲倒的树。</p>
+<p>树干横在路中间。</p>
+<p>孩子走到树前，停了下来。</p>
+<p>抬头看了看。</p>
+<p>又往旁边看了看。</p>
+<p>旁边有一小块空地，长了许多湿漉漉的草。</p>
+<p>从那里绕了过去。</p></article><a class="back" href="#is-plainmenu">回到目录</a>
+<article class="text" id="island-ch-15"><h2 class="chapterTitle">第十五章</h2><p>旧渡口比孩子想象中的要大得多。</p>
+<p>沿着大路往前走，先是几间零零散散的屋子。后来，房子渐渐多了起来，路上也有了不少行人。</p>
+<p>几个男人坐在路边，衣服破破烂烂。</p>
+<p>其中一个躺在地上，枕着自己的鞋子，睡得正香。</p>
+<p>孩子走到他们面前。</p>
+<p>“请问……”</p>
+<p>没人搭理他。</p>
+<p>“请问，有一间挂着红色船帆的酒馆，您知道在哪里吗？”</p>
+<p>一个男人抬起眼睛。</p>
+<p>伸手往前指了指。</p>
+<p>“谢谢。”</p>
+<p>孩子往前走了几步，又跑了回来。</p>
+<p>男人有些不耐烦。</p>
+<p>“又怎么了？”</p>
+<p>“您说的是哪一个方向？”</p>
+<p>“就顺着这条路，一直走。看见那条破船没有？从那里过去，左边。”</p>
+<p>孩子顺着他指的地方，认真看了一遍。</p>
+<p>“谢谢您。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>酒馆门口挂着一张很旧的船帆。</p>
+<p>颜色已经褪得厉害，有些地方发白，边缘还破了好几个洞。</p>
+<p>孩子在门口站了一会儿。</p>
+<p>从衣服里拿出那张纸，确认还在，又收了回去。</p>
+<p>推开门。</p>
+<p>一股很重的酒味迎面扑来。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>里面比外面还要吵闹。</p>
+<p>有人趴在桌子上睡觉，有人抱着酒瓶，嘴里不知道在骂些什么。靠近柜台的几个男人正在争论一笔钱的分配，声音一个比一个大。</p>
+<p>地上到处都是果核和酒水。</p>
+<p>一个男人从旁边走过，差点把孩子撞倒。</p>
+<p>“对不起。”</p>
+<p>男人没听见。</p>
+<p>孩子往旁边让了让，又碰到了另一个人的腿。</p>
+<p>“对不起。”</p>
+<p>“哪来的小东西？”</p>
+<p>“对不起。”</p>
+<p>好不容易挤到柜台前面，才发现柜台比自己还高。</p>
+<p>孩子踮起脚。</p>
+<p>“先生。”</p>
+<p>酒馆老板正在给人倒酒。</p>
+<p>“先生。”</p>
+<p>老板低下头。</p>
+<p>找了一圈，才看见柜台下面那颗小脑袋。</p>
+<p>“干什么？”</p>
+<p>“请问，您认识霍恩叔叔吗？”</p>
+<p>“谁？”</p>
+<p>“霍恩叔叔。”</p>
+<p>老板皱着眉头，把孩子从头到脚打量了一遍。</p>
+<p>衣服上全是泥。</p>
+<p>一只脚穿着鞋，另一只光着。</p>
+<p>头发乱糟糟的，脸上还有没擦干净的泪痕。</p>
+<p>“找他干什么？”</p>
+<p>“我爸爸让我来找他。”</p>
+<p>“你爸爸又是谁？”</p>
+<p>“安德烈。”</p>
+<p>老板叹了口气。</p>
+<p>抬手往窗边的角落里一指。</p>
+<p>“那个。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>窗边的桌子上趴着一个男人。</p>
+<p>很高大。</p>
+<p>一条腿伸到了旁边的过道上，另一条腿搭在翻倒的椅子上。脸埋在胳膊里，只露出一头乱糟糟的头发。</p>
+<p>桌上摆着几个空酒瓶。</p>
+<p>孩子走近了些。</p>
+<p>胸口还有很轻微的起伏。</p>
+<p>他松了口气。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>旁边有一把空着的椅子。</p>
+<p>孩子试着把椅子拉出来，椅子腿在地上发出了一点响声。</p>
+<p>他赶紧停住。</p>
+<p>看了看男人。</p>
+<p>男人还在睡。</p>
+<p>孩子弯下身，费了些力气，把那把椅子整个抱了起来。</p>
+<p>放到桌子对面。</p>
+<p>爬上去。</p>
+<p>坐好。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>酒馆老板忙完了一阵，往窗边看了一眼。</p>
+<p>小孩还在那里。</p>
+<p>两只手放在膝盖上，眼睛闭着。</p>
+<p>“那小东西怎么回事？”</p>
+<p>酒保也往那边看了一眼。</p>
+<p>“好像在冥想。”</p>
+<p>“在我这儿？”</p>
+<p>老板摇了摇头。</p>
+</article>
+<article class="text" id="island-ch-16"><h2 class="chapterTitle">第十六章</h2><p>天色渐渐暗了下来。</p>
+<p>窗边的男人翻了个身。</p>
+<p>伸手在桌子上摸了摸，摸到一个空酒瓶，晃了两下，又放了回去。</p>
+<p>抬起头。</p>
+<p>面前坐着一个小孩。</p>
+<p>两只眼睛闭着，腰挺得笔直。</p>
+<p>男人眯起眼睛，看了好一会儿。</p>
+<p>“喂。”</p>
+<p>孩子没动。</p>
+<p>“喂！”</p>
+<p>孩子睁开眼睛。</p>
+<p>“你他妈坐在我面前干什么？”</p>
+<p>孩子吓了一跳，身子往后一缩，差点从椅子上掉下去。</p>
+<p>男人揉了揉眼睛。</p>
+<p>“谁让你坐这儿的？信不信我一脚踢死你？”</p>
+<p>“对……对不起。”</p>
+<p>孩子慌忙从椅子上下来，往后退了几步。</p>
+<p>又不敢走得太远。</p>
+<p>“请问，您是霍恩叔叔吗？”</p>
+<p>男人抬头看他。</p>
+<p>“你谁啊？”</p>
+<p>“我爸爸让我来找您。”</p>
+<p>“你爸爸是谁？”</p>
+<p>“安德烈。”</p>
+<p>男人揉眼睛的手停了下来。</p>
+<p>“哪个安德烈？”</p>
+<p>孩子想起来了。</p>
+<p>赶紧从衣服里摸出那张纸，两只手递了过去。</p>
+<p>纸已经皱得不成样子。</p>
+<p>男人接过来，摊在桌子上。</p>
+<p>借着窗外最后一点光，看了很久。</p>
+<p>又抬头看看孩子。</p>
+<p>“你是他儿子？”</p>
+<p>孩子点点头。</p>
+<p>“他都有这么大的儿子了？”</p>
+<p>男人往椅背上一靠，嘴角难得有了些笑意。</p>
+<p>“这混蛋，这么多年也不知道来看看我。”</p>
+<p>把那张纸翻过去，看了看背面。</p>
+<p>“他现在怎么样了？”</p>
+<p>“死了。”</p>
+<p>男人抬起头。</p>
+<p>“什么？”</p>
+<p>“我爸爸死了。”</p>
+<p>“你妈妈呢？”</p>
+<p>“也死了。”</p>
+<p>孩子的嘴唇慢慢瘪了下去。</p>
+<p>“马库斯叔叔也死了。”</p>
+<p>“我们家……”</p>
+<p>刚才还端端正正站着的孩子，声音忽然变了。</p>
+<p>“我们家里的人都死了。”</p>
+<p>两只手抱住自己的肩膀。</p>
+<p>一点一点地蹲了下去。</p>
+<p>最后坐在了地上。</p>
+<p>“我们家里的人都死完了……”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>霍恩有些茫然。</p>
+<p>眉头还皱着，手里捏着那张纸。</p>
+<p>低头看着面前的小孩。</p>
+<p>酒馆里依旧吵闹。</p>
+<p>经过的人往地上看了一眼，跨过去，接着做自己的事情。</p>
+<p>霍恩张了张嘴。</p>
+<p>“死了？”</p>
+<p>没人回答他。</p>
+<p>“怎么他也死了……”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>孩子哭了很久。</p>
+<p>霍恩从旁边拿了只空碗，又发现桌上的酒瓶全空了。</p>
+<p>伸手招呼酒保。</p>
+<p>“给我拿点水。”</p>
+<p>酒保有些意外。</p>
+<p>“水？”</p>
+<p>“水。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>“你在这里坐多久了？”</p>
+<p>孩子捧着碗，喝了几口。</p>
+<p>“不知道。”</p>
+<p>“什么时候来的？”</p>
+<p>“太阳还在那边。”</p>
+<p>孩子指了指窗户。</p>
+<p>霍恩顺着他指的方向看过去。</p>
+<p>那是对面屋顶的上方。</p>
+<p>大概是三个多小时以前。</p>
+<p>“怎么不叫我？”</p>
+<p>“您在睡觉。”</p>
+<p>“睡觉怎么了？”</p>
+<p>孩子抬起头，有些不明白他为什么要这么问。</p>
+<p>“睡觉的时候，不能打扰别人。”</p>
+<p>霍恩看了看他。</p>
+<p>又看了看手里的纸。</p>
+<p>“你爸爸后来干什么去了？”</p>
+<p>“做牧师。”</p>
+<p>“牧师？”</p>
+<p>男人愣了一下。</p>
+<p>忽然笑了起来。</p>
+<p>笑了好一会儿。</p>
+<p>“他去做牧师了？”</p>
+<p>孩子点点头。</p>
+<p>霍恩低头，把那张纸重新折了起来。</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>“你跟着我能干什么？”</p>
+<p>男人把纸塞进自己的口袋。</p>
+<p>“我自己都快没活路了，怎么带你这么一个小孩？”</p>
+<p>孩子不说话。</p>
+<p>“你去找教会吧。你爸爸既然是牧师，教会应该会照顾你。”</p>
+<p>孩子还是不说话。</p>
+<p>霍恩站起身来。</p>
+<p>“走吧。”</p>
+<p>一只小手忽然抓住了他的手。</p>
+<p>男人回过头。</p>
+<p>刚才还怕得恨不得躲到桌子底下的小孩，此刻仰起脸，紧紧握着他的手。</p>
+<p>“我要当兵。”</p>
+<p>“什么？”</p>
+<p>“我要跟叔叔一样当兵。”</p>
+<p>霍恩低头看着他。</p>
+<p>“我要去花岛。去花岛里面，赚好多好多的钱，还要有很多很多的资源。”</p>
+<p>“谁跟你讲的这些东西？”</p>
+<p>“马库斯叔叔。”</p>
+<p>“你知道当兵是干什么的吗？”</p>
+<p>“知道。”</p>
+<p>啪的一声。</p>
+<p>孩子跌坐在地上。</p>
+<p>旁边几桌客人转过头来。</p>
+<p>霍恩的手还停在半空中。</p>
+<p>“你知道？”</p>
+<p>“你知道个屁！”</p>
+<p>“你知道那里面有多危险吗？你知道有多少人死在那里吗？”</p>
+<p>孩子捂着脸。</p>
+<p>男人喘了几口气，低头看见孩子脸上慢慢浮起来的红印。</p>
+<p>弯下腰，手伸到一半，又收了回来。</p>
+<p>“你什么都不知道。”</p>
+<div class="scene" role="separator" aria-label="场景分隔">···</div>
+<p>“我要当兵。”</p>
+<p>声音很小。</p>
+<p>霍恩低下头。</p>
+<p>“我要当兵。”</p>
+<p>孩子从地上爬了起来。</p>
+<p>“我要赚钱。”</p>
+<p>“赚了钱，我就可以买很好的装备。”</p>
+<p>“然后呢？”</p>
+<p>“然后我要去杀人。”</p>
+<p>男人看着他。</p>
+<p>“杀谁？”</p>
+<p>“杀了那些杀我爸爸妈妈的人。”</p>
+<p>孩子的眼睛又红了。</p>
+<p>“还有杀马库斯叔叔的人。”</p>
+<p>霍恩蹲在地上，久久没有说话。</p>
+<p>面前这个孩子，连站都还有些站不稳。一只脚光着，脚底有好几处磨破的地方。</p>
+<p>一只手捂着脸，另一只手仍旧抓着自己。</p>
+<p>怎么也不肯松开。</p>
+<p>“你先把手放开。”</p>
+<p>孩子摇头。</p>
+<p>“我去给你拿点吃的。”</p>
+<p>孩子还是摇头。</p>
+<p>霍恩有些无奈。</p>
+<p>“那你让我怎么拿？”</p>
+<p>孩子低下头，看了看两个人握在一起的手。</p>
+<p>又看了看男人另外一只手。</p>
+<p>“用那一只。”</p>
+<p>霍恩顺着他的目光看过去。</p>
+<p>愣了好一会儿。</p>
+<p>“哎……”</p>
+<p>男人重新坐回椅子上。</p>
+<p>“造孽啊。”</p><h3 class="chapterTitle">第一阶段　完</h3><h4>读后短评　·　等人睡醒</h4>
+<p>酒保说孩子“好像在冥想”。他只看见一个孩子闭着眼，腰挺得很直。我们多知道一点。母亲教过他，别人睡着的时候，不能打扰。</p>
+<p>在荒野，人们敬重一个人入睡时的精神生活。这份敬意传到孩子手里，只剩下一句家常话。母亲已经不能再叮嘱他了。到了旧渡口，他仍替一个素不相识的醉汉守着这条规矩。</p>
+<h4>读后短评　·　另一只手</h4>
+<p>六年里，大人们常替孩子猜，他听懂了多少。到了酒馆，轮到霍恩等他出主意。要给他拿吃的，又不许松手，怎么办？</p>
+<p>“用那一只。”孩子把两件事都办妥了。霍恩却又坐了下来。写到这里，一个大人终于有工夫听这个孩子说话了。</p></article><a class="back" href="#is-plainmenu">回到目录</a>
+   </div>
+   <details class="footnote" id="is-footnote"><summary><span>关于本篇</span></summary><div class="text"><p>第一阶段共十六章。读后短评附在第十六章末，涉及结局。</p><a href="../">返回 MatheHex 编辑部</a></div></details>
+  </div>
+  <div class="line bottom"><span>《花岛》未定稿</span><a hidden class="save" download="花岛-第一至十六章.html">保存离线网页</a></div>
+</div>
+</div><script>(function islandReader(){
+  'use strict';
+  var app=document.getElementById('islandBook');
+  if(!app || app.classList.contains('ready')) return;
+  var saveLink=app.querySelector('a.save');
+  if(saveLink){
+    try{
+      var htmlNode=app.cloneNode(true),css=document.getElementById('islandPaper');
+      htmlNode.setAttribute('data-env','file');
+      var outLink=htmlNode.querySelector('a.save');
+      outLink.removeAttribute('download');outLink.removeAttribute('href');outLink.removeAttribute('class');outLink.removeAttribute('hidden');
+      outLink.textContent='第一至十六章';
+      var source='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>花岛 · 第一至十六章</title><style>html,body{margin:0;padding:0;background:#fafbf8}'+(css?css.textContent:'')+' #islandBook[data-env=file]{min-height:100vh;min-height:100svh;--page-size:clamp(16rem,calc(100svh - 13.5rem),55rem)}</style></head><body>'+htmlNode.outerHTML+'<scr'+'ipt>('+islandReader.toString()+')();</scr'+'ipt></body></html>';
+      saveLink.href='data:text/html;charset=utf-8,'+encodeURIComponent(source);
+      saveLink.hidden=false
+    }catch(ignore){}
+  }
+  function one(sel){return app.querySelector(sel)}
+  function all(sel){return Array.from(app.querySelectorAll(sel))}
+  function id(name){return one('#is-'+name)}
+  var leaves=all('.plain article'), stage=id('screen'), note=id('footnote'),
+      probe=id('probe'), limit=id('limit'), status=id('pager'), rail=id('progress'),
+      panels=all('[data-panel]'), tabs=all('[data-show]'), active='', cuts=[],
+      storage=null, key='island-reader-novella-v1', resizeTimer, beforeWidth=0, beforeHeight=0;
+  function int(n,min,max,def){return Number.isInteger(n)&&n>=min&&n<=max?n:def}
+  function pick(x,a){return a.indexOf(x)>=0?x:a[0]}
+  function position(c,k){
+    c=int(c,0,leaves.length-1,0);return {c:c,k:int(k,0,leaves[c].children.length-1,0)}
+  }
+  function title(c){return leaves[c].querySelector('h2').textContent.trim()}
+  function copy(el){var n=el.cloneNode(true);n.removeAttribute('id');return n}
+  function noun(el){return el.tagName==='P'&&!el.classList.contains('interlude')}
+  function clear(el){el.textContent=''}
+  function save(){
+    if(storage)try{storage.setItem(key,JSON.stringify(state))}catch(e){storage=null}
+  }
+  function safely(fn){try{fn()}catch(e){app.classList.remove('ready')}}
+  if(!leaves.length || !stage || !probe || !limit) return;
+  var raw={},state,mark,here=0;
+  for(var name of ['localStorage','sessionStorage']){
+    try{var s=window[name],check=key+'-test';s.setItem(check,'1');s.removeItem(check);storage=s;break}catch(e){}
+  }
+  if(storage)try{raw=JSON.parse(storage.getItem(key)||'{}')||{}}catch(e){}
+  var start=position(raw.c,raw.k);
+  state={c:start.c,k:start.k,paper:pick(raw.paper,['auto','day','cream','night']),size:int(raw.size,16,28,20),
+         face:pick(raw.face,['song','hei']),spacing:pick(raw.spacing,['1.9','1.65','2.15']),marks:[]};
+  if(Array.isArray(raw.marks))state.marks=raw.marks.filter(function(m){return m&&typeof m==='object'}).map(function(m){return position(m.c,m.k)}).slice(0,250);
+  function apply(){
+    app.dataset.paper=state.paper;
+    app.style.setProperty('--type',(state.size/16)+'rem');
+    app.style.setProperty('--face','var(--'+state.face+')');
+    app.style.setProperty('--leading',state.spacing);
+    id('size').textContent=state.size;
+    id('smaller').disabled=state.size<=16;
+    id('larger').disabled=state.size>=28;
+    all('[data-setting]').forEach(function(el){
+      el.setAttribute('aria-pressed',String(el.dataset.value===state[el.dataset.setting]))
+    })
+  }
+  function paste(node,items,a,b){
+    clear(node);
+    for(var j=a;j<b;j++)node.appendChild(copy(items[j]))
+  }
+  function paginate(){
+    var nodes=leaves[state.c].children,max=limit.getBoundingClientRect().height;
+    beforeHeight=max;beforeWidth=probe.getBoundingClientRect().width;
+    clear(probe);
+    cuts=[0];
+    if(beforeWidth>20 && max>50){
+      var j=0;
+      while(j<nodes.length){
+        var k=j+1;
+        while(k<nodes.length&&!noun(nodes[k-1])) k++;
+        for(var i=j;i<k;i++)probe.appendChild(copy(nodes[i]));
+        if(probe.getBoundingClientRect().height>max+0.5 && cuts[cuts.length-1]<j){
+          cuts.push(j);
+          paste(probe,nodes,j,k)
+        }
+        j=k
+      }
+      if(cuts.length>1&&nodes.length-cuts[cuts.length-1]===1){
+        var x=cuts[cuts.length-1]-1,low=cuts[cuts.length-2];
+        if(x>low+1&&noun(nodes[x])&&noun(nodes[x-1])){
+           paste(probe,nodes,x,nodes.length);
+           if(probe.getBoundingClientRect().height<=max)cuts[cuts.length-1]=x
+        }
+      }
+      clear(probe)
+    }
+    cuts.push(nodes.length);
+    here=0;
+    while(here<cuts.length-2&&cuts[here+1]<=state.k)here++;
+    paint()
+  }
+  function onThisPage(m){return m.c===state.c&&m.k>=cuts[here]&&m.k<cuts[here+1]}
+  function updateMark(){
+    var yes=state.marks.some(onThisPage);
+    id('markButton').dataset.flag=yes?'1':'0';
+    id('toggle').textContent=yes?'移除本页书签':'记下这一页';
+    id('toggle').setAttribute('aria-pressed',String(yes))
+  }
+  function paint(){
+    var count=cuts.length-1;
+    paste(stage,leaves[state.c].children,cuts[here],cuts[here+1]);
+    var chapter=title(state.c);
+    status.textContent=chapter+'　'+(here+1)+' / '+count;
+    stage.setAttribute('aria-label',chapter+'，第'+(here+1)+'页，共'+count+'页');
+    rail.style.width=(100*(here+1)/count)+'%';
+    id('prev').disabled=here===0&&state.c===0;
+    id('prev').textContent=here===0&&state.c!==0?'上一章':'上一页';
+    id('next').textContent=here===count-1?(state.c===leaves.length-1?'回目录':'下一章'):'下一页';
+    all('#is-toc a').forEach(function(a,j){
+      a.dataset.active=j===state.c?'1':'0';if(j===state.c)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')
+    });
+    updateMark();save()
+  }
+  function refreshMarks(){
+    var list=id('marks');clear(list);updateMark();
+    id('info').textContent=storage?'自动续读和书签保存在当前浏览器。':'此处仅在本次打开期间保留进度。';
+    state.marks.forEach(function(m,j){
+      var row=document.createElement('div'), jump=document.createElement('button'), del=document.createElement('button'), tiny=document.createElement('small');
+      row.className='markItem';jump.type=del.type='button';
+      jump.textContent=title(m.c);
+      var node=leaves[m.c].children[m.k];
+      while(node&&!noun(node))node=node.nextElementSibling;
+      if(node){
+        var phrase=Array.from(node.textContent.trim());
+        tiny.textContent=phrase.slice(0,22).join('')+(phrase.length>22?'…':'');
+        jump.appendChild(tiny)
+      }
+      del.textContent='移除';del.setAttribute('aria-label','移除'+title(m.c)+'书签');
+      jump.onclick=function(){go(m.c,m.k)};
+      del.onclick=function(){state.marks.splice(j,1);save();refreshMarks()};
+      row.appendChild(jump);row.appendChild(del);list.appendChild(row)
+    })
+  }
+  function openPanel(n){
+    active=n;
+    tabs.forEach(function(t){t.setAttribute('aria-expanded',String(t.dataset.show===n))});
+    panels.forEach(function(p){p.hidden=p.dataset.panel!==n});
+    id('reading').hidden=!!n;id('tail').hidden=!!n;
+    if(n==='bookmarks')refreshMarks()
+  }
+  function go(c,k){
+    var p=position(c,k);state.c=p.c;state.k=p.k;openPanel('');paginate();note.open=false
+  }
+  function flip(dir){
+    if(active)return;
+    if(dir<0&&here===0){
+      if(state.c>0)go(state.c-1,leaves[state.c-1].children.length-1);
+      return
+    }
+    if(dir>0&&here===cuts.length-2){
+      if(state.c<leaves.length-1)go(state.c+1,0);
+      else openPanel('contents');
+      return
+    }
+    here+=dir;state.k=cuts[here];note.open=false;paint()
+  }
+  function resize(){
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(function(){
+      if(!app.isConnected)return;
+      if(Math.abs(beforeWidth-probe.getBoundingClientRect().width)>.1||Math.abs(beforeHeight-limit.getBoundingClientRect().height)>.1)safely(paginate)
+    },80)
+  }
+  safely(function(){
+    var nav=one('.plain .toc').cloneNode(true);id('toc').appendChild(nav);
+    all('#is-toc a').forEach(function(a,j){a.onclick=function(e){e.preventDefault();go(j,0)}});
+    tabs.forEach(function(t){t.onclick=function(){openPanel(active===t.dataset.show?'':t.dataset.show)}});
+    all('[data-close]').forEach(function(t){t.onclick=function(){openPanel('')}});
+    all('[data-setting]').forEach(function(t){t.onclick=function(){
+      state[t.dataset.setting]=t.dataset.value;apply();paginate()
+    }});
+    id('smaller').onclick=function(){state.size=Math.max(16,state.size-1);apply();paginate()};
+    id('larger').onclick=function(){state.size=Math.min(28,state.size+1);apply();paginate()};
+    id('toggle').onclick=function(){
+      if(state.marks.some(onThisPage))state.marks=state.marks.filter(function(m){return !onThisPage(m)});
+      else state.marks.unshift(position(state.c,cuts[here]));
+      save();refreshMarks()
+    };
+    id('prev').onclick=function(){flip(-1)};id('next').onclick=function(){flip(1)};
+    var touch;
+    stage.addEventListener('touchstart',function(e){touch=e.touches.length===1?e.touches[0]:null},{passive:true});
+    stage.addEventListener('touchend',function(e){
+      if(!touch||!e.changedTouches.length||String(window.getSelection()||''))return;
+      var pt=e.changedTouches[0],dx=pt.clientX-touch.clientX,dy=pt.clientY-touch.clientY;touch=null;
+      if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.6)flip(dx<0?1:-1)
+    },{passive:true});
+    document.addEventListener('keydown',function(e){
+      if(app.classList.contains('covering')||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||!app.classList.contains('ready'))return;
+      if(e.key==='Escape'&&active){openPanel('');return}
+      if(active||note.open||window.self!==window.top&&!app.contains(e.target)&&e.target!==document.body)return;
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+        e.preventDefault();flip(e.key==='ArrowRight'?1:-1)
+      }
+    });
+    id('enter').onclick=function(){app.classList.remove('covering');go(state.c,state.k);id('cover').focus()};
+    id('cover').onclick=function(){app.classList.add('covering');id('enter').textContent='继续阅读';id('enter').focus()};
+    if(state.c||state.k)id('enter').textContent='继续阅读';
+    app.classList.add('ready','covering');
+    apply();openPanel('');paginate();
+    window.addEventListener('resize',resize);
+    if(typeof ResizeObserver==='function'){var ro=new ResizeObserver(resize);ro.observe(limit)}
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){safely(paginate)})
+  })
+})();</script></body></html>
