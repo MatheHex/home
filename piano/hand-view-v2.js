@@ -1,0 +1,137 @@
+// Optional piano overlay. All input comes from the player's physical key events.
+import {createPairer,key} from './pairing-v2.js';
+import {bindRig,rig} from './hand-rig-v2.js';
+const compile=createPairer(),at=bindRig(rig);
+const presets=import('./hand-presets-v2.js').then(m=>m.default).catch(()=>({}));
+export function mount(host){
+ const $=id=>document.getElementById(id);
+ const button=$('pairToggle'),status=$('pairStatus'),edit=$('pairEdit');
+ const canvas=$('pairCanvas'),ctx=canvas.getContext('2d');
+ const stage=$('stageWrap'),keyboard=$('keyboard');
+ let plan=null,on=false,epoch=0,id='',pending=false,cache=new Map(),last='',all=[],index=new Map();
+ function report(msg){status.textContent=msg}
+ function visible(v){
+  on=v;canvas.hidden=!v;
+  stage.classList.toggle('pairOn',v);
+  button.textContent=v?'关闭指法':'开启指法';
+  button.setAttribute('aria-pressed',String(v));
+  last='';host.layout();
+ }
+ function reset(){
+  epoch++;plan=null;pending=false;button.disabled=false;
+  if(on)visible(false);
+  const source=host.read();
+  id=source.hash;
+  all=source.notes;
+  index=new Map();
+  for(const n of all)for(const alias of n.sourceNoteIds||[n.id])index.set(alias,n.id);
+  try{edit.value=localStorage.getItem('piano:fingers:v2:'+id)||''}catch{edit.value=''}
+  report('按谱面推算 · 拇指为 1，小指为 5');
+  list();
+ }
+ function list(){
+  const t=host.read().tick;
+  let lo=0,hi=all.length;
+  while(lo<hi){const m=(lo+hi)>>>1;if(all[m].startTick<t)lo=m+1;else hi=m}
+  $('pairHere').textContent=all.slice(Math.max(lo-1,0),lo+6).map(n=>n.id+' · '+(n.hand==='left'?'左':n.hand==='right'?'右':'?')+' MIDI '+n.pitch+' @'+n.startTick).join('\n');
+ }
+ function cues(){
+  const cmd=JSON.parse(edit.value.trim()||'[]');
+  if(!Array.isArray(cmd)||cmd.length>1024)throw Error('请填入 JSON 数组，最多 1024 条');
+  const resolve=k=>{if(!index.has(k))throw Error('找不到音符 '+k);return index.get(k)};
+  return cmd.map(c=>c.pattern?{...c,pattern:c.pattern.map(resolve)}:{...c,id:resolve(c.id)});
+ }
+ async function enable(save){
+  if(!id||!all.length||!ctx){report('请先选择有音符的乐曲，并检查画布支持');return}
+  if(pending)return;
+  const seq=++epoch;
+  pending=true;button.disabled=true;
+  try{
+   const cmd=cues(),raw=edit.value;
+   const identity=id+'|'+JSON.stringify(cmd);
+   report('正在载入指法…');
+   const table=await presets;
+   if(seq!==epoch)return;
+   const record=host.read();
+   const source={ticksPerQuarter:record.q,notes:all};
+   const next=cache.get(identity)||compile(source,cmd,table[id]||null);
+   if(seq!==epoch)return;
+   cache.delete(identity);cache.set(identity,next);
+   if(cache.size>4)cache.delete(cache.keys().next().value);
+   if(save&&cmd.length&&next.unmatched.length){
+    const rejected=new Set(next.unmatched);
+    if(cmd.some(c=>(c.pattern||[c.id]).some(id=>rejected.has(id))))throw Error('指令冲突或超出跨度，请检查指号');
+   }
+   plan=next;
+   let note='';
+   if(save)try{
+    if(cmd.length)localStorage.setItem('piano:fingers:v2:'+id,raw);
+    else localStorage.removeItem('piano:fingers:v2:'+id);
+   }catch{note=' · 本次有效，未能保存'}
+   visible(true);
+   report('候选指法 '+(all.length-plan.unmatched.length)+' / '+all.length+' 次按键 · '+(table[id]?'预计算曲库':'本地计算')+note+
+    (plan.unmatched.length?' · 待调整 '+plan.unmatched.slice(0,6).join('、'):''));
+  }catch(e){report('未应用新设置 · '+e.message)}
+  finally{if(seq===epoch){pending=false;button.disabled=false}}
+ }
+ button.onclick=()=>{if(on)visible(false);else enable(false)};
+ $('pairSave').onclick=()=>enable(true);
+ $('pairCurrent').onclick=list;
+ $('zoomDialog').addEventListener('beforetoggle',list);
+ function draw(t,geo,left){
+  if(!on||!plan)return;
+  const width=canvas.clientWidth,height=canvas.clientHeight;
+  if(!width||!height)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);
+  const stamp=[width,height,dpr,geo.low,geo.whiteWidth,left,t].join('/');
+  if(last===stamp)return;last=stamp;
+  if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){
+   canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+  const origin=geo.keys[0].center-left,scale=geo.whiteWidth/23.5;
+  const lip=keyboard.offsetHeight,depth=(height-lip)/110;
+  const project=([x,y,z])=>[origin+scale*x,lip-y*(y<0?depth:lip/124)-z*.065];
+  const dots=[];
+  function line(points,width,color){
+   ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+   ctx.lineWidth=width;ctx.strokeStyle=color;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
+  }
+  for(const hand of ['left','right']){
+   const frame=at(plan,t,hand,geo.low);
+   if(!frame)continue;
+   const {f,misses}=frame;
+   const color=hand==='left'?'#55dfc1':'#ffbf66';
+   const weight=Math.min(12,Math.max(3,scale*7));
+   if(!misses.length){
+    const wrist=project(f.w),roots=f.digits.map(d=>project(d.joints[0]));
+    line([project(f.local(0,-70,0)),wrist],weight*3,'#142c31da');
+    ctx.beginPath();ctx.moveTo(...wrist);for(const p of roots)ctx.lineTo(...p);
+    ctx.closePath();ctx.fillStyle='#142c31c9';ctx.fill();
+    for(const d of f.digits){
+     const path=[wrist,...d.joints.map(project)];
+     line(path,weight+2,'#132e33cc');
+     line(path,weight,d.touch?color:'#a6bab9d4');
+     for(const [x,y] of path.slice(1,-1)){
+      ctx.beginPath();ctx.arc(x,y,weight*.36,0,Math.PI*2);ctx.fillStyle='#355253';ctx.fill();
+     }
+    }
+   }
+   f.digits.forEach((d,i)=>{
+    if(!d.touch)return;
+    const k=geo.keys[d.activePitch-geo.low];
+    if(k)dots.push([k.center-left,lip-(k.black ? .51 : .19)*lip,color,i+1]);
+   });
+  }
+  for(const [x,y,color,num] of dots){
+   const r=Math.max(6,Math.min(12,geo.whiteWidth*.42));
+   ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+   ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#112e30';ctx.lineWidth=1.5;ctx.stroke();
+   ctx.fillStyle='#112e30';ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.font='bold '+Math.round(r*1.38)+'px sans-serif';ctx.fillText(num,x,y+.5);
+  }
+ }
+ function paint(...args){try{draw(...args)}catch(e){on=false;canvas.hidden=true;stage.classList.remove('pairOn');report('已暂停骨架显示，请切换乐曲重试');button.textContent='开启指法';button.setAttribute('aria-pressed','false')}}
+ reset();
+ return {reset,paint,enable,get enabled(){return on}};
+}

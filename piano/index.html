@@ -14530,7 +14530,7 @@ function setStyle(node,key,value){if(node.style[key]!==value)node.style[key]=val
 function setText(node,value){if(node.textContent!==value)node.textContent=value;}
 function setAttr(node,key,value){value=String(value);if(node.getAttribute(key)!==value)node.setAttribute(key,value);}
 function setClass(node,name,value){if(node.classList.contains(name)!==!!value)node.classList.toggle(name,!!value);}
-function updateDiagnostics(force=false){const node=$('playbackDiagnostics');if(!force&&(!node.open||!$('zoomDialog').open))return;const now=monotonicNow();if(!force&&now-lastDiagnosticAt<1000)return;lastDiagnosticAt=now;const a=player.getDiagnostics(),state=player.getState();const heap=globalThis.performance?.memory?.usedJSHeapSize;const mean=renderMetrics.frames?renderMetrics.totalMs/renderMetrics.frames:0;const memory=Number.isFinite(heap)?`JS堆约 ${(heap/1048576).toFixed(1)} MiB（浏览器估计，不等于总内存）`:'此浏览器未提供内存估计';const decor=impactLayer?.getDiagnostics();const decorLine=decor?.enabled&&decor.available?(decor.metricKind==='fields'?'流动光场 ':'装饰光效 ')+decor.active+' / '+decor.capacity+' · 峰值 '+decor.peak+' · 绘制提交最长 '+decor.maxDrawMs.toFixed(2)+'ms（不含GPU）\n':'';$('diagnosticText').value=`慢慢弹 v11.25.1 · ${location.protocol==='file:'?'离线HTML':'网页版'}
+function updateDiagnostics(force=false){const node=$('playbackDiagnostics');if(!force&&(!node.open||!$('zoomDialog').open))return;const now=monotonicNow();if(!force&&now-lastDiagnosticAt<1000)return;lastDiagnosticAt=now;const a=player.getDiagnostics(),state=player.getState();const heap=globalThis.performance?.memory?.usedJSHeapSize;const mean=renderMetrics.frames?renderMetrics.totalMs/renderMetrics.frames:0;const memory=Number.isFinite(heap)?`JS堆约 ${(heap/1048576).toFixed(1)} MiB（浏览器估计，不等于总内存）`:'此浏览器未提供内存估计';const decor=impactLayer?.getDiagnostics();const decorLine=decor?.enabled&&decor.available?(decor.metricKind==='fields'?'流动光场 ':'装饰光效 ')+decor.active+' / '+decor.capacity+' · 峰值 '+decor.peak+' · 绘制提交最长 '+decor.maxDrawMs.toFixed(2)+'ms（不含GPU）\n':'';$('diagnosticText').value=`慢慢弹 v11.26.0 · ${location.protocol==='file:'?'离线HTML':'网页版'}
 滚谱 时间等距 · 原谱速度变化保留
 状态 ${state.status} · ${score?.notes.length??0} 条源记录 · ${state.rate??1}×
 预排窗口 ${Math.round(a.lookaheadSeconds*1000)}ms · 调度次数 ${a.pumps}
@@ -14596,6 +14596,29 @@ async function storeBundledScores() {
 if(typeof $('zoomDialog').showModal!=='function')throw Error('此浏览器不支持所需的弹窗功能，请使用较新的 Safari 或其他完整浏览器。');
 let librarySequence=0;
 const panelTriggers={zoomDialog:'zoomToggle',songsDialog:'songsToggle',navigationDialog:'navigationToggle'};
+// Isolate the optional rig from score loading and audio transport.
+let pianoHandLink=null,handImport=null;
+const handHost={
+ read:()=>({hash:fingerprint,notes:displayNotes,tick,q:score?.ticksPerQuarter}),
+ layout:()=>{if(score)layout()}
+};
+$('pairToggle').onclick=$('pairSave').onclick=async event=>{
+ const save=event.currentTarget.id==='pairSave';
+ const initial=fingerprint,raw=$('pairEdit').value;
+ if(!score){$('pairStatus').textContent='请先选择乐曲';return}
+ try{
+  handImport??=import('./hand-view-v2.js');
+  const m=await handImport;
+  if(initial!==fingerprint||pianoHandLink)return;
+  pianoHandLink=m.mount(handHost);
+  if(save||raw.trim())$('pairEdit').value=raw;
+  await pianoHandLink.enable(save);
+ }catch(e){handImport=null;$('pairStatus').textContent='指法载入失败，可继续使用原滚谱'}
+};
+$('pairCurrent').onclick=()=>{
+ let i=displayNotes.findIndex(n=>n.startTick>=tick);if(i<0)i=displayNotes.length;
+ $('pairHere').textContent=displayNotes.slice(Math.max(0,i-1),i<0?undefined:i+6).map(n=>n.id+' · MIDI '+n.pitch+' @'+n.startTick).join('\n');
+};
 function closeDialog(id){$(id).close();if(panelTriggers[id])$(panelTriggers[id]).setAttribute('aria-expanded','false');}
 function cancelInteractions(){rollControl?.cancel();seekControl?.cancel();checkpointControl?.cancel();for(const control of floatingButtons)control.cancel();}
 function openDialog(id){cancelInteractions();for(const panel of Object.keys(panelTriggers))if(panel!==id&&$(panel).open)closeDialog(panel);$(id).showModal();if(id==='zoomDialog')updateDiagnostics(true);if(panelTriggers[id])$(panelTriggers[id]).setAttribute('aria-expanded','true');}
@@ -14780,11 +14803,12 @@ async function useScore(data,isSample=false,sequence=importSequence){
   $('unknownLegend').hidden=!displayNotes.some(n=>n.hand==='unknown');$('errorBanner').hidden=true;
   $('progressSlider').max=score.totalTicks;$('measureCount').textContent='共 '+score.measures.length+' 小节';
   $('measureSelect').replaceChildren(...measureOptions);
+  if(pianoHandLink)pianoHandLink.reset();else{$('pairEdit').value='';$('pairHere').textContent='';}
   layout();$('stageScroller').scrollLeft=progress.scrollLeft;rememberHorizontalPosition();render();
   $('saveStatus').textContent=tick?'已恢复上次位置':'进度自动记住';resizeReady=true;return hash;
 }
 function updateSeekGeometry(){const rail=$('seekRail');const length=Math.max(44,rail.clientHeight||44);$('seekRange').style.setProperty?.('--seek-length',length+'px');}
-function layout(){if(!score)return;rollControl?.cancel();checkpointLayout={rect:$('checkpointLayer').getBoundingClientRect?.(),rail:$('seekControlContainer').getBoundingClientRect?.(),left:floatingBounds().left};updateSeekGeometry();checkpointControl?.update();for(const control of floatingButtons)control.refresh();const old=$('stageScroller').scrollLeft;const width=$('stageScroller').clientWidth;const range=rangeMode==='all'?[21,108]:scoreRange(score);const unit=keyboardGeometry(...range,1);const whiteWidth=Math.max(32,width/unit.whiteCount)*xScale;lastViewportWidth=width;geometry=keyboardGeometry(...range,whiteWidth);$('stage').style.width=`${geometry.width}px`;keys=new Map(geometry.keys.map(k=>[k.pitch,k]));$('keyboard').replaceChildren(...geometry.keys.map(k=>{const key=el('div',`key${k.black?' black':''}`);key.dataset.pitch=k.pitch;key.style.left=`${k.x}px`;key.style.width=`${k.width}px`;key.setAttribute('aria-label',noteName(k.pitch));const label=el('span','',k.black?noteName(k.pitch):noteName(k.pitch));const impact=el('i','key-impact');impact.setAttribute('aria-hidden','true');key.append(label,impact);return key;}));$('lanes').replaceChildren(...geometry.keys.map(k=>{const line=el('div',`lane${k.black?' black':''}`);line.dataset.pitch=k.pitch;line.style.left=`${k.x}px`;line.style.width=`${k.width}px`;return line;}));$('rangeLabel').textContent=`${noteName(geometry.low)} — ${noteName(geometry.high)}`;updateZoomControls();$('stageScroller').scrollLeft=old;rememberHorizontalPosition();impactLayer?.resize({width,height:$('stageWrap').clientHeight,dpr:window.devicePixelRatio||1});scheduleRender();}
+function layout(){if(!score)return;rollControl?.cancel();checkpointLayout={rect:$('checkpointLayer').getBoundingClientRect?.(),rail:$('seekControlContainer').getBoundingClientRect?.(),left:floatingBounds().left};updateSeekGeometry();checkpointControl?.update();for(const control of floatingButtons)control.refresh();const old=$('stageScroller').scrollLeft;const width=$('stageScroller').clientWidth;const range=rangeMode==='all'?[21,108]:scoreRange(score);const unit=keyboardGeometry(...range,1);const whiteWidth=(pianoHandLink?.enabled?width/unit.whiteCount:Math.max(32,width/unit.whiteCount))*xScale;lastViewportWidth=width;geometry=keyboardGeometry(...range,whiteWidth);$('stage').style.width=`${geometry.width}px`;keys=new Map(geometry.keys.map(k=>[k.pitch,k]));$('keyboard').replaceChildren(...geometry.keys.map(k=>{const key=el('div',`key${k.black?' black':''}`);key.dataset.pitch=k.pitch;key.style.left=`${k.x}px`;key.style.width=`${k.width}px`;key.setAttribute('aria-label',noteName(k.pitch));const label=el('span','',k.black?noteName(k.pitch):noteName(k.pitch));const impact=el('i','key-impact');impact.setAttribute('aria-hidden','true');key.append(label,impact);return key;}));$('lanes').replaceChildren(...geometry.keys.map(k=>{const line=el('div',`lane${k.black?' black':''}`);line.dataset.pitch=k.pitch;line.style.left=`${k.x}px`;line.style.width=`${k.width}px`;return line;}));$('rangeLabel').textContent=`${noteName(geometry.low)} — ${noteName(geometry.high)}`;updateZoomControls();$('stageScroller').scrollLeft=old;rememberHorizontalPosition();impactLayer?.resize({width,height:$('stageWrap').clientHeight,dpr:window.devicePixelRatio||1});scheduleRender();}
 
 function updateZoomControls(){
   $('xZoom').value=xScale;$('yZoom').value=yScale;
@@ -14811,6 +14835,7 @@ const playing=playbackState.status==='playing'&&document.visibilityState!=='hidd
 if(!playing||renderStarted-lastControlPaint>=64){updatePlaybackControls();lastControlPaint=renderStarted;}
 const motionWindow=playing&&rollMotion.available?player.getRollWindow():null;
 if(motionWindow)tick=motionWindow.startTick;
+if(pianoHandLink?.enabled)pianoHandLink.paint(tick,geometry,left);
 setClass($('rollHint'),'used',tick>0);
 const position=timelineAxis.tickToPosition(tick);
 const endPosition=motionWindow?timelineAxis.tickToPosition(motionWindow.endTick):position;
@@ -15213,6 +15238,18 @@ if(typeof document!=='undefined'&&document.getElementById?.('art20Import'))creat
 
 
 <style>#scoreGroup{width:100%;margin-top:8px;padding:8px}#songList{max-height:45vh;overflow-y:auto;overscroll-behavior:contain}</style>
+<style>
+#pairPanel{margin:10px 16px;padding:12px 14px;background:#f1f5ee;color:#213e37;border:1px solid #ceded3;border-radius:14px;font-size:13px;line-height:1.5}
+#pairPanel .pairRow{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#pairPanel small{color:#536e5e;font-weight:400}#pairPanel button{min-height:44px;padding:8px 13px;border:0;border-radius:12px;background:#315a50;color:white;cursor:pointer}
+#pairPanel button[aria-pressed=true]{background:#8b4b23}#pairPanel summary{padding:12px 0;cursor:pointer}
+#pairPanel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:9em;overflow:auto}#pairPanel textarea{display:block;width:100%;margin:6px 0;font:16px monospace}
+#pairStatus{margin-top:6px;overflow-wrap:anywhere}
+#pairCanvas{position:absolute;bottom:0;left:0;width:100%;height:var(--keyboard-h);z-index:5;pointer-events:none;background:linear-gradient(to top,#172e31 0%,#203d40 43%,transparent 43%)}
+#pairCanvas[hidden]{display:none!important}
+#stageWrap.pairOn{--keyboard-h:clamp(120px,min(37vw,42vh),425px)!important}
+#stageWrap.pairOn #keyboard{bottom:auto;top:calc(100% - var(--keyboard-h));height:calc(var(--keyboard-h)*.57)!important}
+</style>
 </head>
 <body>
 <aside id="startupNotice" class="startup-notice" role="status" style="position:fixed;z-index:50;top:22%;left:16px;right:16px;max-width:520px;max-height:66vh;overflow:auto;margin:0 auto;padding:20px;border:1px solid #a9bba7;border-radius:14px;background:#fffdf3;color:#233b34;box-shadow:0 8px 40px #173d3030;font:14px/1.7 system-ui,sans-serif">
@@ -15253,6 +15290,7 @@ if(typeof document!=='undefined'&&document.getElementById?.('art20Import'))creat
         <div class="keyboard" id="keyboard" role="img" aria-label="固定钢琴键盘"></div>
       </div>
     </div>
+    <canvas id="pairCanvas" hidden aria-hidden="true"></canvas>
     <canvas id="impactCanvas" width="1" height="1" aria-hidden="true" hidden></canvas>
     <canvas id="impactPlumeCanvas" width="1" height="1" aria-hidden="true" hidden></canvas>
     <div id="checkpointLayer" class="checkpoint-layer" aria-label="播放起点标记区域">
@@ -15289,7 +15327,17 @@ if(typeof document!=='undefined'&&document.getElementById?.('art20Import'))creat
 </div>
 <input id="fileInput" type="file" accept=".pianoroll.json,.json,application/json" hidden>
 <dialog id="zoomDialog" class="floating-panel zoom-panel" aria-labelledby="zoomTitle">
-  <div class="dialog-head"><h2 id="zoomTitle">设置 <small class="release-label">v11.25.1</small></h2><button class="close-dialog" aria-label="关闭设置">×</button></div>
+  <div class="dialog-head"><h2 id="zoomTitle">设置 <small class="release-label">v11.26.0</small></h2><button class="close-dialog" aria-label="关闭设置">×</button></div>
+  <section id="pairPanel" aria-label="自动指法">
+ <div class="pairRow"><strong>双手骨架 <small>实验</small></strong><button type="button" aria-pressed="false" id="pairToggle">开启指法</button></div>
+ <div id="pairStatus" role="status">按谱面推算 · 绿左橙右 · 拇指 1 至小指 5</div>
+ <details><summary>局部指法指令</summary>
+ <p>只调整当前曲谱，保存在本机。够不到时仅显示候选指号，无解乐句留空。清空并应用可恢复自动指法。</p>
+ <button id="pairCurrent" type="button">查看当前位置音符 ID</button><pre id="pairHere"></pre>
+ <label for="pairEdit">JSON 数组 · wrist 抬腕毫米数，under 表示穿指</label>
+ <textarea id="pairEdit" rows="3" maxlength="65536" spellcheck="false" placeholder='[{"id":"n3","finger":1,"under":true,"wrist":5}]'></textarea>
+ <button type="button" id="pairSave">应用并保存</button></details>
+</section>
   <button id="themeButton" type="button" class="theme-entry" aria-haspopup="dialog"><span><strong>主题与特效</strong><small>当前：<span id="themeCurrent">烟湖琴案</span> · 可自由搭配</small></span><span aria-hidden="true">✧ ›</span></button>
   <div class="zoom-controls" aria-label="左右和上下独立缩放">
     <div class="zoom-control" role="group" aria-labelledby="xZoomLabel">
