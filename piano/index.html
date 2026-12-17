@@ -14530,7 +14530,7 @@ function setStyle(node,key,value){if(node.style[key]!==value)node.style[key]=val
 function setText(node,value){if(node.textContent!==value)node.textContent=value;}
 function setAttr(node,key,value){value=String(value);if(node.getAttribute(key)!==value)node.setAttribute(key,value);}
 function setClass(node,name,value){if(node.classList.contains(name)!==!!value)node.classList.toggle(name,!!value);}
-function updateDiagnostics(force=false){const node=$('playbackDiagnostics');if(!force&&(!node.open||!$('zoomDialog').open))return;const now=monotonicNow();if(!force&&now-lastDiagnosticAt<1000)return;lastDiagnosticAt=now;const a=player.getDiagnostics(),state=player.getState();const heap=globalThis.performance?.memory?.usedJSHeapSize;const mean=renderMetrics.frames?renderMetrics.totalMs/renderMetrics.frames:0;const memory=Number.isFinite(heap)?`JS堆约 ${(heap/1048576).toFixed(1)} MiB（浏览器估计，不等于总内存）`:'此浏览器未提供内存估计';const decor=impactLayer?.getDiagnostics();const decorLine=decor?.enabled&&decor.available?(decor.metricKind==='fields'?'流动光场 ':'装饰光效 ')+decor.active+' / '+decor.capacity+' · 峰值 '+decor.peak+' · 绘制提交最长 '+decor.maxDrawMs.toFixed(2)+'ms（不含GPU）\n':'';$('diagnosticText').value=`慢慢弹 v11.26.0 · ${location.protocol==='file:'?'离线HTML':'网页版'}
+function updateDiagnostics(force=false){const node=$('playbackDiagnostics');if(!force&&(!node.open||!$('zoomDialog').open))return;const now=monotonicNow();if(!force&&now-lastDiagnosticAt<1000)return;lastDiagnosticAt=now;const a=player.getDiagnostics(),state=player.getState();const heap=globalThis.performance?.memory?.usedJSHeapSize;const mean=renderMetrics.frames?renderMetrics.totalMs/renderMetrics.frames:0;const memory=Number.isFinite(heap)?`JS堆约 ${(heap/1048576).toFixed(1)} MiB（浏览器估计，不等于总内存）`:'此浏览器未提供内存估计';const decor=impactLayer?.getDiagnostics();const decorLine=decor?.enabled&&decor.available?(decor.metricKind==='fields'?'流动光场 ':'装饰光效 ')+decor.active+' / '+decor.capacity+' · 峰值 '+decor.peak+' · 绘制提交最长 '+decor.maxDrawMs.toFixed(2)+'ms（不含GPU）\n':'';$('diagnosticText').value=`慢慢弹 v11.27.0 · ${location.protocol==='file:'?'离线HTML':'网页版'}
 滚谱 时间等距 · 原谱速度变化保留
 状态 ${state.status} · ${score?.notes.length??0} 条源记录 · ${state.rate??1}×
 预排窗口 ${Math.round(a.lookaheadSeconds*1000)}ms · 调度次数 ${a.pumps}
@@ -14596,25 +14596,44 @@ async function storeBundledScores() {
 if(typeof $('zoomDialog').showModal!=='function')throw Error('此浏览器不支持所需的弹窗功能，请使用较新的 Safari 或其他完整浏览器。');
 let librarySequence=0;
 const panelTriggers={zoomDialog:'zoomToggle',songsDialog:'songsToggle',navigationDialog:'navigationToggle'};
-// Isolate the optional rig from score loading and audio transport.
-let pianoHandLink=null,handImport=null;
+// Per-device preference, independent of per-score fingering corrections.
+let pianoHandLink=null,handImport=null,showFingers=true,handRequest=0;
+try{showFingers=localStorage.getItem('piano:showFingers:v3')!=='off'}catch{}
 const handHost={
  read:()=>({hash:fingerprint,notes:displayNotes,tick,q:score?.ticksPerQuarter}),
- layout:()=>{if(score)layout()}
+ layout:()=>{if(score)layout()},
+ redraw:()=>{if(score)render()},
+ preference:v=>{
+  showFingers=v;
+  try{localStorage.setItem('piano:showFingers:v3',v?'on':'off')}catch{}
+ }
 };
-$('pairToggle').onclick=$('pairSave').onclick=async event=>{
- const save=event.currentTarget.id==='pairSave';
- const initial=fingerprint,raw=$('pairEdit').value;
+async function syncFingers(save=false){
+ const seq=++handRequest;
  if(!score){$('pairStatus').textContent='请先选择乐曲';return}
  try{
-  handImport??=import('./hand-view-v2.js');
-  const m=await handImport;
-  if(initial!==fingerprint||pianoHandLink)return;
-  pianoHandLink=m.mount(handHost);
-  if(save||raw.trim())$('pairEdit').value=raw;
-  await pianoHandLink.enable(save);
+  if(pianoHandLink)pianoHandLink.reset();
+  else{
+   const raw=$('pairEdit').value;
+   if(!save){$('pairEdit').value='';$('pairHere').textContent=''}
+   handImport??=import('./hand-view-v3.js');
+   const m=await handImport;
+   if(seq!==handRequest)return;
+   pianoHandLink=m.mount(handHost);
+   if(save)$('pairEdit').value=raw;
+  }
+  if(save||showFingers)await pianoHandLink.enable(save);
  }catch(e){handImport=null;$('pairStatus').textContent='指法载入失败，可继续使用原滚谱'}
+}
+$('pairToggle').onclick=()=>{
+ handHost.preference(!showFingers);
+ $('pairToggle').textContent=showFingers?'关闭指法':'开启指法';
+ $('pairToggle').setAttribute('aria-pressed',String(showFingers));
+ syncFingers();
 };
+$('pairSave').onclick=()=>syncFingers(true);
+$('pairToggle').textContent=showFingers?'关闭指法':'开启指法';
+$('pairToggle').setAttribute('aria-pressed',String(showFingers));
 $('pairCurrent').onclick=()=>{
  let i=displayNotes.findIndex(n=>n.startTick>=tick);if(i<0)i=displayNotes.length;
  $('pairHere').textContent=displayNotes.slice(Math.max(0,i-1),i<0?undefined:i+6).map(n=>n.id+' · MIDI '+n.pitch+' @'+n.startTick).join('\n');
@@ -14803,7 +14822,7 @@ async function useScore(data,isSample=false,sequence=importSequence){
   $('unknownLegend').hidden=!displayNotes.some(n=>n.hand==='unknown');$('errorBanner').hidden=true;
   $('progressSlider').max=score.totalTicks;$('measureCount').textContent='共 '+score.measures.length+' 小节';
   $('measureSelect').replaceChildren(...measureOptions);
-  if(pianoHandLink)pianoHandLink.reset();else{$('pairEdit').value='';$('pairHere').textContent='';}
+  syncFingers();
   layout();$('stageScroller').scrollLeft=progress.scrollLeft;rememberHorizontalPosition();render();
   $('saveStatus').textContent=tick?'已恢复上次位置':'进度自动记住';resizeReady=true;return hash;
 }
@@ -15245,8 +15264,11 @@ if(typeof document!=='undefined'&&document.getElementById?.('art20Import'))creat
 #pairPanel button[aria-pressed=true]{background:#8b4b23}#pairPanel summary{padding:12px 0;cursor:pointer}
 #pairPanel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:9em;overflow:auto}#pairPanel textarea{display:block;width:100%;margin:6px 0;font:16px monospace}
 #pairStatus{margin-top:6px;overflow-wrap:anywhere}
-#pairCanvas{position:absolute;bottom:0;left:0;width:100%;height:var(--keyboard-h);z-index:5;pointer-events:none;background:linear-gradient(to top,#172e31 0%,#203d40 43%,transparent 43%)}
-#pairCanvas[hidden]{display:none!important}
+#pairStyle{min-height:44px;font-size:16px;color:inherit;background:#fff;border:1px solid #ceded3;border-radius:10px;padding:4px 10px;margin-top:6px}
+#pairHint{color:#52605c}
+#pairSkin,#pairCanvas{position:absolute;bottom:0;left:0;width:100%;height:var(--keyboard-h);z-index:5;pointer-events:none}
+#stageWrap.pairOn::after{content:"";position:absolute;bottom:0;left:0;width:100%;height:var(--keyboard-h);pointer-events:none;z-index:4;background:linear-gradient(to top,#172e31 0%,#203d40 43%,transparent 43%)}
+#pairSkin[hidden],#pairCanvas[hidden]{display:none!important}
 #stageWrap.pairOn{--keyboard-h:clamp(120px,min(37vw,42vh),425px)!important}
 #stageWrap.pairOn #keyboard{bottom:auto;top:calc(100% - var(--keyboard-h));height:calc(var(--keyboard-h)*.57)!important}
 </style>
@@ -15290,6 +15312,7 @@ if(typeof document!=='undefined'&&document.getElementById?.('art20Import'))creat
         <div class="keyboard" id="keyboard" role="img" aria-label="固定钢琴键盘"></div>
       </div>
     </div>
+    <canvas id="pairSkin" hidden aria-hidden="true"></canvas>
     <canvas id="pairCanvas" hidden aria-hidden="true"></canvas>
     <canvas id="impactCanvas" width="1" height="1" aria-hidden="true" hidden></canvas>
     <canvas id="impactPlumeCanvas" width="1" height="1" aria-hidden="true" hidden></canvas>
@@ -15327,9 +15350,12 @@ if(typeof document!=='undefined'&&document.getElementById?.('art20Import'))creat
 </div>
 <input id="fileInput" type="file" accept=".pianoroll.json,.json,application/json" hidden>
 <dialog id="zoomDialog" class="floating-panel zoom-panel" aria-labelledby="zoomTitle">
-  <div class="dialog-head"><h2 id="zoomTitle">设置 <small class="release-label">v11.26.0</small></h2><button class="close-dialog" aria-label="关闭设置">×</button></div>
+  <div class="dialog-head"><h2 id="zoomTitle">设置 <small class="release-label">v11.27.0</small></h2><button class="close-dialog" aria-label="关闭设置">×</button></div>
   <section id="pairPanel" aria-label="自动指法">
- <div class="pairRow"><strong>双手骨架 <small>实验</small></strong><button type="button" aria-pressed="false" id="pairToggle">开启指法</button></div>
+ <div class="pairRow"><strong>双手指法 <small>实验</small></strong><button type="button" aria-pressed="false" id="pairToggle">开启指法</button></div>
+ <div class="pairRow"><label for="pairStyle">显示方式</label>
+ <select id="pairStyle"><option value="skin">三维手</option><option value="bones">骨架</option></select></div>
+ <div id="pairHint" role="status"></div>
  <div id="pairStatus" role="status">按谱面推算 · 绿左橙右 · 拇指 1 至小指 5</div>
  <details><summary>局部指法指令</summary>
  <p>只调整当前曲谱，保存在本机。够不到时仅显示候选指号，无解乐句留空。清空并应用可恢复自动指法。</p>
