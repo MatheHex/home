@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>苍梧剑录　|　A01 第一章 · 界外归庐</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>苍梧剑录　|　B011 第一章 · 界外归庐</title>
 <!--The MIT License
 
 Copyright © 2010-2023 three.js authors
@@ -714,7 +714,7 @@ small,.label{font-size:11px;letter-spacing:.23em;color:var(--gold);font-weight:6
 <body>
 <section id="residence" hidden>
  <div class="place"><small id="purse"></small><h2 id="placeName">界外归庐</h2><div id="placeDetail"></div></div>
- <nav><button id="trip">传送</button><button id="role">心法与剑匣</button><button id="dao01">道行</button><button id="chapter" class="gold">设置　Esc</button></nav>
+ <nav><button id="trip">传送</button><button id="role">心法与剑匣</button><button id="folio11">术法与复合阵</button><button id="dao01">道行</button><button id="chapter" class="gold">设置　Esc</button></nav>
  <footer id="townHelp">WASD 移动　·　Shift 疾行　·　E 交互　·　Tab 游历　·　滚轮缩放</footer>
  <button id="interact" hidden></button><div id="cityNote" role="status" hidden></div>
  <aside id="journeys" hidden><div id="routeCard">
@@ -762,11 +762,30 @@ small,.label{font-size:11px;letter-spacing:.23em;color:var(--gold);font-weight:6
 <div id="clock"><div id="time"></div><div id="count"></div></div>
 <div id="mapbox"><canvas id="mini" width="320" height="320"></canvas><span id="location"></span><div id="pathHud" hidden></div></div>
 <div id="bossBar" hidden><span id="bossName"></span><div class="bar"><i id="bhp"></i></div></div><div id="toast"></div>
-<div id="swordBar" hidden></div><div id="levels"></div><div id="cds"><div class="skill"><span><b>空格</b><span id="dash"></span></span><em id="dbar"></em></div><div class="skill"><span><b>E</b><span id="wave"></span></span><em id="wbar"></em></div></div>
+<style>#timers11{position:absolute;pointer-events:none;left:2vw;bottom:91px;padding:9px 15px;white-space:pre;line-height:1.85;font-size:13px;color:#bcf5e9;background:linear-gradient(90deg,#061d25ed 0%,#0a2229cb 78%,transparent);border-left:2px solid #d6bd86;font-variant-numeric:tabular-nums}
+#timers11:empty{display:none}
+#timers11::first-line{color:#f9dca0}
+#paper01:has(.folio11){width:min(920px,94vw);padding:28px 38px 22px}
+#paper01 .folio11 h1{font:32px SimSun;margin:8px 0}
+#paper01 .folio11 h3{font:21px SimSun;margin:4px 0 10px;color:#ffe4b7}
+#paper01 .folio11 p{font-size:14px;line-height:1.6;color:#b6cdc8;margin:8px 0 12px}
+.columns11{display:grid;grid-template-columns:1.05fr 1fr;gap:32px}
+.spell11{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #92ceba30}
+#paper01 .spell11 small{display:block;font:12px 'Microsoft YaHei UI';margin:4px 0 0;color:#a7c4c1}
+#paper01 .folio11 button{padding:6px 12px;margin-left:4px;min-width:42px}
+.folio11 .form11{background:#2e545337;border-top:1px solid #9fded94d;padding:14px 15px 3px;margin:10px 0}
+.folio11 .form11 strong{font-size:14px;color:#91dccc;font-weight:normal}
+.folio11 .form11 button{float:right}
+.row01:has(>button:nth-child(5))>button:last-child{grid-column:2/-1;border-left:2px solid #f5c880;background:#20403f85}
+.nodes01>.node01:nth-child(4){grid-column:1/-1;border-left:2px solid #f5c880}
+@media(max-width:820px),(max-height:590px){#timers11{font-size:10px;bottom:100px;left:7px;line-height:1.5;padding:4px 8px}#paper01:has(.folio11){padding:15px 19px}.columns11{gap:12px}.spell11{flex-wrap:wrap}}
+@media(max-width:640px){.columns11{grid-template-columns:1fr}}
+
+</style><div id="timers11"></div><div id="swordBar" hidden></div><div id="levels"></div><div id="cds"><div class="skill"><span><b>空格</b><span id="dash"></span></span><em id="dbar"></em></div><div class="skill"><span><b>E</b><span id="wave"></span></span><em id="wbar"></em></div></div>
 <div id="tips">WASD　移动　 /　 自动攻击<br>Tab　地图　 /　 Esc　暂停</div></section>
 <section id="atlas" hidden><span></span><span></span><span></span><span></span><span></span><i></i><p><b>风灯原</b><small>162 × 162 米　 /　 北朝上</small><br>每处补给恢复 36 生命<br>获得 6 灵砂，吸取全图掉落<br><br>Tab　返回战斗</p></section>
 <section id="mountMap" hidden><canvas id="mountAtlas" width="960" height="960"></canvas><aside><small id="chartSeed"></small><h2>历练路线</h2><div id="routeMenu"></div><p id="chartNote"></p><button id="leaveMap" class="go">Tab　返回战斗</button></aside></section>
 <section id="modal" class="cover" hidden><div class="sheet"><div class="label" id="sub"></div><h2 id="heading"></h2><p id="message"></p><div id="options"></div><div class="row" id="buttons"></div></div></section>
 <button id="sound">声音　开</button>
 <script>window.addEventListener('error',e=>{const el=document.getElementById('loading');el.textContent='加载异常　'+e.message;el.hidden=false});</script>
-<script type="module" src="./cangwu-a01.js" onerror="document.getElementById('loading').textContent='载入失败，请刷新重试'"></script></body></html>
+<script type="module" src="./cangwu-b011.js" onerror="document.getElementById('loading').textContent='载入失败，请刷新重试'"></script></body></html>
