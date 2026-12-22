@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1417">
+<title>归潮 · 化神三大阵｜走阵与起阵</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1417;color:#faf4df;font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color-scheme:dark}
+main{max-width:960px;margin:auto;padding:0 max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header,footer,.row,aside{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:24px 0 15px}
+h1,h2{margin:0;font-family:"Songti SC","SimSun",serif;font-weight:600}
+h1{font-size:clamp(25px,5vw,32px);letter-spacing:.06em}
+small{color:#cbaf7e;letter-spacing:.13em;font-size:13px}
+video{display:block;background:#000;width:100%;height:auto;aspect-ratio:16/9;border-radius:8px;outline:1px solid #e4d2aa33}
+aside,footer{font-size:13px;color:#b1c6c6;padding:13px 0}
+nav{margin:7px 0}
+.row{border-bottom:1px solid #bedcdc20;padding:15px 0;gap:6px}
+h2{font-size:clamp(16px,4.4vw,21px)}
+p{margin:1px 0;color:#afc9c8;font-size:13px}
+a{color:#efce91;text-underline-offset:4px}
+.row a{flex:0 0 clamp(68px,20vw,112px);text-align:center;padding:6px 0;color:#d8edec;border-radius:6px;background:#18282c;text-decoration:none;line-height:1.4;font-size:14px}
+time{display:block;color:#b4c7ca;font-size:12px;font-variant-numeric:tabular-nums}
+.row a[aria-current]{background:#e7cc9c;color:#152123}
+.row a[aria-current] time{color:#50432c}
+.row div{flex:1}
+@media(max-width:355px){.row a{flex-basis:59px}main{padding-inline:10px}.row{gap:4px}h2{font-size:15px}}
+@media(orientation:landscape) and (max-height:540px){header{display:none}video{height:96svh;object-fit:contain}}
+</style>
+<main>
+<header><div><small>归潮　/　走阵与起阵</small><h1>化神三大阵</h1></div><small>02:42</small></header>
+<video src="arrays.mp4" poster="../../zhuxian/sweep.jpg" controls playsinline preload="metadata" width="1280" height="720" aria-label="化神三大阵完整演示"><a href="arrays.mp4">直接播放 MP4</a></video>
+<aside><span>含强光闪烁与雷声</span><a href="arrays.mp4">直接播放 MP4 ↗</a></aside>
+<nav aria-label="选段播放">
+<div class="row"><div><h2>诛仙剑阵</h2><p>周身斩</p></div>
+<a href="arrays.mp4#t=0" data-time="0">走阵<time>00:00</time></a>
+<a href="arrays.mp4#t=27.4" data-time="27.4">起阵<time>00:27</time></a></div>
+<div class="row"><div><h2>四风火天象阵</h2><p>风刃术</p></div>
+<a href="arrays.mp4#t=56.4" data-time="56.4">走阵<time>00:56</time></a>
+<a href="arrays.mp4#t=79.767" data-time="79.767">起阵<time>01:20</time></a></div>
+<div class="row"><div><h2>五行相生雷罚大阵</h2><p>散雷术</p></div>
+<a href="arrays.mp4#t=94.884" data-time="94.884">走阵<time>01:35</time></a>
+<a href="arrays.mp4#t=122.017" data-time="122.017">起阵<time>02:02</time></a></div>
+</nav>
+<footer><span>路线与特效预演 · 720p</span><a href="arrays.mp4" download="归潮-化神三大阵.mp4">下载视频 · 75.6 MB</a></footer>
+<p role="status"></p>
+</main>
+<script>
+const player=document.querySelector("video"), links=[...document.querySelectorAll("[data-time]")], note=document.querySelector("[role=status]");
+function mark(){
+  const active=links.filter(a=>Number(a.dataset.time)<=player.currentTime).pop();
+  for(const link of links) link===active ? link.setAttribute("aria-current","time") : link.removeAttribute("aria-current");
+}
+for(const link of links) link.addEventListener("click", event=>{
+  if(event.metaKey||event.ctrlKey||player.error)return;
+  event.preventDefault();
+  player.currentTime=Number(link.dataset.time);
+  player.play().catch(e=>{if(e.name!=="AbortError")note.textContent="请点画面上的播放键，或使用上方的 MP4 直链。"});
+  if(player.getBoundingClientRect().top<0)player.scrollIntoView({block:"start"});
+});
+player.addEventListener("timeupdate",mark);
+player.addEventListener("playing",()=>note.textContent="");
+player.addEventListener("error",()=>note.textContent="请用 Safari 或 Chrome 打开上方的 MP4 直链。");
+mark();
+</script>
+</html>
