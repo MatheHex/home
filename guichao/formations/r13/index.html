@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1417">
+<title>归潮 · 化神三大阵｜实战碰撞 · 原地起阵</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1417;color:#faf4df;font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color-scheme:dark}
+main{max-width:960px;margin:auto;padding:0 max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header,footer,.row,aside{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:24px 0 15px}
+h1,h2{margin:0;font-family:"Songti SC","SimSun",serif;font-weight:600}
+h1{font-size:clamp(25px,5vw,32px);letter-spacing:.06em}
+small{color:#cbaf7e;letter-spacing:.13em;font-size:13px}
+video{display:block;background:#000;width:100%;height:auto;aspect-ratio:16/9;border-radius:8px;outline:1px solid #e4d2aa33}
+aside,footer{font-size:13px;color:#b1c6c6;padding:13px 0}
+nav{margin:7px 0}
+.row{border-bottom:1px solid #bedcdc20;padding:15px 0;gap:6px}
+h2{font-size:clamp(16px,4.4vw,21px)}
+p{margin:1px 0;color:#afc9c8;font-size:13px}
+a{color:#efce91;text-underline-offset:4px}
+.row a{flex:0 0 clamp(68px,20vw,112px);text-align:center;padding:6px 0;color:#d8edec;border-radius:6px;background:#18282c;text-decoration:none;line-height:1.4;font-size:14px}
+time{display:block;color:#b4c7ca;font-size:12px;font-variant-numeric:tabular-nums}
+.row a[aria-current]{background:#e7cc9c;color:#152123}
+.row a[aria-current] time{color:#50432c}
+.row div{flex:1}
+@media(max-width:355px){.row a{flex-basis:59px}main{padding-inline:10px}.row{gap:4px}h2{font-size:15px}}
+@media(orientation:landscape) and (max-height:540px){header{display:none}video{height:96svh;object-fit:contain}}
+</style>
+<main>
+<header><div><small>归潮　/　实战碰撞 · 原地起阵</small><h1>化神三大阵</h1></div><small>02:41</small></header>
+<video src="field.mp4" poster="poster.jpg" controls playsinline preload="metadata" width="1280" height="720" aria-label="三大阵实机录屏"><a href="field.mp4">直接播放 MP4</a></video>
+<aside><span>含强光闪烁与雷声</span><a href="field.mp4">直接播放 MP4 ↗</a></aside>
+<nav aria-label="选段播放">
+<div class="row"><div><h2>诛仙剑阵</h2><p>苍梧山境 · 周身斩</p></div>
+<a href="field.mp4#t=0.000" data-time="0.000">走阵<time>00:00</time></a>
+<a href="field.mp4#t=40.459" data-time="40.459">起阵<time>00:40</time></a>
+</div>
+<div class="row"><div><h2>四风火天象阵</h2><p>风灯原 · 风刃术</p></div>
+<a href="field.mp4#t=54.833" data-time="54.833">走阵<time>00:54</time></a>
+<a href="field.mp4#t=87.037" data-time="87.037">起阵<time>01:27</time></a>
+</div>
+<div class="row"><div><h2>五行相生雷罚大阵</h2><p>苍梧山境 · 散雷术</p></div>
+<a href="field.mp4#t=102.967" data-time="102.967">走阵<time>01:42</time></a>
+<a href="field.mp4#t=137.110" data-time="137.110">起阵<time>02:17</time></a>
+</div>
+</nav>
+<div style="margin-top:20px"><a href="gate.mp4">另看赤炉千峡地表的实战雷罚 ↗</a>
+<p style="margin-top:12px">阵心留在布阵处。敌人实时移动、受击和掉血，阵法单独统计命中、伤害和斩杀。自动化键鼠实录，化神前置按测试条件开放。</p></div>
+<footer><span>独立测试 · 720p</span><a href="field.mp4" download="归潮-化神三大阵.mp4">下载视频 · 68.6 MB</a></footer>
+<p role="status"></p>
+</main>
+<script>
+const player=document.querySelector("video"), links=[...document.querySelectorAll("[data-time]")], note=document.querySelector("[role=status]");
+function mark(){
+  const active=links.filter(a=>Number(a.dataset.time)<=player.currentTime).pop();
+  for(const link of links) link===active ? link.setAttribute("aria-current","time") : link.removeAttribute("aria-current");
+}
+for(const link of links) link.addEventListener("click", event=>{
+  if(event.metaKey||event.ctrlKey||player.error)return;
+  event.preventDefault();
+  player.currentTime=Number(link.dataset.time);
+  player.play().catch(e=>{if(e.name!=="AbortError")note.textContent="请点画面上的播放键，或使用上方的 MP4 直链。"});
+  if(player.getBoundingClientRect().top<0)player.scrollIntoView({block:"start"});
+});
+player.addEventListener("timeupdate",mark);
+player.addEventListener("playing",()=>note.textContent="");
+player.addEventListener("error",()=>note.textContent="请用 Safari 或 Chrome 打开上方的 MP4 直链。");
+mark();
+</script>
+</html>
