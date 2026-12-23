@@ -109,7 +109,8 @@
    translatePage();
    window.dispatchEvent(new CustomEvent("mathehex:language",{detail:{language}}));
  }
- window.MatheHexLocale={get language(){return language},lookup,setLanguage,refresh:schedule};
+ const normalizeSearch = value => String(value ?? "").normalize("NFD").toLowerCase().replace(/([aeiou])\u0301/g,"$1").normalize("NFC").trim();
+ window.MatheHexLocale={get language(){return language},lookup,setLanguage,normalizeSearch,refresh:schedule};
  function setup(){
    const css=document.createElement("style");
    css.textContent="#mh-locale{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .55rem;font:600 13px/1.4 system-ui,sans-serif;color:#244b43;padding:.4rem .65rem;background:#fff7e7;border:1px solid #a79a80;border-radius:4px;max-width:100%;min-width:0}#mh-locale label{white-space:nowrap}#mh-locale select{font:inherit;max-width:100%;color:#204e47;background:#fff;border:1px solid #a79a80;border-radius:3px;padding:.2rem .35rem;min-height:34px}#mh-locale .mh-note{font-weight:400;font-size:11px;max-width:37ch;line-height:1.25}#mh-locale.mh-original{position:fixed;bottom:8px;right:8px;z-index:5000;max-width:min(310px,calc(100vw - 16px));box-shadow:0 2px 10px #0003}#mh-locale .mh-note[hidden]{display:none}#mh-locale a{color:#204e47;text-decoration:underline}html[lang=en] .ai-column,html[lang=es] .ai-column{min-height:max-content;aspect-ratio:1}html[lang=en] .ai-column h2,html[lang=es] .ai-column h2{overflow-wrap:anywhere;letter-spacing:-.04em}html[lang=en] .ed-frontspread #zx-title,html[lang=es] .ed-frontspread #zx-title{white-space:normal}html[lang=en] .gc-feature .gc-actions,html[lang=es] .gc-feature .gc-actions{grid-template-columns:1fr}html[lang=en] .gc-feature .gc-enter,html[lang=es] .gc-feature .gc-enter{white-space:normal} @media(max-width:600px){#mh-locale{font-size:12px;max-width:100%}#mh-locale .mh-note{max-width:100%;flex-basis:100%}}";
