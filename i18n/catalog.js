@@ -120,9 +120,9 @@ window.MatheHexCatalog = {
     "Explore the knowledge collection",
     "Explorar la colección"
   ],
-  "B011　／　生存试炼": [
-    "B011 / Survival trial",
-    "B011 / Prueba de supervivencia"
+  "R1B011　／　生存试炼": [
+    "R1B011 / Survival trial",
+    "R1B011 / Prueba de supervivencia"
   ],
   "归潮": [
     "Return of the Tide",
@@ -132,9 +132,9 @@ window.MatheHexCatalog = {
     "Cangwu Sword Chronicle · Chapter One",
     "Crónica de la espada de Cangwu · Capítulo uno"
   ],
-  "在界外归庐装配双术法，预选复合阵。随凌霄迎战二十一种山野来敌，召灵剑、踏阵眼，撑过四十分钟的三倍怪潮。B011 使用独立存档。": [
-    "Equip two arts at the refuge and choose a compound formation. Join Lingxiao against 21 foes, summon spirit swords, activate formation points and survive 40 minutes of triple enemy waves. B011 uses an independent save.",
-    "Equipa dos artes en el refugio y elige una formación compuesta. Acompaña a Lingxiao contra 21 enemigos, invoca espadas espirituales, activa puntos de formación y sobrevive 40 minutos a oleadas triples. B011 usa una partida independiente."
+  "在界外归庐选好两门术法和一座复合阵，从万界星枢进入苍梧山境。与凌霄一起迎战二十种来敌，撑过四十分钟的 R1 固定怪潮。沿用 B011 存档。": [
+    "Choose two arts and a compound formation at the refuge, then enter Cangwu through the Star Nexus. Face 20 enemy types with Lingxiao and survive 40 minutes of fixed R1 waves. B011 saves carry over.",
+    "Elige dos artes y una formación compuesta en el refugio y entra en Cangwu por el Nexo Estelar. Enfréntate con Lingxiao a 20 tipos de enemigos durante 40 minutos de oleadas fijas de R1. Se conservan las partidas de B011."
   ],
   "在线试玩": [
     "Play online",
@@ -144,9 +144,9 @@ window.MatheHexCatalog = {
     "Download game",
     "Descargar juego"
   ],
-  "离线包含第二章矿山试行 · ZIP 49.4 MB": [
-    "Offline includes Chapter Two mine trial · ZIP 49.4 MB",
-    "La versión sin conexión incluye la mina del capítulo dos · ZIP 49,4 MB"
+  "第一章 · 苍梧山境　/　ZIP 46.7 MB": [
+    "Chapter One · Cangwu Mountain / ZIP 46.7 MB",
+    "Capítulo uno · Monte Cangwu / ZIP 46,7 MB"
   ],
   "解压后用 Chrome 或 Edge 打开 HTML 文件": [
     "Unzip and open the HTML file with Chrome or Edge",
@@ -604,9 +604,9 @@ window.MatheHexCatalog = {
     "Focus Training · Schulte and dot flash",
     "Entrenamiento de atención · Schulte y puntos"
   ],
-  "苍梧剑录　|　B011 第一章 · 界外归庐": [
-    "Cangwu Sword Chronicle · B011 Chapter One",
-    "Crónica de Cangwu · B011 capítulo uno"
+  "苍梧剑录　|　R1B011 第一章 · 界外归庐": [
+    "Cangwu Sword Chronicle · R1B011 Chapter One",
+    "Crónica de Cangwu · R1B011, capítulo uno"
   ],
   "花岛 · 第一阶段 | MatheHex": [
     "Flower Island · Part One | MatheHex",
