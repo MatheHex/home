@@ -1,0 +1,403 @@
+{
+  "format": "pianoroll",
+  "version": "1.0.0",
+  "title": "三小节检验曲",
+  "ticksPerQuarter": 960,
+  "pitchConvention": "MIDI_C4_60_A0_21_C8_108",
+  "source": {
+    "label": "example-source.txt 自作文字谱",
+    "pageCount": 1,
+    "scope": "complete",
+    "description": "三小节 C 大调 4/4 文字谱，左右手明确，无反复。页码1是文字谱的逻辑页。不是外部乐谱识别结果。"
+  },
+  "coverage": {
+    "pitchRhythm": "complete",
+    "pedal": "transcribed"
+  },
+  "review": {
+    "state": "ready",
+    "scoreCheck": "authorChecked",
+    "summary": "根据随包自作文字谱逐项核对；检验格式和边界规则，不代表任何AI对真实乐谱的识别准确率。"
+  },
+  "totalTicks": 11520,
+  "sourceMeasures": [
+    {
+      "id": "s1",
+      "page": 1,
+      "label": "1",
+      "locator": "自作文字谱第1小节"
+    },
+    {
+      "id": "s2",
+      "page": 1,
+      "label": "2",
+      "locator": "自作文字谱第2小节"
+    },
+    {
+      "id": "s3",
+      "page": 1,
+      "label": "3",
+      "locator": "自作文字谱第3小节"
+    }
+  ],
+  "voices": [
+    {
+      "id": "RH1",
+      "label": "右手和弦及旋律声部"
+    },
+    {
+      "id": "LH1",
+      "label": "左手低音声部"
+    }
+  ],
+  "measures": [
+    {
+      "id": "m1",
+      "sourceMeasureId": "s1",
+      "occurrence": 1,
+      "startTick": 0,
+      "durationTick": 3840,
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "kind": "full"
+    },
+    {
+      "id": "m2",
+      "sourceMeasureId": "s2",
+      "occurrence": 1,
+      "startTick": 3840,
+      "durationTick": 3840,
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "kind": "full"
+    },
+    {
+      "id": "m3",
+      "sourceMeasureId": "s3",
+      "occurrence": 1,
+      "startTick": 7680,
+      "durationTick": 3840,
+      "timeSignature": {
+        "numerator": 4,
+        "denominator": 4
+      },
+      "kind": "full"
+    }
+  ],
+  "notes": [
+    {
+      "id": "n01",
+      "pitch": 48,
+      "startTick": 0,
+      "durationTick": 1920,
+      "hand": "left",
+      "voiceId": "LH1",
+      "reviewStatus": "authorChecked",
+      "sourceSegments": [
+        {
+          "measureId": "m1",
+          "offsetTick": 0,
+          "durationTick": 1920,
+          "locator": "LH1 起点 0 ticks 音高 48"
+        }
+      ]
+    },
+    {
+      "id": "n02",
+      "pitch": 60,
+      "startTick": 0,
+      "durationTick": 960,
+      "hand": "right",
+      "voiceId": "RH1",
+      "reviewStatus": "authorChecked",
+      "sourceSegments": [
+        {
+          "measureId": "m1",
+          "offsetTick": 0,
+          "durationTick": 960,
+          "locator": "RH1 起点 0 ticks 音高 60"
+        }
+      ]
+    },
+    {
+      "id": "n03",
+      "pitch": 64,
+      "startTick": 0,
+      "durationTick": 960,
+      "hand": "right",
+      "voiceId": "RH1",
+      "reviewStatus": "authorChecked",
+      "sourceSegments": [
+        {
+          "measureId": "m1",
+          "offsetTick": 0,
+          "durationTick": 960,
+          "locator": "RH1 起点 0 ticks 音高 64"
+        }
+      ]
+    },
+    {
+      "id": "n04",
+      "pitch": 67,
+      "startTick": 0,
+      "durationTick": 960,
+      "hand": "right",
+      "voiceId": "RH1",
+      "reviewStatus": "authorChecked",
+      "sourceSegments": [
+        {
+          "measureId": "m1",
+          "offsetTick": 0,
+          "durationTick": 960,
+          "locator": "RH1 起点 0 ticks 音高 67"
+        }
+      ]
+    },
+    {
+      "id": "n05",
+      "pitch": 60,
+      "startTick": 960,
+      "durationTick": 480,
+      "hand": "right",
+      "voiceId": "RH1",
+      "reviewStatus": "authorChecked",
+      "sourceSegments": [
+        {
+          "measureId": "m1",
+          "offsetTick": 960,
+          "durationTick": 480,
+          "locator": "RH1 起点 960 ticks 音高 60"
+        }
+      ]
+    },
+    {
+      "id": "n06",
+      "pitch": 60,
+      "startTick": 1440,
+      "durationTick": 480,
+      "hand": "right",
+      "voiceId": "RH1",
+      "reviewStatus": "authorChecked",
+      "sourceSegments": [
+        {
+          "measureId": "m1",
+          "offsetTick": 1440,
+          "durationTick": 480,
+          "locator": "RH1 起点 1440 ticks 音高 60"
+        }
+      ]
+    },
+    {
+      "id": "n07",
+      "pitch": 60,
+      "startTick": 2880,
+      "durationTick": 1920,
+      "hand": "right",
+      "voiceId": "RH1",
+      "reviewStatus": "authorChecked",
+      "sourceSegments": [
+        {
+          "measureId": "m1",
+          "offsetTick": 2880,
+          "durationTick": 960,
+          "locator": "右手第4拍 C4 四分音符 延音线起点"
+        },
+        {
+          "measureId": "m2",
+          "offsetTick": 0,
+          "durationTick": 960,
+          "locator": "右手第1拍 C4 四分音符 延音线终点"
+        }
+      ]
+    },
+    {
+      "id": "n08",
+      "pitch": 43,
+      "startTick": 3840,
+      "durationTick": 3840,
+      "hand": "left",
+      "voiceId": "LH1",
+      "reviewStatus": "authorChecked",
+      "sourceSegments": [
+        {
+          "measureId": "m2",
+          "offsetTick": 0,
+          "durationTick": 3840,
+          "locator": "LH1 起点 0 ticks 音高 43"
+        }
+      ]
+    },
+    {
+      "id": "n09",
+      "pitch": 62,
+      "startTick": 4800,
+      "durationTick": 320,
+      "hand": "right",
+      "voiceId": "RH1",
+      "reviewStatus": "authorChecked",
+      "sourceSegments": [
+        {
+          "measureId": "m2",
+          "offsetTick": 960,
+          "durationTick": 320,
+          "locator": "RH1 起点 960 ticks 音高 62"
+        }
+      ]
+    },
+    {
+      "id": "n10",
+      "pitch": 64,
+      "startTick": 5120,
+      "durationTick": 320,
+      "hand": "right",
+      "voiceId": "RH1",
+      "reviewStatus": "authorChecked",
+      "sourceSegments": [
+        {
+          "measureId": "m2",
+          "offsetTick": 1280,
+          "durationTick": 320,
+          "locator": "RH1 起点 1280 ticks 音高 64"
+        }
+      ]
+    },
+    {
+      "id": "n11",
+      "pitch": 65,
+      "startTick": 5440,
+      "durationTick": 320,
+      "hand": "right",
+      "voiceId": "RH1",
+      "reviewStatus": "authorChecked",
+      "sourceSegments": [
+        {
+          "measureId": "m2",
+          "offsetTick": 1600,
+          "durationTick": 320,
+          "locator": "RH1 起点 1600 ticks 音高 65"
+        }
+      ]
+    },
+    {
+      "id": "n12",
+      "pitch": 67,
+      "startTick": 5760,
+      "durationTick": 1920,
+      "hand": "right",
+      "voiceId": "RH1",
+      "reviewStatus": "authorChecked",
+      "sourceSegments": [
+        {
+          "measureId": "m2",
+          "offsetTick": 1920,
+          "durationTick": 1920,
+          "locator": "RH1 起点 1920 ticks 音高 67"
+        }
+      ]
+    },
+    {
+      "id": "n13",
+      "pitch": 48,
+      "startTick": 7680,
+      "durationTick": 3840,
+      "hand": "left",
+      "voiceId": "LH1",
+      "reviewStatus": "authorChecked",
+      "sourceSegments": [
+        {
+          "measureId": "m3",
+          "offsetTick": 0,
+          "durationTick": 3840,
+          "locator": "LH1 起点 0 ticks 音高 48"
+        }
+      ]
+    },
+    {
+      "id": "n14",
+      "pitch": 60,
+      "startTick": 7680,
+      "durationTick": 1920,
+      "hand": "right",
+      "voiceId": "RH1",
+      "reviewStatus": "authorChecked",
+      "sourceSegments": [
+        {
+          "measureId": "m3",
+          "offsetTick": 0,
+          "durationTick": 1920,
+          "locator": "RH1 起点 0 ticks 音高 60"
+        }
+      ]
+    },
+    {
+      "id": "n15",
+      "pitch": 64,
+      "startTick": 7680,
+      "durationTick": 1920,
+      "hand": "right",
+      "voiceId": "RH1",
+      "reviewStatus": "authorChecked",
+      "sourceSegments": [
+        {
+          "measureId": "m3",
+          "offsetTick": 0,
+          "durationTick": 1920,
+          "locator": "RH1 起点 0 ticks 音高 64"
+        }
+      ]
+    },
+    {
+      "id": "n16",
+      "pitch": 67,
+      "startTick": 7680,
+      "durationTick": 1920,
+      "hand": "right",
+      "voiceId": "RH1",
+      "reviewStatus": "authorChecked",
+      "sourceSegments": [
+        {
+          "measureId": "m3",
+          "offsetTick": 0,
+          "durationTick": 1920,
+          "locator": "RH1 起点 0 ticks 音高 67"
+        }
+      ]
+    },
+    {
+      "id": "n17",
+      "pitch": 60,
+      "startTick": 10560,
+      "durationTick": 960,
+      "hand": "right",
+      "voiceId": "RH1",
+      "reviewStatus": "authorChecked",
+      "sourceSegments": [
+        {
+          "measureId": "m3",
+          "offsetTick": 2880,
+          "durationTick": 960,
+          "locator": "RH1 起点 2880 ticks 音高 60"
+        }
+      ]
+    }
+  ],
+  "pedal": [
+    {
+      "id": "p1",
+      "startTick": 0,
+      "durationTick": 1920,
+      "reviewStatus": "authorChecked",
+      "sourceRefs": [
+        {
+          "sourceMeasureId": "s1",
+          "locator": "第1拍踩下，第3拍放开"
+        }
+      ]
+    }
+  ],
+  "issues": []
+}

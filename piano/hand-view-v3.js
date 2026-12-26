@@ -1,5 +1,5 @@
 // Optional piano overlay. All input comes from the player's physical key events.
-import {createPairer,key} from './pairing-v2.js';
+import {createPairer,sample} from './pairing-v2.js';
 import {bindRig,rig} from './hand-rig-v2.js';
 const compile=createPairer(),at=bindRig(rig);
 let presets;
@@ -11,8 +11,12 @@ export function mount(host){
  let plan=null,on=false,epoch=0,id='',pending=false,cache=new Map(),last='',all=[],index=new Map();
  const surface=$('pairSkin'),style=$('pairStyle'),hint=$('pairHint');
  let renderer=null,loading=false,failed=false;
- try{if(localStorage.getItem('piano:handStyle:v3')==='bones')style.value='bones'}catch{}
+ try{
+  const saved=localStorage.getItem('piano:handStyle:v3');
+  if(['skin','bones','digits'].includes(saved))style.value=saved;
+ }catch{}
  function refreshSkin(){
+  stage.dataset.fingers=style.value;
   const wanted=on&&style.value==='skin';
   surface.hidden=!(wanted&&renderer);
   hint.textContent=!wanted?'':failed?'三维显示不可用，已切换为骨架':renderer?'':'正在载入三维手…';
@@ -95,8 +99,9 @@ export function mount(host){
    }catch{note=' · 本次有效，未能保存'}
    if(save)host.preference(true);
    visible(true);
-   report('候选指法 '+(all.length-plan.unmatched.length)+' / '+all.length+' 次按键 · '+(table[id]?'预计算曲库':'本地计算')+note+
-    (plan.unmatched.length?' · 待调整 '+plan.unmatched.slice(0,6).join('、'):''));
+   const missing=plan.unmatched.length;
+   report('候选指法覆盖 '+(all.length-missing)+' / '+all.length+' 次按键'+note+
+    (missing?'。另有 '+missing+' 次缺少手别或难以安排指法，已留空。':''));
   }catch(e){report('未应用新设置 · '+e.message)}
   finally{if(seq===epoch){pending=false;button.disabled=false}}
  }
@@ -109,14 +114,15 @@ export function mount(host){
   const width=canvas.clientWidth,height=canvas.clientHeight;
   if(!width||!height)return;
   const dpr=Math.min(2,window.devicePixelRatio||1);
-  const stamp=[width,height,dpr,geo.low,geo.whiteWidth,left,t].join('/');
+  const lip=keyboard.offsetHeight,compact=stage.classList.contains('compact');
+  const stamp=[width,height,lip,compact,dpr,geo.low,geo.whiteWidth,left,t].join('/');
   if(last===stamp)return;last=stamp;
   if(canvas.width!==Math.round(width*dpr)||canvas.height!==Math.round(height*dpr)){
    canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);
   }
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
   const origin=geo.keys[0].center-left,scale=geo.whiteWidth/23.5;
-  const lip=keyboard.offsetHeight,depth=(height-lip)/110;
+  const depth=(height-lip)/110;
   const solid=renderer&&!surface.hidden;
   if(solid)renderer.begin(width,height,dpr,origin,scale,lip,depth);
   const project=([x,y,z])=>[origin+scale*x,lip-y*(y<0?depth:lip/124)-z*.065];
@@ -126,10 +132,20 @@ export function mount(host){
    ctx.lineWidth=width;ctx.strokeStyle=color;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
   }
   for(const hand of ['left','right']){
+   const color=hand==='left'?'#55dfc1':'#ffbf66';
+   function dot(pitch,finger){
+    const k=geo.keys[pitch-geo.low];
+    if(k)dots.push([k.center-left,compact?lip*.54:lip-(k.black ? .51 : .19)*lip,color,finger]);
+   }
+   if(style.value==='digits'){
+    // No WebGL or joint solution needed for a plain finger number.
+    const pose=sample(plan,t,hand);
+    if(pose)for(const d of pose.digits)if(d.touch)dot(d.pitch,d.finger);
+    continue;
+   }
    const frame=at(plan,t,hand,geo.low);
    if(!frame)continue;
    const {f,misses}=frame;
-   const color=hand==='left'?'#55dfc1':'#ffbf66';
    const weight=Math.min(12,Math.max(3,scale*7));
    if(!misses.length&&solid)renderer.draw(frame);
    else if(!misses.length){
@@ -148,12 +164,11 @@ export function mount(host){
    }
    f.digits.forEach((d,i)=>{
     if(!d.touch)return;
-    const k=geo.keys[d.activePitch-geo.low];
-    if(k)dots.push([k.center-left,lip-(k.black ? .51 : .19)*lip,color,i+1]);
+    dot(d.activePitch,i+1);
    });
   }
   for(const [x,y,color,num] of dots){
-   const r=Math.max(6,Math.min(12,geo.whiteWidth*.42));
+   const r=compact?Math.max(5.5,Math.min(lip*.48,geo.whiteWidth*.37)):Math.max(6,Math.min(12,geo.whiteWidth*.42));
    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
    ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#112e30';ctx.lineWidth=1.5;ctx.stroke();
    ctx.fillStyle='#112e30';ctx.textAlign='center';ctx.textBaseline='middle';

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 160" fill="none">
+  <g stroke="white">
+    <ellipse cx="64" cy="130" rx="52" ry="13" stroke-width="1.4" opacity=".8"/>
+    <ellipse cx="64" cy="130" rx="35" ry="8" stroke-width=".9" opacity=".65"/>
+    <ellipse cx="64" cy="130" rx="17" ry="4" stroke-width="1.5" opacity=".85"/>
+    <path d="M19 118C22 91 34 84 39 62c3 26 10 35 16 48M109 118C106 91 94 84 89 62c-3 26-10 35-16 48" stroke-width="1.4" opacity=".85"/>
+    <path d="M64 26C53 48 40 64 41 83a23 23 0 0 0 46 0C88 64 75 48 64 26Z" fill="white" fill-opacity=".12" stroke-width="1.2"/>
+    <path d="M64 43C58 59 52 70 52 81c0 9 4 15 12 15" stroke-width="2.5" opacity=".85" stroke-linecap="round"/>
+    <path d="M6 133C25 151 103 151 122 133" stroke-width=".7" opacity=".4"/>
+    <path d="M35 110C31 98 27 92 21 88M93 110C97 98 101 92 107 88" opacity=".7"/>
+  </g>
+  <g fill="white"><circle cx="24" cy="67" r="3" opacity=".7"/><circle cx="104" cy="58" r="4" opacity=".6"/><circle cx="45" cy="27" r="2.5"/><circle cx="81" cy="15" r="2"/><circle cx="12" cy="105" r="2"/><circle cx="117" cy="96" r="2.8"/><path d="m64 3 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z"/></g>
+</svg>

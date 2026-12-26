@@ -12,6 +12,10 @@ function palm(s,t){
  const local=(x,y,z)=>add(w,add(mul(right,x*s.hand),add(mul(forward,y),mul(up,z))));
  return {w,right,forward,up,local,yaw,roll,pitch,arm:unit([-.08*s.hand,1,.035+(z-51)/205])};
 }
+// Distance to the fingertip at the joint limit used by solve().
+function chainLength([a,b,c],bend,ratio){
+ return Math.sqrt(a*a+b*b+c*c+2*(a*b*Math.cos(bend)+b*c*Math.cos(bend*ratio)+a*c*Math.cos(bend*(1+ratio))));
+}
 function solve(root,goal,pole,lens,ratio){
  const d=sub(goal,root),dist=length(d),axis=unit(d),side=unit(sub(pole,mul(axis,dot(axis,pole))));
  const [a,b,c]=lens;
@@ -33,6 +37,27 @@ function solve(root,goal,pole,lens,ratio){
 export const rig={add,mul,palm,solve,origins,bones,radii,keyX:key};
 // bind-rig.mjs — dependency injection keeps the compiler usable without WebGL.
 
+// Translate a rigid palm, keeping the original joint and key limits. Most
+// chords fit by sliding sideways alone. Project difficult ones against the
+// reachable distance of each pressed finger, never more than 24 passes.
+function fitPalm(contacts,x){
+ let y=0,z=0;
+ for(let pass=0;pass<24;pass++){
+  let worst=0;
+  for(const c of contacts){
+   const dx=c.x-x,dy=c.y-y,dz=c.z-z,r=Math.hypot(dx,dy,dz);
+   const correction=r-Math.max(c.min,Math.min(c.max,r));
+   if(Math.abs(correction)<.005)continue;
+   const s=correction/(r||1);
+   x+=s*dx;
+   y=Math.min(23,Math.max(-20,y+s*dy));
+   z=Math.min(15,Math.max(-14,z+s*dz));
+   worst=Math.max(worst,Math.abs(correction));
+  }
+  if(worst<.03)break;
+ }
+ return [x,y,z];
+}
 export function bindRig(rig){
  const {palm,origins,bones,radii,solve,add,mul,keyX}=rig;
  return function at(plan,t,h,base=60){
@@ -41,7 +66,12 @@ export function bindRig(rig){
   const hand=h==='right'?1:-1,{fold,digits}=pose;
   const off=keyX(base);
   const center=pose.center-off;
-  const open=Math.min(1,pose.span/164.5);
+  // A held octave needs its full spread until the last finger lifts.
+  let first=Infinity,last=-Infinity;
+  for(const d of digits)if(d.touch){
+   first=Math.min(first,d.point[0]);last=Math.max(last,d.point[0]);
+  }
+  const open=Math.min(1,Math.max(pose.span,last-first)/164.5);
   // Anticipate black keys. Keep the wrist inside the reachable interval of
   // the loaded fingers, without changing bone length or moving a key.
   const reach=Math.max(0,...digits.map((d,j)=>easeLocal((d.point[1]-42)/19)*[32,17,13,17,29][j]));
@@ -49,22 +79,45 @@ export function bindRig(rig){
     hand*fold*2,hand*fold*4,1-fold*2];
   const s={hand,keys:[base],x:[0,0,0,0,center],poses:[[-1,...row],[1,...row]]};
   const provisional=palm(s,0);
+  const contacts=[];
   let lo=-Infinity,hi=Infinity;
   for(const [j,d] of digits.entries()){
    if(!d.touch)continue;
    const root=provisional.local(...origins[j]),[x,y,z]=d.point;
    const radius=bones[j].reduce((x,y)=>x+y,0)-.2;
+   const ratio=j===0 ? .53-.16*fold : .62;
+   contacts.push({x:x-off-root[0],y:y-root[1],z:z+radii[j]-9.6*(1-y/200)*(d.pressure||0)-root[2],
+     min:chainLength(bones[j],1.77,ratio)+.12,max:radius});
    const limit=Math.sqrt(Math.max(0,radius**2-(root[1]-y)**2-(root[2]-z-radii[j]+9.6*(1-y/200))**2));
    lo=Math.max(lo,x-off-root[0]-limit);hi=Math.min(hi,x-off-root[0]+limit);
   }
-  row[0]+=lo>hi?(lo+hi)/2:Math.min(hi,Math.max(lo,0));
+  const lateral=lo>hi?(lo+hi)/2:Math.min(hi,Math.max(lo,0));
+  const [shiftX,shiftY,shiftZ]=fitPalm(contacts,lateral);
+  for(const p of s.poses){
+   p[1]+=shiftX;p[2]+=shiftY;p[3]+=shiftZ;
+  }
   const f=palm(s,0);
+  f.correction=Math.hypot(shiftX,shiftY,shiftZ);
   f.fold=fold;
   const misses=[];
   f.digits=digits.map((d,j)=>{
    const [x,y,z]=d.point;
    const goal=[x-off,y,z+radii[j]-9.6*(1-y/200)*(d.pressure||0)];
    const root=f.local(...origins[j]);
+   if(!d.touch){
+    // Follow the moving hand at rest. Blend a preparation or release only
+    // as far as this finger can travel while another note is still held.
+    const rest=d.restWeight;
+    const spread=hand*(j===0?-30-10*open:(j-2.5)*(4+6*open));
+    const neutral=root[0]+spread;
+    const offset=goal[0]+(neutral-(d.restX-off))*rest-neutral;
+    goal[0]=neutral+Math.max(-42,Math.min(42,offset));
+    // Floating fingers move with the knuckles. Absolute keyboard positions
+    // would point them backwards when the palm moves up onto the black keys.
+    const relaxedY=root[1]+[59,50,55,51,42][j];
+    goal[1]+=rest*(relaxedY-d.restY);
+    goal[2]+=rest*(Math.max(23,root[2]-19)-24-radii[j]);
+   }
    const pole=j?add(f.up,mul(f.right,hand*(j-2.4)*.079)):add(mul(f.right,-hand),mul(f.up,.53-.3*fold));
    const result=solve(root,goal,pole,bones[j],j===0 ? .53-.16*fold : .62);
    if(d.touch&&result.error>.6)misses.push(d.id);

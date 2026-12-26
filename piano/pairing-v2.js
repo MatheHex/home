@@ -169,6 +169,32 @@ function fromPreset(rows,h){
  }
  return frames;
 }
+// A chord may exceed a single hand's reach. Keep all notes whose holds
+// overlap together, then optimise each playable run across the free releases.
+// Never free a finger earlier than its written release to salvage an attack.
+function salvage(notes,h,q){
+ const frames=[],gaps=[];
+ let run=[];
+ const flush=()=>{
+  if(!run.length)return;
+  for(const frame of solvePhrase(run,h,q))frames.push(frame);
+  run=[];
+ };
+ for(let i=0;i<notes.length;){
+  let end=notes[i].end,j=i+1;
+  while(j<notes.length&&notes[j].t<end){end=Math.max(end,notes[j].end);j++}
+  const block=notes.slice(i,j);
+  if(solvePhrase(block,h,q)){
+   for(const n of block)run.push(n);
+  }else{
+   flush();
+   gaps.push({t:block[0].t,end,first:i,last:j});
+  }
+  i=j;
+ }
+ flush();
+ return {frames,gaps};
+}
 export function encodePlan(score,plan){
  const ids=new Map();
  for(const h of sides)for(const lane of plan.tracks[h].lanes)for(const n of lane)ids.set(n.id,n.under?'u':String(n.finger));
@@ -180,7 +206,7 @@ export function createPairer(capacity=256){
  return function compile(score,commands=[],preset=null){
   const q=score.ticksPerQuarter,rows=normalize(score,commands);
   if(preset)check(preset.length===rows.length&&/^[0-5u]+$/.test(preset),'preset mismatch');
-  const indexed=new Map(rows.map((n,i)=>[n.id,i]));
+  const indexed=new Map(score.notes.map((n,i)=>[n.id,i]));
   const unmatched=rows.filter(n=>!sides.includes(n.hand)).map(n=>n.id);
   const stats={hits:0,solved:0,precomputed:0},tracks={};
   for(const h of sides){
@@ -198,17 +224,24 @@ export function createPairer(capacity=256){
     const k=JSON.stringify([version,h,q,!!fixed,normalized]);
     let template;
     if(cache.has(k)){stats.hits++;template=cache.get(k);cache.delete(k)}
-    else if(fixed){
-     stats.precomputed++;
-     template=normalized.some(n=>!n.finger)?null:fromPreset(normalized,h);
-    }else{stats.solved++;template=solvePhrase(normalized,h,q)}
+    else{
+     let sequence;
+     if(fixed&&normalized.every(n=>n.finger)){
+      stats.precomputed++;
+      sequence=fromPreset(normalized,h);
+     }else{
+      stats.solved++;
+      sequence=solvePhrase(normalized,h,q);
+     }
+     template=sequence?{frames:sequence,gaps:[]}:salvage(normalized,h,q);
+    }
     cache.set(k,template);
     if(cache.size>capacity)cache.delete(cache.keys().next().value);
-    if(!template){
-     unmatched.push(...group.map(n=>n.id));
-     gaps.push({t:start,end:group.reduce((end,n)=>Math.max(end,n.end),0)});continue;
+    for(const gap of template.gaps){
+     for(let i=gap.first;i<gap.last;i++)unmatched.push(group[i].id);
+     gaps.push({t:start+gap.t,end:start+gap.end});
     }
-    for(const frame of template){
+    for(const frame of template.frames){
      frames.push({t:start+frame.t,end:start+frame.end,span:frame.span,center:frame.center+key(base)-key(48),
        under:frame.under,wrist:frame.wrist});
      for(const [idx,finger] of frame.attacks){
@@ -258,7 +291,7 @@ export function sample(plan,t,h){
   const w=leave+prep;
   const pos=rest.map((v,k)=>(v*Math.max(0,1-w)+leave*p[k]+prep*r[k])/Math.max(1,w));
   pos[2]+=9*4*w*(1-w);
-  return {id:null,finger:j+1,touch:0,point:pos};
+  return {id:null,finger:j+1,touch:0,point:pos,restX:x,restY:rest[1],restWeight:Math.max(0,1-w)};
  });
  return {h,center,wrist,fold,span:mix(a.span,b.span),digits};
 }

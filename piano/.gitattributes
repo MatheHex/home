@@ -1,0 +1,5 @@
+# Preserve the original imported and downloadable asset bytes on checkout.
+art/** -text
+scores/** -text
+samples/** -text
+downloads/** -text

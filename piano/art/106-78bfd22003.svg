@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="192" viewBox="0 0 64 192" preserveAspectRatio="none">
+  <g fill="none" stroke="#493b28" stroke-width=".45" stroke-linecap="round" opacity=".2">
+    <path d="M2-5C4 24 1 42 3 67s-1 56 1 72-1 37 0 57M7-3c-1 21 1 38 0 54s2 43 0 62 1 56 0 82M12-6c2 31-1 56 1 79s-2 54 0 71 0 31-1 54M18-3c-2 24 1 42-1 64s2 48 1 73 0 48 1 63M23-4c1 31-2 46 0 73s-1 45 1 68-1 44 0 59M30-5c-2 27 1 46 0 67s2 48 0 72 1 39 0 62M36-4c2 28-1 50 1 73s-1 52 0 69-2 37 0 58M42-5c-1 18 1 39 0 63s2 45 0 70 1 48 0 68M48-3c2 24-1 48 1 64s-1 48 0 71 1 44-1 64M54-6c-2 27 1 48 0 75s2 46 0 68 1 40 0 59M60-3c1 26-1 48 0 70s-2 42 0 67 0 42 1 62"/>
+  </g>
+  <g fill="none" stroke="#e2c9a0" stroke-width=".4" stroke-linecap="round" opacity=".12">
+    <path d="M4-2c1 31-1 44 1 71s-1 49 0 69 0 39 1 57M10-5c-1 20 1 42 0 63s2 49 0 68 1 49 0 70M21-4c-1 29 1 49 0 72s2 47 1 71 0 37-1 57M28-4c1 24-1 43 0 69s-1 43 0 66 2 41 1 65M39-3c-1 26 1 49 0 71s2 50 1 69-1 42 0 59M46-2c1 26-2 44 0 66s-1 46 0 70 1 41 0 61M57-4c1 27-1 49 0 69s2 47 0 70 1 40 0 62"/>
+  </g>
+  <g fill="none" stroke="#382c1c" stroke-width=".72" stroke-linecap="round" opacity=".22">
+    <path d="M5.8 14v3.7M14.9 39v5.2M27.1 21v2.8M33.3 56v6.1M46.1 12v4.2M58.8 45v3.4M9.2 79v4.3M20.7 103v6M39.2 88v3.6M51.6 114v4.8M3.8 142v3M16.2 162v5.2M29.4 136v4M43.5 158v6.4M57.1 177v3.7"/>
+  </g>
+  <g fill="none" stroke="#e8d6b9" stroke-width=".38" opacity=".12"><path d="M6.4 14v4M15.5 39v5.6M33.9 56v6.4M21.3 103v6.4M52.2 114v5.2M44.1 158v6.8"/></g>
+</svg>
