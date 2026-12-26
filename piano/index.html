@@ -154,6 +154,14 @@ html,body{width:100%;height:100%;overflow:hidden}
 .checkpoint-line{position:absolute;left:0;right:0;height:2px;background:#fff;box-shadow:0 0 0 1px #31574099,0 0 6px #234c3e88;pointer-events:none;transform:translateY(-50%)}
 .checkpoint-handle{position:absolute;min-width:48px;min-height:48px;width:48px;height:48px;border-radius:50%;border:2px solid #385b46;background:#fff;color:#294d42;box-shadow:0 2px 9px #153d3955;font-size:11px;font-weight:750;pointer-events:auto;touch-action:none;cursor:move;padding:0}
 .checkpoint-handle:focus-visible{outline:3px solid #dc9367;outline-offset:-6px}
+.markers-float{left:10px;top:126px;min-width:128px}
+.section-marker-layer{z-index:5}
+.section-marker-handle{width:auto;max-width:200px;min-width:68px;padding:5px 14px;border-radius:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#fffef5;border-color:var(--marker-color,#fff);box-shadow:0 0 0 1px #31574099,0 2px 9px #153d3955}
+.markers-panel #markerList{display:block;width:100%;margin:14px 0;padding:6px;border:1px solid #a9bba7;border-radius:8px;background:#fffef8;color:inherit;font:inherit}
+.markers-panel #markerList:empty{display:none}
+.marker-field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}
+.marker-field input[type="text"]{flex:1;min-width:0;padding:8px;border:1px solid #a9bba7;border-radius:6px;font:inherit}
+.marker-field input[type="color"]{width:60px;height:40px;padding:3px}
 .settings-section{border-top:1px solid #d6decf;margin-top:12px;padding-top:8px}.settings-section h3,.settings-extra h3{font-size:13px;margin:8px 14px;color:#294d42}.settings-extra{padding-bottom:10px;border-top:1px solid #d6decf}.settings-extra p{font-size:11px;line-height:1.7;color:#586d55;margin:8px 14px}
 
 .draggable-control-layer{padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}.play-float{width:100px}.checkpoint-float{width:128px}
@@ -14493,10 +14501,118 @@ function createShortNoteMaterials({document:doc,window:win=doc?.defaultView??glo
 
 return {createShortNoteMaterials};})();
 
+
+/** Per-score visual divisions. Only visible markers have controls or DOM nodes. */
+function createSectionMarkers({container,getViewport,onScroll,onDragStart,onChange,
+  document:ownerDocument=globalThis.document,window:ownerWindow=globalThis.window,
+  requestFrame,cancelFrame}={}){
+  const controls=new Map();
+  let markers=[],index=createIntervalIndex([]),dirty=false,activeId=null,serial=0,view;
+  const viewport=()=>view??getViewport();
+  const snapshot=()=>markers.map(marker=>({...marker}));
+  const notify=()=>onChange?.(snapshot());
+  const normalize=(value,id)=>({
+    id,
+    tick:Number.isFinite(value?.tick)?Math.max(0,Math.min(getViewport().totalTicks,value.tick)):getViewport().viewTick,
+    handleX:Number.isFinite(value?.handleX)?Math.max(0,Math.min(1,value.handleX)):.5,
+    name:typeof value?.name==='string'&&value.name.trim()?value.name.trim().slice(0,80):'分段标记',
+    color:typeof value?.color==='string'&&/^#[0-9a-f]{6}$/i.test(value.color)?value.color.toLowerCase():'#ffffff',
+  });
+  function refreshIndex(){
+    if(!dirty)return;
+    index=createIntervalIndex(markers,marker=>marker.tick,marker=>marker.tick);
+    dirty=false;
+  }
+  function removeControl(id){
+    const entry=controls.get(id);
+    if(!entry)return;
+    entry.control.dispose();entry.line.remove();entry.handle.remove();controls.delete(id);
+    if(activeId===id)activeId=null;
+  }
+  function appearance(entry,marker){
+    entry.handle.textContent=marker.name;
+    entry.handle.title=marker.name+' · 拖动调整位置，可在分段标记面板编辑';
+    entry.handle.setAttribute('aria-label',marker.name+'，分段标记，上下调整时间，左右移动手柄');
+    entry.line.style.background=marker.color;
+    entry.handle.style.setProperty('--marker-color',marker.color);
+  }
+  function createControl(marker){
+    const line=ownerDocument.createElement('div'),handle=ownerDocument.createElement('button');
+    line.className='checkpoint-line section-marker-line';
+    handle.className='checkpoint-handle section-marker-handle';
+    handle.type='button';handle.dataset.markerId=marker.id;
+    container.append(line,handle);
+    const entry={line,handle};
+    entry.control=createCheckpointControl({container,line,handle,getViewport:viewport,onScroll,
+      onDragStart:event=>{activeId=marker.id;onDragStart?.(event);},
+      onChange:(state,reason)=>{
+        if(reason==='restore'||reason==='score-change')return;
+        dirty ||= marker.tick!==state.tick;
+        marker.tick=state.tick;marker.handleX=state.handleX;
+        notify();
+      },window:ownerWindow,document:ownerDocument,requestFrame,cancelFrame});
+    const finish=()=>{if(activeId===marker.id)activeId=null;};
+    for(const event of ['pointerup','pointercancel','lostpointercapture','keyup','blur'])handle.addEventListener(event,finish);
+    entry.control.restore({enabled:true,tick:marker.tick,handleX:marker.handleX});
+    appearance(entry,marker);
+    controls.set(marker.id,entry);
+    return entry;
+  }
+  function update(){
+    if(!markers.length&&!controls.size)return;
+    view=getViewport();
+    try{
+      refreshIndex();
+      const position=view.tickToPosition??(tick=>tick),inverse=view.positionToTick??(tick=>tick);
+      const high=view.pixelsPerTick>0?inverse(position(view.viewTick)+view.height/view.pixelsPerTick):view.viewTick;
+      const visible=index.query(view.viewTick,high),keep=new Set(visible.map(marker=>marker.id));
+      if(activeId)keep.add(activeId);
+      for(const [id,entry]of controls){
+        if(ownerDocument.activeElement===entry.handle)keep.add(id);
+        if(!keep.has(id))removeControl(id);
+      }
+      for(const marker of visible)(controls.get(marker.id)??createControl(marker)).control.update();
+      if(activeId&&!visible.some(marker=>marker.id===activeId))controls.get(activeId)?.control.update();
+    }finally{view=undefined;}
+  }
+  function cancel(){for(const entry of controls.values())entry.control.cancel();activeId=null;}
+  return {
+    getState:snapshot,update,cancel,
+    restore(saved){
+      cancel();for(const id of controls.keys())removeControl(id);
+      const ids=new Set();
+      markers=Array.isArray(saved)?saved.filter(item=>{
+        if(!item||typeof item.id!=='string'||!item.id||item.id.length>128||ids.has(item.id))return false;
+        ids.add(item.id);return true;
+      }).map(item=>normalize(item,item.id)):[];
+      dirty=true;update();return snapshot();
+    },
+    add(){
+      let id;do{id='section-'+Date.now().toString(36)+'-'+(++serial);}while(markers.some(marker=>marker.id===id));
+      const marker=normalize({tick:getViewport().viewTick,handleX:.8,name:'分段 '+(markers.length+1)},id);
+      markers.push(marker);dirty=true;update();notify();return {...marker};
+    },
+    edit(id,changes){
+      const marker=markers.find(item=>item.id===id);if(!marker)return;
+      const next=normalize({...marker,...changes},id);
+      dirty ||= next.tick!==marker.tick;
+      Object.assign(marker,next);
+      const entry=controls.get(id);
+      if(entry){entry.control.restore({enabled:true,tick:marker.tick,handleX:marker.handleX});appearance(entry,marker);}
+      update();notify();return {...marker};
+    },
+    remove(id){
+      const at=markers.findIndex(marker=>marker.id===id);if(at<0)return;
+      removeControl(id);markers.splice(at,1);dirty=true;update();notify();
+    },
+    getDiagnostics:()=>({markers:markers.length,visibleControls:controls.size,index:index.getStats()}),
+  };
+}
+
 const $=id=>document.getElementById(id);
 const impactLayer=$('impactCanvas')?.getContext?createImpactLayer({document,window}):null;
 const noteMaterials=typeof createShortNoteMaterials==='function'&&typeof window.getComputedStyle==='function'&&$('notes')?.style?createShortNoteMaterials({document,window}):null;
-let applicationReady=false,seekControl,checkpointControl,rollControl;
+let applicationReady=false,seekControl,checkpointControl,sectionMarkers,rollControl,selectedMarkerId;
 const floatingButtons=[];
 const visibleNoteCache=new Map();
 let visibleNoteNodes=[],playbackControlsKey='',audioTransitionKey='';
@@ -14549,11 +14665,22 @@ ${decorLine}仅本页计数，不上传；这是运行记录，不自动判定GC
 $('diagnosticsRefresh').onclick=()=>updateDiagnostics(true);
 $('playbackDiagnostics').addEventListener('toggle',()=>updateDiagnostics(true));
 const browserLibrary = createLocalScoreLibrary();
-const bundledCatalog = JSON.parse(document.getElementById('bundledScoreData').textContent);
+const personalGroup = '00 个人推荐';
+const bundledCatalog = JSON.parse(document.getElementById('bundledScoreData').textContent).map(entry =>
+  entry.group === '07 其他曲目' ? {...entry, group: personalGroup} : entry);
 const bundledById = new Map(bundledCatalog.map(entry => [entry.id, entry]));
+const recommendedIds = [3, 1].map(movement => bundledCatalog.find(entry =>
+  entry.fileName === `贝多芬-月光奏鸣曲-Op27-No2-第${movement}乐章.pianoroll.json`)?.id).filter(Boolean);
+const defaultBundledScoreId = recommendedIds[1] ?? bundledCatalog[0]?.id;
 const groupSelector = document.getElementById('scoreGroup');
+groupSelector.add(new Option(personalGroup, personalGroup), 0);
 for (const group of new Set(bundledCatalog.map(entry => entry.group))) {
-  groupSelector.add(new Option(group, group));
+  if (group !== personalGroup) groupSelector.add(new Option(group, group));
+}
+groupSelector.value = personalGroup;
+function matchesSelectedGroup(entry) {
+  return !groupSelector.value || entry.group === groupSelector.value ||
+    (groupSelector.value === personalGroup && recommendedIds.includes(entry.id));
 }
 groupSelector.addEventListener('change', () => refreshLibrary());
 
@@ -14577,6 +14704,13 @@ const localLibrary = {
     for (const entry of bundledCatalog) {
       entries.push({...entry, persisted: savedById.get(entry.id)?.persisted === true});
     }
+    if (groupSelector.value === personalGroup) {
+      const rank = entry => {
+        const index = recommendedIds.indexOf(entry.id);
+        return index < 0 ? recommendedIds.length : index;
+      };
+      entries.sort((a, b) => rank(a) - rank(b));
+    }
     return {entries, warning: saved.warning ? '浏览器存储当前不可用，随包曲谱仍可直接打开。' : ''};
   }
 };
@@ -14595,7 +14729,7 @@ async function storeBundledScores() {
 
 if(typeof $('zoomDialog').showModal!=='function')throw Error('此浏览器不支持所需的弹窗功能，请使用较新的 Safari 或其他完整浏览器。');
 let librarySequence=0;
-const panelTriggers={zoomDialog:'zoomToggle',songsDialog:'songsToggle',navigationDialog:'navigationToggle'};
+const panelTriggers={zoomDialog:'zoomToggle',songsDialog:'songsToggle',navigationDialog:'navigationToggle',markersDialog:'markersToggle'};
 // Per-device preference, independent of per-score fingering corrections.
 let pianoHandLink=null,handImport=null,showFingers=true,handRequest=0;
 try{showFingers=localStorage.getItem('piano:showFingers:v3')!=='off'}catch{}
@@ -14639,14 +14773,15 @@ $('pairCurrent').onclick=()=>{
  $('pairHere').textContent=displayNotes.slice(Math.max(0,i-1),i<0?undefined:i+6).map(n=>n.id+' · MIDI '+n.pitch+' @'+n.startTick).join('\n');
 };
 function closeDialog(id){$(id).close();if(panelTriggers[id])$(panelTriggers[id]).setAttribute('aria-expanded','false');}
-function cancelInteractions(){rollControl?.cancel();seekControl?.cancel();checkpointControl?.cancel();for(const control of floatingButtons)control.cancel();}
+function cancelInteractions(){rollControl?.cancel();seekControl?.cancel();checkpointControl?.cancel();sectionMarkers?.cancel();for(const control of floatingButtons)control.cancel();}
 function openDialog(id){cancelInteractions();for(const panel of Object.keys(panelTriggers))if(panel!==id&&$(panel).open)closeDialog(panel);$(id).showModal();if(id==='zoomDialog')updateDiagnostics(true);if(panelTriggers[id])$(panelTriggers[id]).setAttribute('aria-expanded','true');}
 // The appearance controller owns its dialog; include its opener in the same
 // cancellation boundary, including browsers without dialog beforetoggle.
 $('themeButton').addEventListener('click',cancelInteractions,true);
 document.addEventListener('beforetoggle',event=>{if(event.target?.tagName==='DIALOG'&&event.newState==='open')cancelInteractions();},true);
+function togglePanel(panel){if($(panel).open)closeDialog(panel);else{if(panel==='markersDialog')renderMarkerPanel();openDialog(panel);if(panel==='songsDialog')refreshLibrary();}}
 for(const [panel,trigger] of Object.entries(panelTriggers)){
-  $(trigger).onclick=()=>{if($(panel).open)closeDialog(panel);else{openDialog(panel);if(panel==='songsDialog')refreshLibrary();}};
+  if(panel!=='markersDialog')$(trigger).onclick=()=>togglePanel(panel);
   $(panel).addEventListener('close',()=>{$(trigger).setAttribute('aria-expanded','false');$(trigger).focus?.();});
   $(panel).addEventListener('click',e=>{if(e.target!==$(panel)||typeof $(panel).getBoundingClientRect!=='function')return;const r=$(panel).getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog(panel);});
 }
@@ -14675,7 +14810,7 @@ function updatePlaybackControls(){
   if(known)for(const item of score.music.tempoMap){if(item.startTick>state.tick)break;event=item;}
   const key=JSON.stringify([fingerprint,!!score,state.status,state.bpm,rate,state.tempoMode,state.instrumentMode,state.instrumentError,state.error,state.pauseReason,event?.startTick,checkpointControl?.getState().enabled]);
   if(key===playbackControlsKey)return;playbackControlsKey=key;
-  $('playButton').disabled=!score;$('stopButton').disabled=!score;$('checkpointToggle').disabled=!score;
+  $('playButton').disabled=!score;$('stopButton').disabled=!score;$('checkpointToggle').disabled=!score;$('markersToggle').disabled=!score;
   const fallback=state.instrumentMode==='oscillator';$('playButton').textContent=state.status==='playing'?(fallback?'暂停 · 合成':'暂停'):state.status==='starting'?'取消加载':state.status==='error'?'重试声音':fallback?'播放 · 合成':'播放';$('playButton').title=state.error?'声音未能启动：'+state.error:fallback?'当前使用合成音回退；具体原因见设置。':'点按播放或暂停；拖动移动按钮。';
   $('playButton').setAttribute('aria-label',state.status==='playing'?'暂停并清除声音':state.status==='starting'?'取消声音启动':checkpointControl?.getState().enabled?'从Checkpoint标记重新播放':'从当前位置播放');
   $('sourceTempoControls').hidden=!known;$('manualTempoControls').hidden=known;
@@ -14718,18 +14853,46 @@ seekControl=createSeekControl({
   onCommit:()=>saveProgress(),window,document
 });
 
-checkpointControl=createCheckpointControl({
-  container:$('checkpointLayer'),line:$('checkpointLine'),handle:$('checkpointHandle'),
-  getViewport:()=>{
+function markerViewport(){
     const width=$('stageScroller').clientWidth,rect=checkpointLayout?.rect??$('checkpointLayer').getBoundingClientRect?.(),rail=checkpointLayout?.rail??$('seekControlContainer').getBoundingClientRect?.();
     const gutter=rect?.width>0&&Number.isFinite(rect.right)&&Number.isFinite(rail?.left)?(rect.right-rail.left)*width/rect.width+8:60;
     return {scoreIdentity:fingerprint,totalTicks:score?.totalTicks??0,viewTick:tick,...timelineAxis,pixelsPerTick:yScale/TPQ,width,height:$('roll').clientHeight,handleInsetLeft:Math.min(width,(checkpointLayout?.left??floatingBounds().left)),handleInsetRight:Math.min(width,Math.max(60,gutter))};
-  },
+}
+checkpointControl=createCheckpointControl({
+  container:$('checkpointLayer'),line:$('checkpointLine'),handle:$('checkpointHandle'),
+  getViewport:markerViewport,
   onScroll:value=>setTick(value,{fromCheckpoint:true}),
   onChange:(state)=>{$('checkpointToggle').setAttribute('aria-pressed',String(state.enabled));scheduleSave();},
   onDragStart:()=>{rollControl?.cancel();seekControl?.cancel();player.pause('checkpoint');},
   window,document,requestFrame:requestAnimationFrame,cancelFrame:typeof cancelAnimationFrame==='function'?cancelAnimationFrame:undefined
 });
+sectionMarkers=createSectionMarkers({
+  container:$('sectionMarkerLayer'),getViewport:markerViewport,
+  onScroll:value=>setTick(value,{fromSection:true}),
+  onDragStart:()=>{rollControl?.cancel();seekControl?.cancel();checkpointControl?.cancel();player.pause('section-marker');},
+  onChange:()=>{scheduleSave();if($('markersDialog').open)renderMarkerPanel();},
+  window,document,requestFrame:requestAnimationFrame,cancelFrame:typeof cancelAnimationFrame==='function'?cancelAnimationFrame:undefined
+});
+function renderMarkerPanel(){
+  const markers=sectionMarkers.getState();
+  if(!markers.some(marker=>marker.id===selectedMarkerId))selectedMarkerId=markers[0]?.id;
+  $('markerList').replaceChildren(...markers.map(marker=>{
+    const option=el('option','',marker.name);option.value=marker.id;return option;
+  }));
+  $('markerList').value=selectedMarkerId??'';
+  const selected=markers.find(marker=>marker.id===selectedMarkerId);
+  $('markerEmpty').hidden=markers.length>0;
+  $('markerEditor').hidden=!selected;
+  if(selected){
+    if($('markerName').value!==selected.name)$('markerName').value=selected.name;
+    $('markerColor').value=selected.color;
+  }
+}
+$('markerAdd').onclick=()=>{selectedMarkerId=sectionMarkers.add().id;renderMarkerPanel();$('markerName').focus();$('markerName').select?.();};
+$('markerList').onchange=event=>{selectedMarkerId=event.target.value;renderMarkerPanel();};
+$('markerName').onchange=event=>sectionMarkers.edit(selectedMarkerId,{name:event.target.value});
+$('markerColor').oninput=event=>sectionMarkers.edit(selectedMarkerId,{color:event.target.value});
+$('markerRemove').onclick=()=>sectionMarkers.remove(selectedMarkerId);
 function floatingBounds(){
   const layer=$('floatingControlLayer'),style=typeof getComputedStyle==='function'?getComputedStyle(layer):null;
   const width=layer.clientWidth||$('stageScroller').clientWidth||window.innerWidth||0,height=layer.clientHeight||window.innerHeight||$('roll').clientHeight||0;
@@ -14739,6 +14902,7 @@ function floatingBounds(){
 const initialBounds=floatingBounds();
 floatingButtons.push(createDraggableControl({element:$('playButton'),getBounds:floatingBounds,initialPosition:{left:(initialBounds.left+initialBounds.right)/2-50,top:initialBounds.top},onTap:()=>togglePlayback(),window,document}));
 floatingButtons.push(createDraggableControl({element:$('checkpointToggle'),getBounds:floatingBounds,initialPosition:{left:initialBounds.left,top:initialBounds.top+58},onTap:()=>{if(!score)return;checkpointControl.setEnabled(!checkpointControl.getState().enabled);updatePlaybackControls();},window,document}));
+floatingButtons.push(createDraggableControl({element:$('markersToggle'),getBounds:floatingBounds,initialPosition:{left:initialBounds.left,top:initialBounds.top+116},onTap:()=>togglePanel('markersDialog'),window,document}));
 
 function parseScore(text){return parseScoreDocument(text,schemas);}
 const scoreControls=['startButton','sourceButton','previousButton','nextButton','progressSlider','measureSelect','rangeSelect','xZoom','yZoom','xZoomOut','xZoomIn','xZoomReset','yZoomOut','yZoomIn','yZoomReset'];
@@ -14754,7 +14918,7 @@ async function ensureSchemas(){if(schemas['1.0.0']&&schemas['1.1.0']&&schemas['1
 const el=(tag,className,text)=>{renderMetrics.createdNodes++;const n=document.createElement(tag);if(className)n.className=className;if(text!==undefined)n.textContent=text;return n;};
 function error(err){if(!applicationReady){$('startupTitle').textContent='慢慢弹尚未启动';$('startupDetail').textContent=err.message??String(err);window.pianoStartup?.fail(err.message??String(err));}$('errorText').textContent=(err.errors??[err.message??String(err)]).slice(0,12).join('\n');$('errorBanner').hidden=false;}
 function completeStartup(){if(applicationReady||$('stageScroller').clientWidth<=0||$('roll').clientHeight<=0||!$('keyboard').children.length)return;applicationReady=true;$('startupNotice').hidden=true;window.pianoStartup?.ready();}
-function setTick(value,{save=true,fromAudio=false,fromSeekControl=false,fromCheckpoint=false,fromRoll=false}={}){if(!score)return;if(!fromAudio&&!fromRoll)rollControl?.cancel();if(!fromAudio&&!fromSeekControl&&!fromCheckpoint)seekControl?.cancel();if(!fromAudio&&!fromCheckpoint)checkpointControl?.cancel();const position=clamp(fromCheckpoint||fromAudio?value:Math.round(value),0,score.totalTicks);if(!fromAudio){impactLayer?.clear('seek');player.seek(position);}tick=position;if(!fromAudio){setClass($('rollHint'),'used',tick>0);checkpointControl?.update();}scheduleRender(!fromAudio);if(save)scheduleSave();}
+function setTick(value,{save=true,fromAudio=false,fromSeekControl=false,fromCheckpoint=false,fromSection=false,fromRoll=false}={}){if(!score)return;if(!fromAudio&&!fromRoll)rollControl?.cancel();if(!fromAudio&&!fromSeekControl&&!fromCheckpoint)seekControl?.cancel();if(!fromAudio&&!fromCheckpoint)checkpointControl?.cancel();if(!fromAudio&&!fromSection)sectionMarkers?.cancel();const position=clamp(fromCheckpoint||fromSection||fromAudio?value:Math.round(value),0,score.totalTicks);if(!fromAudio){impactLayer?.clear('seek');player.seek(position);}tick=position;if(!fromAudio){setClass($('rollHint'),'used',tick>0);checkpointControl?.update();}scheduleRender(!fromAudio);if(save)scheduleSave();}
 function resetPlaybackPaint(){if(frame&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(frame);frame=0;forceNextPaint=false;paintEpoch=undefined;paintedSlot=-1;lastPlaybackFrame=undefined;lastControlPaint=-Infinity;if(rollMotion.moving)rollMotion.hold((timelineAxis.tickToPosition(playbackState.tick)-paintedOrigin)*yScale/TPQ);}
 function scheduleRender(force=false){forceNextPaint ||= force;if(!frame)frame=requestAnimationFrame(paintFrame);}
 function paintFrame(timestamp){
@@ -14776,12 +14940,12 @@ function paintFrame(timestamp){
   if(player.getState().status==='playing'&&document.visibilityState!=='hidden')scheduleRender();
 }
 function rememberHorizontalPosition(){const scroller=$('stageScroller');if(scroller.clientWidth===lastViewportWidth)lastScrollLeft=scroller.scrollLeft;}
-function saveProgress(){rememberHorizontalPosition();clearTimeout(saveTimer);if(!score||!fingerprint)return;try{localStorage.setItem('pianoroll:v1:'+fingerprint,JSON.stringify({tick,yScale,xScale,rangeMode,bpm:playbackBpm,rate:playbackRate,checkpoint:checkpointControl?.getState(),scrollLeft:$('stageScroller').scrollLeft}));$('saveStatus').textContent='位置已保存在此浏览器';}catch{$('saveStatus').textContent='浏览器未允许保存进度';}}
+function saveProgress(){rememberHorizontalPosition();clearTimeout(saveTimer);if(!score||!fingerprint)return;try{localStorage.setItem('pianoroll:v1:'+fingerprint,JSON.stringify({tick,yScale,xScale,rangeMode,bpm:playbackBpm,rate:playbackRate,checkpoint:checkpointControl?.getState(),sectionMarkers:sectionMarkers?.getState(),scrollLeft:$('stageScroller').scrollLeft}));$('saveStatus').textContent='位置已保存在此浏览器';}catch{$('saveStatus').textContent='浏览器未允许保存进度';}}
 function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveProgress,180);}
 function readSessionProgress(nextScore,nextFingerprint){
   let value;
   if(score&&nextFingerprint===fingerprint){
-    value={tick:player.getState().tick,yScale,xScale,rangeMode,bpm:playbackBpm,rate:playbackRate,checkpoint:checkpointControl?.getState(),scrollLeft:$('stageScroller').scrollLeft};
+    value={tick:player.getState().tick,yScale,xScale,rangeMode,bpm:playbackBpm,rate:playbackRate,checkpoint:checkpointControl?.getState(),sectionMarkers:sectionMarkers?.getState(),scrollLeft:$('stageScroller').scrollLeft};
   }else try{value=JSON.parse(localStorage.getItem('pianoroll:v1:'+nextFingerprint)||'null');}catch{}
   if(!value||typeof value!=='object')value={};
   return {tick:Number.isFinite(value.tick)?clamp(value.tick,0,nextScore.totalTicks):0,
@@ -14790,7 +14954,7 @@ function readSessionProgress(nextScore,nextFingerprint){
     rangeMode:value.rangeMode==='all'?'all':'score',
     bpm:Number.isFinite(value.bpm)?clamp(Math.round(value.bpm),MIN_BPM,MAX_BPM):DEFAULT_BPM,
     rate:Number.isFinite(value.rate)?clamp(value.rate,MIN_RATE,MAX_RATE):1,
-    checkpoint:value.checkpoint??null,scrollLeft:Number.isFinite(value.scrollLeft)?Math.max(0,value.scrollLeft):0};
+    checkpoint:value.checkpoint??null,sectionMarkers:value.sectionMarkers??[],scrollLeft:Number.isFinite(value.scrollLeft)?Math.max(0,value.scrollLeft):0};
 }
 async function useScore(data,isSample=false,sequence=importSequence){
   const hash=await scoreFingerprint(data);if(sequence!==importSequence)return;
@@ -14814,7 +14978,7 @@ async function useScore(data,isSample=false,sequence=importSequence){
   ({timelineAxis,onsets,displayNotes,lanes,sourceIndex,displayIndex,measureIndex,pedalIndex,beatIndex,regionIndex,
     measureById,measureOrder,sourceMeasureById,sourceNoteById,sourceNoteOrder,displayById}=nextView);
   visibleNoteCache.clear();noteMaterials?.setNotes([]);resetTimelineLayers();
-  checkpointControl.restore(progress.checkpoint);player.commitPreparedScore(audioScore,{startTick:progress.tick});
+  checkpointControl.restore(progress.checkpoint);sectionMarkers.restore(progress.sectionMarkers);selectedMarkerId=undefined;renderMarkerPanel();player.commitPreparedScore(audioScore,{startTick:progress.tick});
   for(const id of scoreControls)$(id).disabled=false;
   $('xZoom').value=xScale;$('yZoom').value=yScale;$('rangeSelect').value=rangeMode;
   $('songTitle').textContent=score.title;$('sampleChip').hidden=!sample;
@@ -14849,7 +15013,7 @@ function setYZoom(value){
 // Keep child layout stable during playback. A shared translation moves every
 // timeline layer in source-time space; rebasing bounds long-score coordinates.
 // All notes, guides, pedal ranges and input inverses share the same tempo axis.
-function render(){if(!score||!geometry)return;rollControl?.update();const renderStarted=monotonicNow(),height=$('roll').clientHeight,left=$('stageScroller').scrollLeft,viewportWidth=$('stageScroller').clientWidth;if(checkpointControl?.getState().enabled)checkpointControl.update();playbackState=player.getState();
+function render(){if(!score||!geometry)return;rollControl?.update();const renderStarted=monotonicNow(),height=$('roll').clientHeight,left=$('stageScroller').scrollLeft,viewportWidth=$('stageScroller').clientWidth;if(checkpointControl?.getState().enabled)checkpointControl.update();sectionMarkers?.update();playbackState=player.getState();
 const playing=playbackState.status==='playing'&&document.visibilityState!=='hidden';
 if(!playing||renderStarted-lastControlPaint>=64){updatePlaybackControls();lastControlPaint=renderStarted;}
 const motionWindow=playing&&rollMotion.available?player.getRollWindow():null;
@@ -14914,7 +15078,7 @@ async function refreshLibrary(){
   const sequence=++librarySequence;
   try{
     const result=await localLibrary.list();if(sequence!==librarySequence)return;
-    $('songList').replaceChildren(...result.entries.filter(entry=>!groupSelector.value||entry.group===groupSelector.value).map(entry=>{
+    $('songList').replaceChildren(...result.entries.filter(matchesSelectedGroup).map(entry=>{
       const button=el('button','song-list-item');button.type='button';button.dataset.id=entry.id;
       button.setAttribute('aria-current',String(!sample&&entry.id===fingerprint));
       button.append(el('strong','',entry.title),el('small','',`${entry.notes} 音 · ${entry.group?(entry.review==='draft'?'草稿候选':'已复核'):(entry.persisted?'已存本机':'仅本次，未保存')} · ${entry.fileName}`));
@@ -14974,8 +15138,9 @@ try{if(typeof ResizeObserver==='function')new ResizeObserver(resizeLayout).obser
 function resizeLayout(){if(!resizeReady)return;const scroller=$('stageScroller'),center=geometry?(lastScrollLeft+lastViewportWidth/2)/geometry.width:null;layout();if(center!==null)scroller.scrollLeft=center*geometry.width-scroller.clientWidth/2;rememberHorizontalPosition();scheduleRender();}
 
 refreshLibrary();
-loadSavedScore(bundledCatalog[0].id);
+loadSavedScore(defaultBundledScoreId);
 ensureSchemas().then(storeBundledScores).catch(()=>{ $('libraryStatus').textContent='随包曲库可直接打开，本次未完成浏览器副本保存。'; });
+
 
 (()=>{/** Data-only scene packs. No network, storage, executable package content or DOM.
  * Hosts may inject decodeImage for actual image decoding before an install plan.
@@ -15316,6 +15481,7 @@ if(typeof document!=='undefined'&&document.getElementById?.('art20Import'))creat
     <canvas id="pairCanvas" hidden aria-hidden="true"></canvas>
     <canvas id="impactCanvas" width="1" height="1" aria-hidden="true" hidden></canvas>
     <canvas id="impactPlumeCanvas" width="1" height="1" aria-hidden="true" hidden></canvas>
+    <div id="sectionMarkerLayer" class="checkpoint-layer section-marker-layer" aria-label="乐曲分段标记"></div>
     <div id="checkpointLayer" class="checkpoint-layer" aria-label="播放起点标记区域">
       <div id="checkpointLine" class="checkpoint-line" hidden aria-hidden="true"></div>
       <button id="checkpointHandle" class="checkpoint-handle" hidden aria-label="Checkpoint 播放起点：上下改变时间，左右改变手柄位置" aria-describedby="checkpointHint">CPL</button>
@@ -15341,6 +15507,7 @@ if(typeof document!=='undefined'&&document.getElementById?.('art20Import'))creat
 <div id="floatingControlLayer" class="draggable-control-layer" aria-label="可移动练习按钮">
   <button id="playButton" disabled class="floating-button draggable-button play-float" aria-label="从当前位置播放" aria-describedby="draggableHint">播放</button>
   <button id="checkpointToggle" disabled class="floating-button draggable-button checkpoint-float" aria-pressed="false" aria-describedby="draggableHint">Checkpoint</button>
+  <button id="markersToggle" disabled class="floating-button draggable-button markers-float" aria-haspopup="dialog" aria-controls="markersDialog" aria-expanded="false" aria-describedby="draggableHint">分段标记</button>
 </div>
 <span id="draggableHint" class="sr-only">点按操作；拖动移动。Alt加方向键移动按钮，Shift加Alt加方向键微调。</span>
 <div id="errorBanner" class="error-banner" role="alert" hidden><div><strong>未导入，原曲目已保留</strong><pre id="errorText"></pre></div><button id="dismissError" aria-label="关闭错误提示">×</button></div>
@@ -16244,6 +16411,20 @@ if(typeof document!=='undefined'&&document.getElementById?.('art20Import'))creat
   <section class="current-song" aria-label="当前曲目"><div class="song-main"><span id="sampleChip" class="sample-chip">自作测试示例</span><h1 id="songTitle">正在准备琴键…</h1><p id="scoreMeta"></p></div><button id="sourceButton" disabled class="secondary">曲谱来源</button></section>
   <div class="panel-actions"><button id="exampleButton" class="secondary">打开示例</button><button id="helpButton" class="secondary">使用帮助</button><button id="installButton" class="secondary">安装说明</button></div>
   <p class="panel-note"><span id="saveStatus" role="status">进度自动记住</span><span id="installMode" class="install-mode">· 联网打开</span></p>
+</dialog>
+<dialog id="markersDialog" class="floating-panel markers-panel" aria-labelledby="markersTitle">
+  <div class="dialog-head"><h2 id="markersTitle">分段标记</h2><button class="close-dialog" aria-label="关闭分段标记">×</button></div>
+  <div class="dialog-body">
+    <button id="markerAdd" class="secondary">在当前位置添加分割线</button>
+    <p id="markerEmpty">标记随乐谱移动，拖动标签可调整位置。</p>
+    <select id="markerList" size="5" aria-label="已保存的分段标记"></select>
+    <div id="markerEditor" hidden>
+      <label class="marker-field">名称<input id="markerName" type="text" maxlength="80" autocomplete="off"></label>
+      <label class="marker-field">线条颜色<input id="markerColor" type="color" value="#ffffff"></label>
+      <button id="markerRemove" class="secondary">删除这个标记</button>
+    </div>
+    <p class="panel-note">分割线按曲目保存。播放从当前位置开始，开启 Checkpoint 时从 CPL 开始。</p>
+  </div>
 </dialog>
 <dialog id="navigationDialog" class="floating-panel navigation-panel" aria-labelledby="navigationTitle">
   <div class="dialog-head"><h2 id="navigationTitle">定位与进度</h2><button class="close-dialog" aria-label="关闭定位">×</button></div>
