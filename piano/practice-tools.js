@@ -1,5 +1,5 @@
 import {clamp} from './score.js';
-import {notice,readPreference,writePreference} from './studio.js';
+import {notice,readPreference,writePreference} from './studio.js?v=20261227.1';
 const $=id=>document.getElementById(id);
 export function labelFor(title){
  const clean=title.replace(/\.pianoroll\.json$/i,'').split('__')[0].replace(/\s*·\s*AI.*$/,'');
@@ -10,7 +10,7 @@ export function labelFor(title){
  return {title:clean||title,by:'钢琴练习'};
 }
 
-export function initPracticeTools({player,setTempo,setPlaybackRate,openDialog,closeDialog,read,layout,play,seekStart,step,rebuildParts}){
+export function initPracticeTools({player,setTempo,setPlaybackRate,openDialog,closeDialog,read,layout,play,seekStart,step,rebuildParts,repair}){
  const speed=$('speedFine'),sound=$('volume');
  const sides={left:true,right:true};
  let known,lastStatus='',lastMode='';
@@ -74,14 +74,14 @@ export function initPracticeTools({player,setTempo,setPlaybackRate,openDialog,cl
  }
  function refresh(state){
    const {score}=read();
-   const endpoint=score&&state.tick>=score.totalTicks;
+   const endpoint=score&&state.tick>=score.totalTicks&&!read().loop;
    const action=endpoint?'again':state.status==='playing'?'pause':state.status==='starting'?'wait':
     state.status==='error'||state.pauseReason==='audio-interrupted'?'retry':'play';
    const name={pause:'暂停',play:'播放',retry:'重试声音',again:'重新播放',wait:'取消加载'}[action];
    const btn=$('playButton');
    btn.textContent=name;
    btn.dataset.state=action;
-   btn.setAttribute('aria-label',action==='play'&&$('checkpointToggle').getAttribute('aria-pressed')==='true'?'从 Checkpoint 起点播放':name);
+   btn.setAttribute('aria-label',action==='play'&&read().loop?'继续循环练习':action==='play'&&$('checkpointToggle').getAttribute('aria-pressed')==='true'?'从 Checkpoint 起点播放':name);
    btn.title=name+' (空格)';
    if(action!==lastStatus){
      if(action==='retry')notice(state.error?.match(/[\u3400-\u9fff]/)?state.error:'声音已中断，点重试继续。',0);
@@ -120,7 +120,7 @@ export function initPracticeTools({player,setTempo,setPlaybackRate,openDialog,cl
  $('repairAudio').onclick=()=>{
    if(!read().score)return;
    closeDialog('zoomDialog');
-   player.resetAudio();if(player.getState().status==='ended')player.stop();player.play();
+   player.resetAudio();if(player.getState().status==='ended')player.stop();repair();
  };
  for(const id of ['titleSwitch','finishSongs'])$(id).onclick=()=>$('songsToggle').click();
  $('playAgain').onclick=()=>{seekStart();play();};

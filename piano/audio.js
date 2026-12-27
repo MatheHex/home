@@ -89,6 +89,37 @@ export function createPianoPlayer(options = {}) {
   let releaseInterval;
   let cancelWait, removeContextListener, clockSample, clockChangedAt, staticSamples = 0;
   let volume = 1;
+  // The exclusive bar end also fences the lookahead. Watching the DOM
+  // position alone would let up to 250ms of the next bar be heard.
+  let limit=null, limitIndex=0, countStep=0, countBeats=0, tone='original', room;
+  const clicks=new Set();
+  const countLeft=()=>countStep&&context&&status==='playing'
+    ? Math.max(0,Math.min(countBeats,Math.ceil((anchorTime-context.currentTime)/countStep))) : 0;
+  const stopClicks=()=>{
+    countStep=countBeats=0;
+    for(const {o,g} of clicks){try{o.stop();o.disconnect();g.disconnect();}catch{}}
+    clicks.clear();
+  };
+  function countIn(beats,unit) {
+    if(!beats)return;
+    countStep=60/effectiveBpmAt(tick)*4/unit;
+    countBeats=beats;
+    anchorTime+=.045;
+    // Web Audio time, in the same graph and at the same volume as the keys.
+    for(let i=0;i<beats;i++){
+      const t=anchorTime+i*countStep;
+      const o=context.createOscillator(),g=context.createGain(),pair={o,g};
+      o.frequency.setValueAtTime(i===0?1450:970,t);
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(i===0?.22:.135,t+.002);
+      g.gain.exponentialRampToValueAtTime(.0001,t+.048);
+      o.connect(g);g.connect(master);clicks.add(pair);
+      o.onended=()=>{o.disconnect();g.disconnect();clicks.delete(pair)};
+      o.start(t);o.stop(t+.05);
+    }
+    anchorTime+=beats*countStep;
+    coveredUntil=anchorTime;
+  }
   diagnostics.contextResets = diagnostics.clockStalls = diagnostics.startTimeouts = 0;
 
   // Don't let a never-settling resume/decode hold the button or a later gesture.
@@ -148,7 +179,7 @@ export function createPianoPlayer(options = {}) {
     return segment.startTick + Math.max(0, sourceSeconds - segment.startSeconds) / segment.secondsPerTick;
   };
   const reanchor = () => { anchorTick = tick; anchorTime = context.currentTime; anchorSeconds = secondsAtTick(anchorTick); coveredUntil = anchorTime; };
-  const positionAt = time => Math.min(totalTicks, Math.max(0, tickAtSeconds(anchorSeconds + Math.max(0, time - anchorTime))));
+  const positionAt = time => Math.min(limit??totalTicks, Math.max(0, tickAtSeconds(anchorSeconds + Math.max(0, time - anchorTime))));
   const onsetTime = value => anchorTime + secondsAtTick(value) - anchorSeconds;
   // A filled lookahead can end inside a known rest. Position is safe through
   // that rest up to the first unscheduled attack, or to score end once every
@@ -160,7 +191,7 @@ export function createPianoPlayer(options = {}) {
     if (status !== 'playing' || context?.state !== 'running') return null;
     const now = context.currentTime;
     const start = Math.max(now, anchorTime);
-    const end = Math.min(safePositionTime(now + lookaheadSeconds), onsetTime(totalTicks));
+    const end = Math.min(safePositionTime(now + lookaheadSeconds), onsetTime(limit??totalTicks));
     const startTick = positionAt(safePositionTime(now));
     return { startTick, endTick: end > start ? positionAt(end) : startTick,
       delayMs: (start - now) * 1000, durationMs: Math.max(0, end - start) * 1000,
@@ -172,6 +203,7 @@ export function createPianoPlayer(options = {}) {
       hasTempoMap: tempoMap.length > 0, tempoMode, originalBpm: originalBpmAt(currentTick),
       sourceEventCount, onsetCount: notes.length, dropped, limited, recoveredGaps, recoveredSeconds,
       ...(pauseReason ? { pauseReason } : {}),
+      ...(limit===null?{}:{untilTick:limit,beatsLeft:countLeft()}),
       elapsedSeconds: secondsAtTick(currentTick), totalSeconds: secondsAtTick(totalTicks),
       instrumentMode, ...(instrumentError ? { instrumentError } : {}), ...(error ? { error } : {}) };
   };
@@ -198,6 +230,7 @@ export function createPianoPlayer(options = {}) {
   };
   const disconnectOutput = () => {
     if (!outputConnected) return;
+    unplugRoom();
     try { master.disconnect(); } catch {}
     try { limiter.disconnect(); } catch {}
     outputConnected = false;
@@ -217,7 +250,7 @@ export function createPianoPlayer(options = {}) {
     try { voice.gain.disconnect(); } catch {}
     try { voice.sampleInstrument?.releaseSource?.(voice.oscillator); } catch {}
     if (!releasing.size && releaseInterval !== undefined) { timers.clearInterval(releaseInterval); releaseInterval = undefined; }
-    if (!voices.size && !releasing.size && !preparedVoices.size) disconnectOutput();
+    if (!voices.size && !releasing.size && !preparedVoices.size && !clicks.size) disconnectOutput();
   };
   const envelopeAt = (voice, now) => {
     const elapsed = now - voice.when;
@@ -258,6 +291,8 @@ export function createPianoPlayer(options = {}) {
     } catch { disposeVoice(voice); }
   };
   const cancelAudio = () => {
+    stopClicks();
+    unplugRoom();
     cancelWait?.();
     if (instrumentSlot && !instrumentSlot.value) instrumentSlot = undefined;
     if (instrumentMode === 'loading') instrumentMode = 'unloaded';
@@ -265,7 +300,7 @@ export function createPianoPlayer(options = {}) {
     pruneReleases();
     for (const voice of [...preparedVoices]) disposeVoice(voice);
     for (const voice of [...voices]) releaseVoice(voice);
-    if (!voices.size && !releasing.size && !preparedVoices.size) disconnectOutput();
+    if (!voices.size && !releasing.size && !preparedVoices.size && !clicks.size) disconnectOutput();
   };
   const snapshotPosition = (time = context?.currentTime) => {
     if (status !== 'playing' || !context) return;
@@ -293,7 +328,7 @@ export function createPianoPlayer(options = {}) {
   // This never calls play/resume and cannot restart a Checkpoint marker.
   const reconcileSchedulingGap = now => {
     if (status !== 'playing' || context.state !== 'running') return false;
-    if (nextIndex >= notes.length) return false;
+    if (nextIndex >= (limit===null ? notes.length : limitIndex)) return false;
     const gap = now - onsetTime(notes[nextIndex].startTick);
     if (gap <= AUDIO_TIME_EPSILON) return false;
     diagnostics.maxOnsetLatenessMs = Math.max(diagnostics.maxOnsetLatenessMs, gap * 1000);
@@ -302,6 +337,38 @@ export function createPianoPlayer(options = {}) {
     coveredUntil += gap;
     recoveredGaps++; recoveredSeconds += gap;
     return true;
+  };
+  // Early reflections use the existing sample bank. No extra downloads.
+  // Drop the wet path immediately on seek or pause, including pending reflections.
+  function unplugRoom(){
+    if(!room)return;
+    try{master.disconnect(room.send)}catch{}
+    for(const n of room.nodes)try{n.disconnect()}catch{}
+    room=null;
+  }
+  function setupRoom(){
+    if(room||!outputConnected||tone!=='hall'||!context.createDelay||!context.createBiquadFilter)return;
+    const send=context.createGain(),nodes=[send];
+    room={send,nodes};send.gain.value=.19;
+    try{
+      master.connect(send);
+      const filter=context.createBiquadFilter();nodes.push(filter);
+      filter.type='lowpass';filter.frequency.value=3400;
+      send.connect(filter);
+      for(const [time,pan,gain] of [[.024,-.48,.56],[.039,.6,.47],[.061,-.22,.31],[.093,.24,.2],[.136,0,.13]]){
+        const delay=context.createDelay(.18),wet=context.createGain();
+        nodes.push(delay,wet);delay.delayTime.value=time;wet.gain.value=gain;
+        filter.connect(delay);delay.connect(wet);
+        if(context.createStereoPanner){
+          const p=context.createStereoPanner();nodes.push(p);p.pan.value=pan;wet.connect(p);p.connect(limiter);
+        }else wet.connect(limiter);
+      }
+    }catch{unplugRoom()}
+  }
+  const setTone = value=>{
+    if(!['original','clear','hall'].includes(value))throw new RangeError('Unknown piano tone');
+    if(tone!==value){unplugRoom();tone=value;setupRoom()}
+    return tone;
   };
   const ensureGraph = () => {
     if (!master) {
@@ -318,6 +385,7 @@ export function createPianoPlayer(options = {}) {
       wave = context.createPeriodicWave(real, imaginary);
     }
     if (!outputConnected) { master.connect(limiter); limiter.connect(context.destination); outputConnected = true; }
+    setupRoom();
   };
   const makeVoice = (note, when, plannedSteals = new Set()) => {
     let oscillator, gain, voice, sample, sampleInstrument, fallbackPending = [];
@@ -356,8 +424,11 @@ export function createPianoPlayer(options = {}) {
         }
       }
       oscillator ||= context.createOscillator(); gain = context.createGain();
-      const duration = sample ? sample.duration : NOTE_ENVELOPE_SECONDS;
-      const attack = Math.min(0.005, duration / 2), exit = Math.min(0.005, duration / 2);
+      const damped=sample&&tone!=='original';
+      const hold=damped?Math.max(.018,secondsAtTick(note.releaseTick)-secondsAtTick(note.startTick)):0;
+      const release=tone==='hall'?.55:.16;
+      const duration = sample ? (damped?Math.min(sample.duration,hold+release):sample.duration) : NOTE_ENVELOPE_SECONDS;
+      const attack = Math.min(0.005, duration / 2), exit = Math.min(damped?release:.005,duration-attack);
       voice = { context, oscillator, gain, sampleInstrument, note, when, kind: sample ? 'sample' : 'oscillator', duration,
         amplitude: sample?.gain ?? 0.05, playbackRate: sample?.playbackRate, attack, exit, end: when + duration + (sample ? 0 : 0.005), fallbackVoices: [] };
       preparedVoices.add(voice); // Unstarted nodes count toward the same 128 cap.
@@ -370,7 +441,7 @@ export function createPianoPlayer(options = {}) {
           // onended can run before a delayed pump; it must not discard future
           // attacks or finish a long rest using the stale pre-stall anchor.
           const recovered = reconcileSchedulingGap(context.currentTime);
-          if (nextIndex >= notes.length && positionAt(context.currentTime) >= totalTicks && !voices.size && !releasing.size) endPlayback();
+          if (limit===null && nextIndex >= notes.length && positionAt(context.currentTime) >= totalTicks && !voices.size && !releasing.size) endPlayback();
           else if (recovered) notify();
         }
       };
@@ -452,6 +523,12 @@ export function createPianoPlayer(options = {}) {
     tick = positionAt(now);
     pruneReleases();
     for (const voice of [...voices]) if (voice.end <= now) disposeVoice(voice, false);
+    if(limit!==null && tick>=limit && nextIndex>=limitIndex){
+      const end=limit;
+      generation++;cancelAudio();limit=null;tick=end;nextIndex=lowerBound(end);
+      status='paused';pauseReason='section-end';error=undefined;
+      notifyTick();notify();return;
+    }
     if (tick >= totalTicks) {
       // The visual timeline freezes now; the last attack keeps its fixed real-
       // second decay. Explicit transport changes still silence it immediately.
@@ -461,7 +538,7 @@ export function createPianoPlayer(options = {}) {
     // Search in audio time so a lookahead crossing one or several tempo changes
     // stays half-open. An onset exactly at the horizon belongs to the next pump.
     const horizon = now + lookaheadSeconds;
-    let lo = nextIndex, hi = notes.length;
+    let lo = nextIndex, hi = limit===null ? notes.length : limitIndex;
     while (lo < hi) {
       const mid = (lo + hi) >>> 1;
       if (onsetTime(notes[mid].startTick) < horizon - AUDIO_TIME_EPSILON) lo = mid + 1; else hi = mid;
@@ -654,18 +731,31 @@ export function createPianoPlayer(options = {}) {
       if (score.ticksPerQuarter !== AUDIO_TICKS_PER_QUARTER || !Number.isSafeInteger(score.totalTicks) || score.totalTicks < 0 || !Array.isArray(score.notes)) throw new TypeError('Invalid score timing.');
       nextTotal = score.totalTicks;
       nextEventCount = score.notes.length;
+      const pedals=Array.isArray(score.pedal)?score.pedal:[];
+      const releaseAt=note=>{
+        const end=note.startTick+note.durationTick;
+        let lo=0,hi=pedals.length;
+        while(lo<hi){const mid=(lo+hi)>>>1;if(pedals[mid].startTick<end)lo=mid+1;else hi=mid}
+        const pedal=pedals[lo-1],up=pedal?.startTick+pedal?.durationTick;
+        return Number.isFinite(up)&&up>end?Math.min(nextTotal,up):end;
+      };
       nextNotes = score.notes.map(note => {
         midiToFrequency(note.pitch);
         if (!Number.isSafeInteger(note.startTick) || note.startTick < 0 || !Number.isSafeInteger(note.durationTick) || note.durationTick <= 0 || note.startTick >= nextTotal || note.durationTick > nextTotal - note.startTick) throw new RangeError('Invalid note timing.');
-        return { pitch: note.pitch, startTick: note.startTick };
+        return { pitch: note.pitch, startTick: note.startTick, releaseTick:releaseAt(note) };
       }).sort((a, b) => a.startTick - b.startTick);
       // One physical key can attack once at an instant, even when the score has
       // separate voice/staff events. Preserve the caller's complete notes array.
-      let previousTick = -1, pitches = new Set();
+      let previousTick = -1;
+      const pitches = new Map();
       nextNotes = nextNotes.filter(note => {
-        if (note.startTick !== previousTick) { previousTick = note.startTick; pitches = new Set(); }
-        if (pitches.has(note.pitch)) return false;
-        pitches.add(note.pitch); return true;
+        if (note.startTick !== previousTick) { previousTick = note.startTick; pitches.clear(); }
+        const shared=pitches.get(note.pitch);
+        if(shared){
+          shared.releaseTick=Math.max(shared.releaseTick,note.releaseTick);
+          return false;
+        }
+        pitches.set(note.pitch,note); return true;
       });
       if (score.music?.tempoMap !== undefined) {
         const source = score.music.tempoMap;
@@ -699,7 +789,7 @@ export function createPianoPlayer(options = {}) {
     // any old generation, sound, or reusable prepared handle.
     const requestedTick = position.startTick;
     const committedTick = Math.max(0, Math.min(nextTotal, pianoFinite(requestedTick === undefined ? preparedTick : requestedTick, 'Tick')));
-    generation++; cancelAudio(); notes = nextNotes; totalTicks = nextTotal; hasScore = prepared.hasScore;
+    generation++; cancelAudio(); limit=null;notes = nextNotes; totalTicks = nextTotal; hasScore = prepared.hasScore;
     tempoMap = nextTempoMap; tempoMode = tempoMap.length ? 'source' : 'manual'; rate = tempoMap.length ? preparedRate : 1; manualBpm = preparedBpm; sourceEventCount = nextEventCount;
     activeInstrument = undefined; instrumentMode = instrumentFactory ? 'unloaded' : 'oscillator'; instrumentError = undefined;
     tick = committedTick; nextIndex = lowerBound(tick); dropped = limited = recoveredGaps = recoveredSeconds = 0; error = pauseReason = undefined;
@@ -707,11 +797,16 @@ export function createPianoPlayer(options = {}) {
     notifyTick(); notify(); return getState();
   };
   const setScore = (score, startTick = 0) => commitPreparedScore(prepareScore(score, startTick));
-  const play = () => {
+  const play = ({untilTick=null,beats=0,unit=4}={}) => {
     if (status === 'playing') return Promise.resolve(true);
     if (status === 'starting' && playPromise) return playPromise;
     if (!hasScore) return Promise.resolve(false);
     if (tick >= totalTicks) { status = 'ended'; notify(); return Promise.resolve(false); }
+    if(untilTick!==null&&(!Number.isFinite(untilTick)||untilTick>totalTicks||untilTick<=tick))
+      throw new RangeError('The practice range must end after the current tick.');
+    if(!Number.isInteger(beats)||beats<0||beats>64||![1,2,4,8,16,32,64].includes(unit))
+      throw new RangeError('Invalid count-in.');
+    limit=untilTick;limitIndex=limit===null?notes.length:lowerBound(limit);
     const token = ++generation;
     error = pauseReason = undefined; status = 'starting'; notify();
     playPromise = (async () => {
@@ -726,6 +821,7 @@ export function createPianoPlayer(options = {}) {
         if (context.state !== 'running') throw new Error('Audio was interrupted while loading. Press Play to try again.');
         ensureGraph();
         reanchor();
+        countIn(beats,unit);
         status = 'playing'; notify();
         if (token !== generation) return false;
         pump(true); startTimer();
@@ -748,12 +844,12 @@ export function createPianoPlayer(options = {}) {
     notifyTick(); notify(); return getState();
   };
   const stop = () => {
-    generation++; cancelAudio(); tick = 0; nextIndex = 0; dropped = limited = recoveredGaps = recoveredSeconds = 0; error = pauseReason = undefined;
+    generation++; cancelAudio(); limit=null;tick = 0; nextIndex = 0; dropped = limited = recoveredGaps = recoveredSeconds = 0; error = pauseReason = undefined;
     status = 'stopped'; notifyTick(); notify(); return getState();
   };
   const seek = value => {
     const nextTick = validTick(value);
-    generation++; cancelAudio(); tick = nextTick; nextIndex = lowerBound(tick); error = undefined; pauseReason = 'seek';
+    generation++; cancelAudio(); limit=null;tick = nextTick; nextIndex = lowerBound(tick); error = undefined; pauseReason = 'seek';
     status = hasScore ? (tick >= totalTicks ? 'ended' : 'paused') : 'stopped';
     notifyTick(); notify(); return getState();
   };
@@ -794,5 +890,5 @@ export function createPianoPlayer(options = {}) {
     else if (master) master.gain.value = 0.5 * volume;
     return volume;
   };
-  return { prepareScore, commitPreparedScore, setScore, play, pause, resetAudio, setVolume, stop, seek, setBpm, setRate, getState, getDiagnostics, getRollWindow, timeAtTick, tickAtTime };
+  return { prepareScore, commitPreparedScore, setScore, play, pause, resetAudio, setVolume, setTone, stop, seek, setBpm, setRate, getState, getDiagnostics, getRollWindow, timeAtTick, tickAtTime };
 }

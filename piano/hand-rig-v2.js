@@ -1,4 +1,4 @@
-import {key,sample} from './pairing-v2.js';
+import {key,sample} from './pairing-v2.js?v=20261227.1';
 const easeLocal=x=>Math.max(0,Math.min(1,x));
 const rad=Math.PI/180;
 const add=(a,b)=>a.map((n,i)=>n+b[i]),sub=(a,b)=>a.map((n,i)=>n-b[i]),mul=(a,k)=>a.map(n=>n*k),length=a=>Math.hypot(...a),dot=(a,b)=>a.reduce((v,n,i)=>v+n*b[i],0),unit=a=>mul(a,1/(length(a)||1)),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];

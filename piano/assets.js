@@ -149,7 +149,11 @@ export const STANDALONE_IMAGE_URLS=[
   "./art/nocturne/sidereal-tall.webp",
   "./art/nocturne/nocturne-sm.webp",
   "./art/nocturne/auroral-sm.webp",
-  "./art/nocturne/sidereal-sm.webp"
+  "./art/nocturne/sidereal-sm.webp",
+  "./art/nocturne/gilt.webp",
+  "./art/nocturne/ricepaper.webp",
+  "./art/nocturne/gilt-tall.webp",
+  "./art/nocturne/ricepaper-tall.webp"
 ];
 {
   const rootStyle=document.documentElement?.style;

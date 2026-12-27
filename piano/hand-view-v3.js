@@ -1,6 +1,6 @@
 // Optional piano overlay. All input comes from the player's physical key events.
-import {createPairer,sample} from './pairing-v2.js';
-import {bindRig,rig} from './hand-rig-v2.js';
+import {createPairer,sample} from './pairing-v2.js?v=20261227.1';
+import {bindRig,rig} from './hand-rig-v2.js?v=20261227.1';
 const compile=createPairer(),at=bindRig(rig);
 let presets;
 function channels(value,fallback){
@@ -41,23 +41,24 @@ export function mount(host){
  let plan=null,on=false,epoch=0,id='',pending=false,cache=new Map(),last='',all=[],index=new Map();
  const surface=$('pairSkin'),style=$('pairStyle'),hint=$('pairHint');
  let renderer=null,loading=false,failed=false;
- let colors=handColors();
+ let colors=handColors(),accepted='',byNote=new Map(),stored=true;
  document.addEventListener('pianoroll-theme-change',()=>{
   colors=handColors();last='';if(on)host.redraw();
  });
  try{
   const saved=localStorage.getItem('piano:handStyle:v3');
-  if(['skin','bones','digits'].includes(saved))style.value=saved;
+  if(['skin','veil','bones','digits'].includes(saved))style.value=saved;
  }catch{}
+ const wantsSkin=()=>on&&(style.value==='skin'||style.value==='veil');
  function refreshSkin(){
   stage.dataset.fingers=style.value;
-  const wanted=on&&style.value==='skin';
+  const wanted=wantsSkin();
   surface.hidden=!(wanted&&renderer);
   hint.textContent=!wanted?'':failed?'三维显示不可用，已切换为骨架':renderer?'':'正在载入三维手…';
   if(!wanted||renderer||loading||failed)return;
   loading=true;
-  import('./hand-skin-v3.js').then(m=>{
-   if(on&&style.value==='skin'&&!failed)renderer=m.createSkin(surface);
+  import('./hand-skin-v3.js?v=20261227.1').then(m=>{
+   if(wantsSkin()&&!failed)renderer=m.createSkin(surface);
   }).catch(()=>{failed=true}).finally(()=>{
    loading=false;last='';refreshSkin();if(on)host.redraw();
   });
@@ -89,6 +90,7 @@ export function mount(host){
   index=new Map();
   for(const n of all)for(const alias of n.sourceNoteIds||[n.id])index.set(alias,n.id);
   try{edit.value=localStorage.getItem('piano:fingers:v2:'+id)||''}catch{edit.value=''}
+  accepted=edit.value;byNote.clear();stored=true;
   report('按谱面推算 · 拇指为 1，小指为 5');
   list();
  }
@@ -126,17 +128,22 @@ export function mount(host){
     if(cmd.some(c=>(c.pattern||[c.id]).some(id=>rejected.has(id))))throw Error('指令冲突或超出跨度，请检查指号');
    }
    plan=next;
+   byNote=new Map();
+   for(const h of ['left','right'])for(const lane of plan.tracks[h].lanes)
+     for(const item of lane)byNote.set(item.id,{hand:h,finger:item.finger});
+   accepted=raw;stored=true;
    let note='';
    if(save)try{
     if(cmd.length)localStorage.setItem('piano:fingers:v2:'+id,raw);
     else localStorage.removeItem('piano:fingers:v2:'+id);
-   }catch{note=' · 本次有效，未能保存'}
+   }catch{stored=false;note=' · 本次有效，未能保存'}
    if(save)host.preference(true);
    visible(true);
    const missing=plan.unmatched.length;
    report('候选指法覆盖 '+(all.length-missing)+' / '+all.length+' 次按键'+note+
     (missing?'。另有 '+missing+' 次缺少手别或难以安排指法，已留空。':''));
-  }catch(e){report('未应用新设置 · '+e.message)}
+   return true;
+  }catch(e){report('未应用新设置 · '+e.message);return false}
   finally{if(seq===epoch){pending=false;button.disabled=false}}
  }
  button.onclick=()=>{host.preference(!on);if(on){visible(false);report('指法已关闭 · 保留本机调整')}else return enable(false)};
@@ -182,7 +189,7 @@ export function mount(host){
    const {f,misses}=frame;
    const weight=Math.min(10,Math.max(3,scale*5.4));
    if(!misses.length&&solid)renderer.draw(frame);
-   else if(!misses.length){
+   else if(!misses.length&&(style.value==='bones'||failed)){
     const wrist=project(f.w),roots=f.digits.map(d=>project(d.joints[0]));
     line([project(f.local(0,-70,0)),wrist],weight*3,'#0b1d2ee0');
     ctx.beginPath();ctx.moveTo(...wrist);for(const p of roots)ctx.lineTo(...p);
@@ -234,5 +241,40 @@ export function mount(host){
   if(renderer&&!surface.hidden){fallback();return paint(...args)}
   on=false;canvas.hidden=true;surface.hidden=true;stage.classList.remove('pairOn');report('已暂停骨架显示，请切换乐曲重试');button.textContent='已关闭';button.setAttribute('aria-pressed','false')}}
  reset();
- return {reset,paint,enable,get enabled(){return on}};
+ function commands(){
+   try{const list=JSON.parse(accepted.trim()||'[]');return Array.isArray(list)?list.filter(c=>c&&typeof c==='object'):[]}catch{return []}
+ }
+ function assignment(note){
+   const direct=commands().find(c=>note.sourceNoteIds.includes(c.id));
+   return {manual:!!direct,hand:direct?.hand??byNote.get(note.id)?.hand??note.hand,
+     finger:direct?.finger??byNote.get(note.id)?.finger};
+ }
+ async function override(note,side,value,restore){
+   if(pending)return {error:'指法正在计算，请稍后重试。'};
+   if(accepted!==edit.value)return {error:'设置里有未应用的指法指令，请先检查并保存。'};
+   const before=accepted,owner=id;
+   let list;
+   try{
+     list=JSON.parse(before.trim()||'[]');
+     if(!Array.isArray(list))throw Error();
+   }catch{return {error:'已有的局部指令格式有误，请在设置中检查。'}}
+   const index=list.findIndex(c=>note.sourceNoteIds.includes(c?.id));
+   if(value){
+     // Leave unedited constraints alone. Only add a hand override if it is
+     // needed, otherwise every preset phrase in a long score has to be solved.
+     const c=index>=0?{...list[index]}:{id:note.id};
+     if(side!==note.hand)c.hand=side;else delete c.hand;
+     if(value!==1)delete c.under;
+     c.finger=value;
+     if(index>=0)list[index]=c;else list.push(c);
+   }else if(index>=0)list.splice(index,1);
+   const raw=restore??(list.length?JSON.stringify(list):'');
+   if(raw.length>65536)return {error:'指法指令已达到本机编辑上限。'};
+   edit.value=raw;
+   const ok=await enable(true);
+   if(owner!==id)return {error:'已切换曲目。'};
+   if(!ok){edit.value=before;return {error:status.textContent}}
+   return {before,stored};
+ }
+ return {reset,paint,enable,commands,assignment,override,get enabled(){return on}};
 }

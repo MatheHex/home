@@ -1,20 +1,21 @@
-import {setupBackup} from './practice-backup.js';
-import {createSongPicker} from './song-picker.js';
-import {createLayout,dockButtons,notice} from './studio.js';
-import {initPracticeTools} from './practice-tools.js';
+import {mountRehearsal,frameKeys} from './rehearsal.js?v=20261227.1';
+import {setupBackup} from './practice-backup.js?v=20261227.1';
+import {createSongPicker} from './song-picker.js?v=20261227.1';
+import {createLayout,dockButtons,notice} from './studio.js?v=20261227.1';
+import {initPracticeTools} from './practice-tools.js?v=20261227.1';
 import {catalog} from './library.js';
 import {SAMPLE_BANK} from './samples.js';
 import {EMBEDDED_SCHEMA,EMBEDDED_SCHEMA11,EMBEDDED_SCHEMA12,EMBEDDED_EXAMPLE} from './schemas.js';
-import {DEFAULT_BPM,MIN_BPM,MAX_BPM,MIN_RATE,MAX_RATE,createPianoPlayer} from './audio.js';
+import {DEFAULT_BPM,MIN_BPM,MAX_BPM,MIN_RATE,MAX_RATE,createPianoPlayer} from './audio.js?v=20261227.1';
 import {createSampleInstrument} from './sample-instrument.js';
 import {TPQ,createTimelineAxis,clamp,noteName,onsetTicks,nextOnset,previousOnset,keyboardGeometry,scoreRange,tickY,physicalKeyNotes,eventLanes,noteHorizontalBounds,scoreFingerprint,createIntervalIndex,own,parseScoreDocument,createLocalScoreLibrary} from './score.js';
-import {createSeekControl,createCheckpointControl,createRollControl,createRollMotion,reconcileRollChildren,compileScoreView,createSectionMarkers,createStrikeCursor} from './controls.js';
-import {createImpactLayer,createShortNoteMaterials} from './themes.js';
-import './scene-packs.js';
-import {createStudyMap,mountTempo} from './study-map.js';
-import {createConsole} from './console.js';
-import {mountSalon} from './salon.js';
-import {mountAtelier} from './atelier.js';
+import {createSeekControl,createCheckpointControl,createRollControl,createRollMotion,reconcileRollChildren,compileScoreView,createSectionMarkers,createStrikeCursor} from './controls.js?v=20261227.1';
+import {createImpactLayer,createShortNoteMaterials} from './themes.js?v=20261227.1';
+import './scene-packs.js?v=20261227.1';
+import {createStudyMap,mountTempo} from './study-map.js?v=20261227.1';
+import {createConsole} from './console.js?v=20261227.1';
+import {mountSalon} from './salon.js?v=20261227.1';
+import {mountAtelier} from './atelier.js?v=20261227.1';
 mountAtelier();
 
 const $=id=>document.getElementById(id);
@@ -22,7 +23,7 @@ const impactLayer=$('impactCanvas')?.getContext?createImpactLayer({document,wind
 const noteMaterials=typeof createShortNoteMaterials==='function'&&typeof window.getComputedStyle==='function'&&$('notes')?.style?createShortNoteMaterials({document,window}):null;
 let applicationReady=false,seekControl,checkpointControl,sectionMarkers,rollControl,selectedMarkerId;
 const floatingButtons=[];
-let dock,practiceTools;
+let dock,practiceTools,lesson,framing;
 const keyLayout=createLayout({
   clearEffects:()=>impactLayer?.clear('keyboard'),
   repaint:()=>{scheduleRender(true);},
@@ -149,7 +150,7 @@ const localLibrary = {
 
 if(typeof $('zoomDialog').showModal!=='function')throw Error('此浏览器不支持所需的弹窗功能，请使用较新的 Safari 或其他完整浏览器。');
 let librarySequence=0;
-const panelTriggers={speedDialog:'speedToggle',zoomDialog:'zoomToggle',songsDialog:'songsToggle',navigationDialog:'navigationToggle',markersDialog:'markersToggle'};
+const panelTriggers={lessonDialog:'lessonToggle',speedDialog:'speedToggle',zoomDialog:'zoomToggle',songsDialog:'songsToggle',navigationDialog:'navigationToggle',markersDialog:'markersToggle'};
 // Per-device preference, independent of per-score fingering corrections.
 let pianoHandLink=null,handImport=null,showFingers=true,handRequest=0;
 try{showFingers=localStorage.getItem('piano:showFingers:v3')!=='off'}catch{}
@@ -170,7 +171,7 @@ async function syncFingers(save=false){
   else{
    const raw=$('pairEdit').value;
    if(!save){$('pairEdit').value='';$('pairHere').textContent=''}
-   handImport??=import('./hand-view-v3.js');
+   handImport??=import('./hand-view-v3.js?v=20261227.1');
    const m=await handImport;
    if(seq!==handRequest)return;
    pianoHandLink=m.mount(handHost);
@@ -226,6 +227,7 @@ for(const [panel,trigger] of Object.entries(panelTriggers)){
     if($(panel).open)return;
     $(trigger).setAttribute('aria-expanded','false');
     const previous=document.activeElement?.id;
+    if(document.querySelector('dialog[open]'))return;
     const button=panel==='songsDialog'&&['titleSwitch','finishSongs'].includes(previous)?previous:trigger;
     $(button).focus?.({preventScroll:true});
   });
@@ -237,6 +239,10 @@ for(const [id,trigger] of Object.entries(libraryPages)){
   });
   closeOnBackdrop(id);
 }
+closeOnBackdrop('fingerDialog');
+$('fingerDialog').addEventListener('close',()=>{
+  if(!document.querySelector('dialog[open]'))$('roll').focus({preventScroll:true});
+});
 $('dismissLibraryNotice').onclick=()=>$('libraryNotice').hidden=true;
 let schema,schemas={},score,tick=0,fingerprint='',onsets=[],displayNotes=[],geometry,lanes,keys=new Map();
 let yScale=68,xScale=1,rangeMode='score',sample=true,saveTimer,frame=0,importSequence=0,resizeReady=false,lastViewportWidth=0,lastScrollLeft=0;
@@ -249,7 +255,7 @@ const player=createPianoPlayer({
   lookaheadSeconds:0.25,
   isPageVisible:()=>document.visibilityState!=='hidden',
   instrumentFactory:context=>createSampleInstrument(context,{manifest:SAMPLE_BANK,prefetchCount:5,maxDecodedBytes:96*1024*1024}),
-  onTick:value=>{setTick(value,{save:false,fromAudio:true});playbackState=player.getState();},
+  onTick:value=>{setTick(value,{save:false,fromAudio:true});playbackState=player.getState();lesson?.tick(playbackState);},
   onState:state=>{
     if(state.status==='starting')strikes.begin(displayNotes,state.tick);
     else if(state.status!=='playing')strikes.clear();
@@ -259,6 +265,7 @@ const player=createPianoPlayer({
     playbackState=state;
     playbackBpm=state.bpm;
     playbackRate=state.rate??1;
+    lesson?.state(state);
     if(state.status!=='playing'){
       impactLayer?.syncFrame({keys:[],playing:false});
       resetPlaybackPaint();
@@ -279,7 +286,7 @@ function updatePlaybackControls(){
   const known=hasSourceTempo(),rate=state.rate??1;
   let event=known?score.music.tempoMap[0]:null;
   if(known)for(const item of score.music.tempoMap){if(item.startTick>state.tick)break;event=item;}
-  const key=JSON.stringify([fingerprint,!!score,score&&state.tick>=score.totalTicks,state.status,state.bpm,rate,state.tempoMode,state.instrumentMode,state.instrumentError,state.error,state.pauseReason,event?.startTick,checkpointControl?.getState().enabled]);
+  const key=JSON.stringify([fingerprint,!!score,score&&state.tick>=score.totalTicks,state.status,state.bpm,rate,state.tempoMode,state.instrumentMode,state.instrumentError,state.error,state.pauseReason,event?.startTick,checkpointControl?.getState().enabled,lesson?.active]);
   if(key===playbackControlsKey)return;playbackControlsKey=key;
   $('playButton').disabled=!score;$('stopButton').disabled=!score;$('checkpointToggle').disabled=!score;$('markersToggle').disabled=!score;
   practiceTools?.refresh(state);
@@ -308,22 +315,23 @@ async function togglePlayback(){
   if(state.status==='starting'){player.resetAudio('cancelled');saveProgress();return;}
   if(state.status==='playing'&&state.tick<score.totalTicks){player.pause();saveProgress();return;}
   if(state.pauseReason==='audio-interrupted')player.resetAudio();
+  if(lesson?.active){await lesson.resume();return}
   const checkpoint=checkpointControl?.getState();
   if(checkpoint?.enabled)setTick(checkpoint.tick,{fromCheckpoint:true});
   else if(player.getState().tick>=score.totalTicks)player.stop();
   if(!sample)picker.record(fingerprint);
   try{await player.play();}catch(err){$('audioStatus').textContent='声音未能启动：'+(err.message||String(err));}
 }
-$('stopButton').onclick=()=>{cancelInteractions();impactLayer?.clear('stop');player.stop();saveProgress();};
-function setTempo(value){if(!score||hasSourceTempo()||!Number.isFinite(value))return;player.setBpm(clamp(Math.round(value),MIN_BPM,MAX_BPM));scheduleSave();}
-function setPlaybackRate(value){if(!score||!hasSourceTempo()||!Number.isFinite(value))return;player.setRate(clamp(value,MIN_RATE,MAX_RATE));scheduleSave();}
+$('stopButton').onclick=()=>{cancelInteractions();lesson.exit();impactLayer?.clear('stop');player.stop();saveProgress();};
+function setTempo(value){if(!score||hasSourceTempo()||!Number.isFinite(value))return;player.setBpm(clamp(Math.round(value),MIN_BPM,MAX_BPM));lesson?.manualTempo();scheduleSave();}
+function setPlaybackRate(value){if(!score||!hasSourceTempo()||!Number.isFinite(value))return;player.setRate(clamp(value,MIN_RATE,MAX_RATE));lesson?.manualTempo();scheduleSave();}
 $('tempoRange').oninput=e=>setTempo(Number(e.target.value));$('rateRange').oninput=e=>setPlaybackRate(Number(e.target.value)/100);$('tempoReset').onclick=()=>setPlaybackRate(1);
 updatePlaybackControls();
 seekControl=createSeekControl({
   input:$('seekRange'),orientation:'horizontal',currentLabel:$('seekCurrent'),totalLabel:$('seekTotal'),
   getState:()=>({...player.getState(),totalTicks:score?.totalTicks??0,scoreIdentity:fingerprint}),
   timeToTick:seconds=>player.tickAtTime(seconds),
-  seek:value=>setTick(value,{fromSeekControl:true}),pause:()=>player.pause(),play:()=>player.play(),
+  seek:value=>setTick(value,{fromSeekControl:true}),pause:()=>player.pause(),play:()=>lesson.resume(),
   onCommit:()=>saveProgress(),window,document
 });
 
@@ -345,7 +353,7 @@ sectionMarkers=createSectionMarkers({
   container:$('sectionMarkerLayer'),getViewport:markerViewport,
   onScroll:value=>setTick(value,{fromSection:true}),
   onDragStart:()=>{rollControl?.cancel();seekControl?.cancel();checkpointControl?.cancel();player.pause('section-marker');},
-  onChange:()=>{overview.refresh();scheduleSave();if($('markersDialog').open)renderMarkerPanel();},
+  onChange:()=>{overview.refresh();lesson?.refreshMarks();scheduleSave();if($('markersDialog').open)renderMarkerPanel();},
   window,document,requestFrame:requestAnimationFrame,cancelFrame:typeof cancelAnimationFrame==='function'?cancelAnimationFrame:undefined
 });
 const swatches=[['白色','#ffffff'],['松绿','#22836f'],['琥珀','#de942b'],['朱红','#c75942'],['靛蓝','#4e6cb5'],['紫藤','#965a99']];
@@ -399,10 +407,10 @@ function applyPracticeParts(sides) {
   if(!score)return;
   const state=player.getState();
   const filtered={...score,notes:score.notes.filter(n=>sides[n.hand]!==false)};
-  const draft=player.prepareScore(filtered,state.tick,{bpm:playbackBpm,rate:playbackRate});
+  const draft=player.prepareScore(filtered,state.tick,{bpm:clamp(playbackBpm,MIN_BPM,MAX_BPM),rate:playbackRate});
   const position=player.getState().tick;
   player.commitPreparedScore(draft,{startTick:position});
-  if(state.status==='playing'&&position<score.totalTicks)player.play();
+  if(state.status==='playing'&&position<score.totalTicks)lesson.resume();
 }
 dock=dockButtons({
   playButton:()=>togglePlayback(),
@@ -410,21 +418,68 @@ dock=dockButtons({
     if(!score)return;
     checkpointControl.setEnabled(!checkpointControl.getState().enabled);
     updatePlaybackControls();
-    notice(checkpointControl.getState().enabled?'起点已设好。下次播放从这条线开始。':'已关闭起点，播放从当前位置继续。');
+    notice(checkpointControl.getState().enabled?(lesson?.active?'起点已保存，退出循环后生效。':'起点已设好。下次播放从这条线开始。'):'已关闭起点，播放从当前位置继续。');
   },
   markersToggle:()=>togglePanel('markersDialog')
 });
 floatingButtons.push(...dock.controllers);
 practiceTools=initPracticeTools({
-  player,setTempo,setPlaybackRate,openDialog,closeDialog,read:()=>({score}),layout:keyLayout,
+  player,setTempo,setPlaybackRate,openDialog,closeDialog,read:()=>({score,loop:lesson?.active}),layout:keyLayout,
+  repair:()=>lesson.resume(),
   play:togglePlayback,seekStart:()=>setTick(0),rebuildParts:applyPracticeParts,
   step:dir=>{if(score)setTick(dir<0?previousOnset(onsets,tick):nextOnset(onsets,tick,score.totalTicks))}
 });
 
 mountSalon();
+lesson=mountRehearsal({
+  player,read:()=>({score,hash:fingerprint,notes:displayNotes,selected:selectedMarkerId}),
+  markers:()=>sectionMarkers.getState(),open:openDialog,close:closeDialog,
+  save:saveProgress,playStarted:()=>{if(!sample)picker.record(fingerprint)},
+  changeTempo:v=>hasSourceTempo()?player.setRate(v):player.setBpm(v),
+  move:t=>setTick(t),source:showSource,hand:()=>pianoHandLink,fit:fitLesson
+});
+function fitLesson(pitches){
+  const view=$('stageScroller');
+  if(!pitches){
+    if(!framing)return;
+    const old=framing;framing=null;
+    xScale=old.xScale;rangeMode=old.rangeMode;$('rangeSelect').value=rangeMode;
+    layout();view.scrollLeft=old.scrollLeft;rememberHorizontalPosition();
+  }else{
+    framing={xScale,scrollLeft:view.scrollLeft,rangeMode,pitches};
+    alignPhrase();
+  }
+}
+$('fitHere').onclick=()=>{
+  if(!score||!geometry)return;
+  const m=measureIndex.at(tick)[0]??score.measures.at(-1);
+  const start=measureOrder.get(m.id),last=Math.min(score.measures.length,start+4);
+  const end=score.measures[last]?.startTick??score.totalTicks;
+  const notes=displayNotes.filter(n=>n.startTick<end&&n.startTick+n.durationTick>m.startTick);
+  if(!notes.length){notice('接下来是休止段，已保留当前音域。');return}
+  const previous=framing;
+  if(!framing)framing={};
+  framing.pitches=notes;alignPhrase();
+  if(!previous)framing=null;
+  saveProgress();closeDialog('zoomDialog');
+  notice('已适合第 '+(start+1)+(start+1===last?'':'–'+last)+' 小节 · '+xScale.toFixed(1)+'×');
+};
+function alignPhrase(){
+  const view=$('stageScroller'),width=view.clientWidth;
+  layout();if(!framing||!width||!geometry)return;
+  const frame=frameKeys(keys,framing.pitches,width,geometry.width);
+  // Keep the lateral and depth scales of the teaching hand comparable.
+  // This limit only applies to automatic framing, never the player's own zoom.
+  const overlay=$('stageWrap').classList.contains('pairOn')&&!$('stageWrap').classList.contains('compact')&&$('pairStyle').value!=='digits';
+  const maxKey=Math.max(17,$('keyboard').offsetHeight*.27);
+  const limit=overlay?Math.max(1,Math.floor(maxKey*10*xScale/geometry.whiteWidth)/10):4;
+  xScale=Math.min(frame.scale,limit);layout();
+  view.scrollLeft=frame.center*geometry.width-width/2;
+  rememberHorizontalPosition();scheduleRender(true);
+}
 
 function parseScore(text){return parseScoreDocument(text,schemas);}
-const scoreControls=['startButton','sourceButton','previousButton','nextButton','progressSlider','measureSelect','rangeSelect','xZoom','yZoom','xZoomOut','xZoomIn','xZoomReset','yZoomOut','yZoomIn','yZoomReset'];
+const scoreControls=['startButton','sourceButton','previousButton','nextButton','progressSlider','measureSelect','rangeSelect','fitHere','xZoom','yZoom','xZoomOut','xZoomIn','xZoomReset','yZoomOut','yZoomIn','yZoomReset'];
 for(const id of scoreControls)$(id).disabled=true;
 $('importButton').disabled=true;
 $('installButton').onclick=()=>openDialog('installDialog');
@@ -455,7 +510,7 @@ function error(err,retryId){
   $('errorText').textContent=message;$('errorBanner').hidden=false;
 }
 function completeStartup(){if(applicationReady||$('stageScroller').clientWidth<=0||$('roll').clientHeight<=0||!$('keyboard').children.length)return;applicationReady=true;$('startupNotice').hidden=true;window.pianoStartup?.ready();}
-function setTick(value,{save=true,fromAudio=false,fromSeekControl=false,fromCheckpoint=false,fromSection=false,fromRoll=false}={}){if(!score)return;if(!fromAudio&&!fromRoll)rollControl?.cancel();if(!fromAudio&&!fromSeekControl&&!fromCheckpoint)seekControl?.cancel();if(!fromAudio&&!fromCheckpoint)checkpointControl?.cancel();if(!fromAudio&&!fromSection)sectionMarkers?.cancel();const position=clamp(fromCheckpoint||fromSection||fromAudio?value:Math.round(value),0,score.totalTicks);if(!fromAudio){impactLayer?.clear('seek');player.seek(position);}tick=position;if(!fromAudio){setClass($('rollHint'),'used',tick>0);checkpointControl?.update();}scheduleRender(!fromAudio);if(save)scheduleSave();}
+function setTick(value,{save=true,fromAudio=false,fromSeekControl=false,fromCheckpoint=false,fromSection=false,fromRoll=false}={}){if(!score)return;if(!fromAudio&&!fromRoll)rollControl?.cancel();if(!fromAudio&&!fromSeekControl&&!fromCheckpoint)seekControl?.cancel();if(!fromAudio&&!fromCheckpoint)checkpointControl?.cancel();if(!fromAudio&&!fromSection)sectionMarkers?.cancel();const position=clamp(fromCheckpoint||fromSection||fromAudio?value:Math.round(value),0,score.totalTicks);if(!fromAudio){lesson?.seeking(position);impactLayer?.clear('seek');player.seek(position);}tick=position;if(!fromAudio){setClass($('rollHint'),'used',tick>0);checkpointControl?.update();}scheduleRender(!fromAudio);if(save)scheduleSave();}
 function resetPlaybackPaint(){if(frame&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(frame);frame=0;forceNextPaint=false;paintEpoch=undefined;paintedSlot=-1;lastPlaybackFrame=undefined;lastControlPaint=-Infinity;if(rollMotion.moving)rollMotion.hold((timelineAxis.tickToPosition(playbackState.tick)-paintedOrigin)*yScale/TPQ);}
 function scheduleRender(force=false){forceNextPaint ||= force;if(!frame)frame=requestAnimationFrame(paintFrame);}
 function paintFrame(timestamp){
@@ -478,9 +533,11 @@ function paintFrame(timestamp){
 }
 function rememberHorizontalPosition(){const scroller=$('stageScroller');if(scroller.clientWidth===lastViewportWidth)lastScrollLeft=scroller.scrollLeft;}
 function sessionPosition(at=tick){
-  return {tick:at,yScale,xScale,rangeMode,bpm:clamp(playbackBpm,MIN_BPM,MAX_BPM),rate:playbackRate,
+  return {tick:at,yScale,xScale:framing?.xScale??xScale,rangeMode:framing?.rangeMode??rangeMode,
+    bpm:lesson?.active&&!hasSourceTempo()?lesson.savedTempo:clamp(playbackBpm,MIN_BPM,MAX_BPM),
+    rate:lesson?.active&&hasSourceTempo()?lesson.savedTempo:playbackRate,
     checkpoint:checkpointControl?.getState(),sectionMarkers:sectionMarkers?.getState(),
-    scrollLeft:Math.max(0,$('stageScroller').scrollLeft)};
+    scrollLeft:Math.max(0,framing?.scrollLeft??$('stageScroller').scrollLeft)};
 }
 function saveProgress(){
   rememberHorizontalPosition();clearTimeout(saveTimer);
@@ -495,16 +552,16 @@ const backup=setupBackup({
     if(!score)return null;
     const view=$('stageScroller'),span=view.scrollWidth-view.clientWidth;
     const progress=sessionPosition(player.getState().tick);
-    progress.scrollRatio=span>0?clamp(view.scrollLeft/span,0,1):0;
+    progress.scrollRatio=framing?null:span>0?clamp(view.scrollLeft/span,0,1):0;
     return {id:fingerprint,title:score.title,total:score.totalTicks,progress};
   },
   apply:value=>{
-    cancelInteractions();player.pause();
+    cancelInteractions();lesson.exit();player.pause();
     if(hasSourceTempo())setPlaybackRate(value.rate);else setTempo(value.bpm);
     xScale=value.xScale;yScale=value.yScale;rangeMode=value.rangeMode;
     $('rangeSelect').value=rangeMode;
     setTick(value.tick,{save:false,fromSection:true});
-    checkpointControl.restore(value.checkpoint);sectionMarkers.restore(value.sectionMarkers);
+    checkpointControl.restore(value.checkpoint);sectionMarkers.restore(value.sectionMarkers);lesson.refreshMarks();
     selectedMarkerId=undefined;renderMarkerPanel();
     layout();
     const view=$('stageScroller');
@@ -541,7 +598,7 @@ async function useScore(data,isSample=false,sequence=importSequence,expectedId){
     option.value=m.id;return option;
   });
   if(sequence!==importSequence)return;
-  cancelInteractions();impactLayer?.clear('score-change');const previousPlayback=player.pause();saveProgress();
+  cancelInteractions();lesson.leave();impactLayer?.clear('score-change');const previousPlayback=player.pause();saveProgress();
   // Audio time continues while synchronous preparation occupies the main
   // thread. Reopening the same score retains its position at the actual pause.
   if(sameScore)progress.tick=previousPlayback.tick;
@@ -556,6 +613,7 @@ async function useScore(data,isSample=false,sequence=importSequence,expectedId){
   for(const id of scoreControls)$(id).disabled=false;
   $('xZoom').value=xScale;$('yZoom').value=yScale;$('rangeSelect').value=rangeMode;
   practiceTools.title(score);
+  lesson.bind();
   desk.bindScore(score,displayNotes,player);
   overview.bindScore(score,displayNotes,player);
   $('songTitle').textContent=score.title;$('sampleChip').hidden=!sample;
@@ -601,6 +659,7 @@ function updateZoomControls(){
 function setXZoom(value){
   if(!score||!geometry||!Number.isFinite(value))return;
   const scroller=$('stageScroller'),center=(scroller.scrollLeft+scroller.clientWidth/2)/geometry.width;
+  if(framing)framing.pitches=null;
   xScale=clamp(Math.round(value*10)/10,1,4);layout();
   scroller.scrollLeft=center*geometry.width-scroller.clientWidth/2;rememberHorizontalPosition();scheduleSave();
 }
@@ -624,6 +683,7 @@ if(motionWindow)tick=motionWindow.startTick;
 // All timeline layers, including both kinds of marker, use this frame's clock.
 if(checkpointControl?.getState().enabled)checkpointControl.update();
 sectionMarkers?.update();
+lesson?.markFrame(playing);
 if(!playing||renderStarted-lastControlPaint>=64||tick>=score.totalTicks){
   updatePlaybackControls();lastControlPaint=renderStarted;
 }
@@ -666,7 +726,7 @@ paintLayer('ruler',beats,geometryChanged,item=>{
 paintLayer('pedalTrack',pedalIndex.query(visibleMin,visibleMax).map((item)=>({...item,id:item.id??'pedal:'+item.startTick})),geometryChanged,()=>el('div','pedal-region'),(node,item)=>{setStyle(node,'top',`${y(item.startTick+item.durationTick)}px`);node.style.height=`${(timelineAxis.tickToPosition(item.startTick+item.durationTick)-timelineAxis.tickToPosition(item.startTick))*yScale/TPQ}px`;});
 const byPitch=new Map();for(const n of active){let group=byPitch.get(n.pitch);if(!group)byPitch.set(n.pitch,group=[]);group.push(n);}
 const continuousImpact=impactLayer?.isContinuous(),heldImpactKeys=continuousImpact?[]:null;
-const crossed=playing?strikes.read(tick,oldestVisibleStrike):null;
+const crossed=playing&&!playbackState.beatsLeft?strikes.read(Math.min(tick,(playbackState.untilTick??Infinity)-.00001),oldestVisibleStrike):null;
 for(const key of $('keyboard').children){
   const pitch=Number(key.dataset.pitch),events=byPitch.get(pitch)??NO_EVENTS;
   let hands=0,latestOnset=-1;
@@ -686,7 +746,7 @@ for(const key of $('keyboard').children){
       if(hitKey)impactLayer.strike({width:hitKey.width,x:hitKey.x+hitKey.width/2-left,y:height,hand:effectHand,token:pitch+':'+hit.startTick});
     }
   }
-  if(continuousImpact&&(events.length||attack)){
+  if(continuousImpact&&!playbackState.beatsLeft&&(events.length||attack)){
     const hitKey=keys.get(pitch),x=hitKey?.center-left;
     if(hitKey&&x+hitKey.width/2>=0&&x-hitKey.width/2<=viewportWidth)
       heldImpactKeys.push({pitch,width:hitKey.width,x,y:height,hand:effectHand,onset:pitch+':'+(hit?.startTick??latestOnset),attack});
@@ -695,7 +755,14 @@ for(const key of $('keyboard').children){
   setClass(key,'unknown',hand==='unknown');setClass(key,'attack',events.some(n=>n.startTick===tick));
   const ids=events.map(n=>n.id).join(',');if(key.dataset.activeIds!==ids)key.dataset.activeIds=ids;
 }
-if(continuousImpact)impactLayer.syncFrame({keys:heldImpactKeys,playing:playbackState.status==='playing'});
+if(continuousImpact)impactLayer.syncFrame({keys:heldImpactKeys,playing:playing&&!playbackState.beatsLeft});
+const light=$('sceneLight');
+if(playing&&crossed&&!playbackState.beatsLeft){
+  // A chord gently brightens the side light. This is visual density, not
+  // inferred MIDI dynamics. Never animate the pitch lanes or the strike line.
+  const strength=Math.min(4,byPitch.size);
+  setAttr(light,'data-level',String(strength));
+}else if(!playing)setAttr(light,'data-level','0');
 const measure=measureIndex.at(tick)[0]??score.measures.at(-1);const index=measureOrder.get(measure.id);const beat=3840/measure.timeSignature.denominator;const beatPosition=(tick-measure.startTick)/beat+1;const bp=Math.abs(beatPosition-Math.round(beatPosition))<1e-6?String(Math.round(beatPosition)):beatPosition.toFixed(2);setText($('positionLabel'),tick===score.totalTicks?'曲目结束':'第 '+(index+1)+' 小节');
 setAttr($('navigationToggle'),'aria-label',$('positionLabel').textContent+'，第 '+Math.floor(beatPosition)+' 拍，打开定位');
 const displayTick=Number(tick.toFixed(3));setText($('tickLabel'),`${displayTick} ticks`);if($('measureSelect').value!==measure.id)$('measureSelect').value=measure.id;$('progressSlider').value=tick;$('progressSlider').setAttribute('aria-valuetext',`${$('positionLabel').textContent}，${displayTick} ticks`);setText($('progressPercent'),Math.round(tick/score.totalTicks*100)+'%');overview.position();$('previousButton').disabled=tick===0;$('nextButton').disabled=tick===score.totalTicks;$('endState').hidden=tick!==score.totalTicks;const pitches=[...new Set(active.map(n=>n.pitch))];desk.active(pitches,keys,left,viewportWidth,noteName);setText($('activeLabel'),pitches.length?'当前音：'+pitches.map(noteName).join(' · '):'当前无音符');$('activeLabel').title=active.map(n=>`${noteName(n.pitch)} (${n.id})`).join(' · ');const pedal=pedalIndex.at(tick).length>0;setText($('pedalState'),score.coverage.pedal==='transcribed'?`踏板：${pedal?'踩下':'松开'}`:score.coverage.pedal==='notMarked'?'源谱未标踏板':'踏板未评估');setClass($('pedalState'),'active',pedal);updateOffscreen(active,{left,width:viewportWidth});completeStartup();const elapsed=monotonicNow()-renderStarted;renderMetrics.frames++;renderMetrics.totalMs+=elapsed;renderMetrics.lastMs=elapsed;renderMetrics.maxMs=Math.max(renderMetrics.maxMs,elapsed);updateDiagnostics();}
@@ -758,7 +825,7 @@ async function importFile(file){
     await chooseScore(data,sequence,file.name,true);
   }catch(err){if(sequence===importSequence)error(err);}finally{$('fileInput').value='';}
 }
-$('importButton').onclick=()=>{closeDialog('songsDialog');$('fileInput').click();};$('fileInput').onchange=e=>importFile(e.target.files[0]);$('dismissError').onclick=()=>$('errorBanner').hidden=true;$('sourceButton').onclick=()=>showSource();$('helpButton').onclick=()=>openDialog('helpDialog');document.querySelectorAll('.close-dialog').forEach(button=>button.onclick=()=>closeDialog(button.closest('dialog').id));$('exampleButton').onclick=async()=>{const sequence=beginSelection();try{await ensureSchemas();const text=await Promise.resolve(EMBEDDED_EXAMPLE);await useScore(parseScore(text),true,sequence);if(sequence===importSequence){if($('songsDialog').open)closeDialog('songsDialog');refreshLibrary();}}catch(err){if(sequence===importSequence)error(err);}};$('startButton').onclick=()=>setTick(0);$('previousButton').onclick=()=>setTick(previousOnset(onsets,tick));$('nextButton').onclick=()=>{if(score)setTick(nextOnset(onsets,tick,score.totalTicks));};$('progressSlider').oninput=e=>setTick(Number(e.target.value));$('measureSelect').onchange=e=>{const m=score&&measureById.get(e.target.value);if(m)setTick(m.startTick);};$('yZoom').oninput=e=>setYZoom(Number(e.target.value));$('xZoom').oninput=e=>setXZoom(Number(e.target.value));$('xZoomOut').onclick=()=>setXZoom(xScale-.1);$('xZoomIn').onclick=()=>setXZoom(xScale+.1);$('xZoomReset').onclick=()=>setXZoom(1);$('yZoomOut').onclick=()=>setYZoom(yScale-4);$('yZoomIn').onclick=()=>setYZoom(yScale+4);$('yZoomReset').onclick=()=>setYZoom(68);$('rangeSelect').onchange=e=>{rangeMode=e.target.value;layout();$('stageScroller').scrollLeft=0;rememberHorizontalPosition();scheduleSave();};
+$('importButton').onclick=()=>{closeDialog('songsDialog');$('fileInput').click();};$('fileInput').onchange=e=>importFile(e.target.files[0]);$('dismissError').onclick=()=>$('errorBanner').hidden=true;$('sourceButton').onclick=()=>showSource();$('helpButton').onclick=()=>openDialog('helpDialog');document.querySelectorAll('.close-dialog').forEach(button=>button.onclick=()=>closeDialog(button.closest('dialog').id));$('exampleButton').onclick=async()=>{const sequence=beginSelection();try{await ensureSchemas();const text=await Promise.resolve(EMBEDDED_EXAMPLE);await useScore(parseScore(text),true,sequence);if(sequence===importSequence){if($('songsDialog').open)closeDialog('songsDialog');refreshLibrary();}}catch(err){if(sequence===importSequence)error(err);}};$('startButton').onclick=()=>setTick(0);$('previousButton').onclick=()=>setTick(previousOnset(onsets,tick));$('nextButton').onclick=()=>{if(score)setTick(nextOnset(onsets,tick,score.totalTicks));};$('progressSlider').oninput=e=>setTick(Number(e.target.value));$('measureSelect').onchange=e=>{const m=score&&measureById.get(e.target.value);if(m)setTick(m.startTick);};$('yZoom').oninput=e=>setYZoom(Number(e.target.value));$('xZoom').oninput=e=>setXZoom(Number(e.target.value));$('xZoomOut').onclick=()=>setXZoom(xScale-.1);$('xZoomIn').onclick=()=>setXZoom(xScale+.1);$('xZoomReset').onclick=()=>setXZoom(1);$('yZoomOut').onclick=()=>setYZoom(yScale-4);$('yZoomIn').onclick=()=>setYZoom(yScale+4);$('yZoomReset').onclick=()=>setYZoom(68);$('rangeSelect').onchange=e=>{if(framing)framing.pitches=null;rangeMode=e.target.value;layout();$('stageScroller').scrollLeft=0;rememberHorizontalPosition();scheduleSave();};
 $('stageScroller').addEventListener('scroll',()=>{
   if(!score)return;
   rememberHorizontalPosition();
@@ -772,7 +839,7 @@ $('roll').addEventListener('wheel',e=>{if(!score||e.ctrlKey)return;if(e.shiftKey
 rollControl=createRollControl({element:$('roll'),
   getState:()=>({scoreIdentity:fingerprint,totalTicks:score?.totalTicks??0,tick,...timelineAxis,pixelsPerTick:yScale/TPQ}),
   onSeek:value=>setTick(value,{fromRoll:true}),
-  onNoteTap:event=>{const note=event.target.closest?.('.note');if(note)showSource(note.dataset.id);},
+  onNoteTap:event=>{const note=event.target.closest?.('.note');if(note)lesson.showNote(displayById.get(note.dataset.id));},
   onDragChange:active=>document.body.classList.toggle('dragging',active),window,document,
 });
 document.addEventListener('keydown',e=>{if(!score||document.querySelector('dialog[open]')||['INPUT','SELECT','TEXTAREA','BUTTON'].includes(e.target.tagName))return;if(e.key==='ArrowRight'){e.preventDefault();setTick(nextOnset(onsets,tick,score.totalTicks));}else if(e.key==='ArrowLeft'){e.preventDefault();setTick(previousOnset(onsets,tick));}else if(e.key==='ArrowDown'){e.preventDefault();setTick(tick+TPQ/4);}else if(e.key==='ArrowUp'){e.preventDefault();setTick(tick-TPQ/4);}else if(e.key==='Home'){e.preventDefault();setTick(0);}else if(e.key==='End'){e.preventDefault();setTick(score.totalTicks);}});
@@ -782,7 +849,7 @@ function park() {
   if(parked)return;
   parked=true;
   cancelInteractions();
-  player.resetAudio('page-hidden');
+  player.resetAudio('page-hidden');lesson?.persist(true);
   resetPlaybackPaint(); impactLayer?.clear('page-hidden'); saveProgress();
 }
 function restoreView() {
@@ -799,7 +866,14 @@ document.addEventListener('resume',restoreView);
 window.addEventListener('resize',resizeLayout);
 window.visualViewport?.addEventListener('resize',resizeLayout);
 try{if(typeof ResizeObserver==='function')new ResizeObserver(resizeLayout).observe($('stageWrap'));}catch{/* Window resize remains available if observation is restricted. */}
-function resizeLayout(){dock?.dock();if(!resizeReady)return;const scroller=$('stageScroller'),center=geometry?(lastScrollLeft+lastViewportWidth/2)/geometry.width:null;layout();if(center!==null)scroller.scrollLeft=center*geometry.width-scroller.clientWidth/2;rememberHorizontalPosition();scheduleRender();}
+function resizeLayout(){dock?.dock();if(!resizeReady)return;if(framing?.pitches){alignPhrase();return}const scroller=$('stageScroller'),center=geometry?(lastScrollLeft+lastViewportWidth/2)/geometry.width:null;layout();if(center!==null)scroller.scrollLeft=center*geometry.width-scroller.clientWidth/2;rememberHorizontalPosition();scheduleRender();}
 
 picker.update(bundledCatalog);
-loadSavedScore(defaultBundledScoreId);
+// A single documented example. This link opens a form only. It never plays
+// audio, seeks or persists a lesson before the user presses Start.
+const practiceExample=new URLSearchParams(location.search).get('exercise')==='moon3-42'&&recommendedIds[0];
+if(practiceExample){
+  loadSavedScore(practiceExample).then(()=>{
+    if(importSequence===1&&fingerprint===practiceExample&&!document.querySelector('dialog[open]'))lesson.example();
+  });
+}else loadSavedScore(defaultBundledScoreId);

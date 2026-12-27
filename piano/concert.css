@@ -5,6 +5,7 @@
  --mm-left:#6cd5d1;--mm-right:#f6bd79;
  --mm-serif:"Noto Serif SC","Songti SC","STSong","SimSun",serif;
  --mm-sans:"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",sans-serif;
+ --mm-gilt:var(--standalone-image-151);--mm-ricepaper:var(--standalone-image-152);
  --mm-nocturne:var(--standalone-image-142);--mm-auroral:var(--standalone-image-143);--mm-sidereal:var(--standalone-image-144);
 }
 body[data-background=nocturne]{
@@ -17,31 +18,41 @@ body[data-background=auroral]{
  --mm-size:cover;--mm-pos:50% 100%;--mm-mask:linear-gradient(180deg,#30250f0a,transparent 25%,#fff9df0a 60%,#544c371a);
  --scene-grid:#423e2919;--scene-lane:#53605008;--mm-barline:#47573f4a;--mm-axis:#364638;
 }
+body[data-background=gilt]{
+ --mm-painting:var(--mm-gilt);--mm-portrait:var(--standalone-image-153);--mm-under:#140f0b;
+ --mm-size:cover;--mm-pos:50% 62%;--mm-mask:linear-gradient(180deg,#120e163b,#0f09080f 40%,#16131720 75%,#090b114d);
+ --scene-grid:#e3cab813;--scene-lane:#05040712;--mm-barline:#d2b78b52;--mm-axis:#ffe7c9;
+}
+body[data-background=ricepaper]{
+ --mm-painting:var(--mm-ricepaper);--mm-portrait:var(--standalone-image-154);--mm-under:#eee8d9;
+ --mm-size:cover;--mm-pos:50% 50%;--mm-mask:linear-gradient(180deg,#e6d6bb12,#fffdf229 40%,#fffdf235 77%,#dcceaf10);
+ --scene-grid:#403f3317;--scene-lane:#4a4e4607;--mm-barline:#534c434c;--mm-axis:#333832;
+}
 body[data-background=sidereal]{
  --mm-painting:var(--mm-sidereal);--mm-portrait:var(--standalone-image-147);--mm-under:#040d22;
  --mm-size:cover;--mm-pos:50% 30%;--mm-mask:linear-gradient(180deg,#02102518,#06183c03 27%,#010b2733 50%,#0207142e);
  --scene-grid:#d6edf910;--scene-lane:#dbeaff04;--mm-barline:#9ab6ef42;--mm-axis:#def3fe;
 }
-body:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal]) :is(#stageWrap,#themePreview){
+body:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal],[data-background=gilt],[data-background=ricepaper]) :is(#stageWrap,#themePreview){
  background:var(--mm-mask),var(--mm-painting) var(--mm-pos)/var(--mm-size) no-repeat var(--mm-under);
 }
 @media(max-aspect-ratio:1/1){
- body:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal]) #stageWrap{
+ body:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal],[data-background=gilt],[data-background=ricepaper]) #stageWrap{
   background-image:var(--mm-mask),var(--mm-portrait);background-position:center 50%;
  }
 }
 /* No parallax on pitch panning. The artwork stays with the instrument frame. */
-body:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal]) #stageWrap :is(#stage,#stageScroller,#roll,#lanes){background:none}
-body:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal]) #stageWrap .lane.black{border:none}
-body:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal]) #stageWrap .barline{border-color:var(--mm-barline)}
+body:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal],[data-background=gilt],[data-background=ricepaper]) #stageWrap :is(#stage,#stageScroller,#roll,#lanes){background:none}
+body:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal],[data-background=gilt],[data-background=ricepaper]) #stageWrap .lane.black{border:none}
+body:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal],[data-background=gilt],[data-background=ricepaper]) #stageWrap .barline{border-color:var(--mm-barline)}
 body[data-guides=false] #stageWrap .lanes,body[data-guides=false] #themePreview .lanes{visibility:hidden}
-body:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal]) #stageWrap .ruler-label.bar{
+body:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal],[data-background=gilt],[data-background=ricepaper]) #stageWrap .ruler-label.bar{
  margin-left:6px;background:#071725ba;color:#e6e8e4;border:0;font:500 11px/1.8 var(--mm-sans);
  border-radius:2px;letter-spacing:.4px;padding:0 7px;border-left:2px solid var(--mm-gold);box-shadow:none;
 }
-body[data-background=auroral] #stageWrap .ruler-label.bar{background:#fff7e6db;color:#333a33;border-color:#a96940}
-body:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal]) #stageWrap .ruler-label.bar::after{display:none}
-body:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal]) #stageWrap .current-line{
+body:is([data-background=auroral],[data-background=ricepaper]) #stageWrap .ruler-label.bar{background:#fff7e6db;color:#333a33;border-color:#a96940}
+body:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal],[data-background=gilt],[data-background=ricepaper]) #stageWrap .ruler-label.bar::after{display:none}
+body:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal],[data-background=gilt],[data-background=ricepaper]) #stageWrap .current-line{
  background:linear-gradient(90deg,#9e8058,#f5d3a1 10%,#ffedc9 49%,#e5bf87 94%,#ae8c5c);
  box-shadow:0 1px 0 #342422ad,0 -1px 0 #01141d30,0 -3px 14px #f8d49240;
 }
@@ -57,28 +68,40 @@ body[data-palette=auroral-keys]{
  --mm-key-base:#cad9cc;--mm-key-tip:#fffbeb;--mm-key-shade:#9aa99e;--mm-key-highlight:#49635d;
  --mm-key-edge:#6f7569;--mm-ebony:#0f2423;--mm-key-letter:#344d44;--mm-c:#9f461d;
 }
+body[data-palette=gilt-keys]{
+ --scene-left:#9ecbeb;--scene-right:#ffca6c;--scene-unknown:#ebb9c5;--scene-unknown-active:#ffe0f1;
+ --scene-glow:#ffe1a2;--scene-black:#131519;--scene-white:#fff3d9;--scene-key-ink:#665544;
+ --mm-key-base:#d4c9b9;--mm-key-tip:#fff2d9;--mm-key-shade:#927449;--mm-key-highlight:#524d48;
+ --mm-key-edge:#776d5d;--mm-ebony:#110f12;--mm-key-letter:#534639;--mm-c:#753b15;
+}
+body[data-palette=ricepaper-keys]{
+ --scene-left:#214f53;--scene-right:#a4402f;--scene-unknown:#5a436b;--scene-unknown-active:#704e98;
+ --scene-glow:#fff1dc;--scene-black:#191b1a;--scene-white:#fff9eb;--scene-key-ink:#40463d;
+ --mm-key-base:#e5e1d4;--mm-key-tip:#fdf9ec;--mm-key-shade:#a59f8b;--mm-key-highlight:#474944;
+ --mm-key-edge:#79786f;--mm-ebony:#1e211e;--mm-key-letter:#404341;--mm-c:#a1382a;
+}
 body[data-palette=sidereal-keys]{
  --scene-left:#71caff;--scene-right:#efb3ff;--scene-unknown:#f3c484;--scene-unknown-active:#f3d98a;
  --scene-glow:#a4ccff;--scene-black:#101126;--scene-white:#edeefd;--scene-key-ink:#4e586b;
  --mm-key-base:#b8c9e6;--mm-key-tip:#eef4ff;--mm-key-shade:#7d90aa;--mm-key-highlight:#39385d;
  --mm-key-edge:#565c76;--mm-ebony:#10112d;--mm-key-letter:#354361;--mm-c:#664391;
 }
-body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=sidereal-keys]) :is(#keyboard,#themePreview){
+body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=sidereal-keys],[data-palette=gilt-keys],[data-palette=ricepaper-keys]) :is(#keyboard,#themePreview){
  --mm-case:#080e15;--mm-hit:var(--scene-left);
 }
-body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=sidereal-keys]) #stageWrap #keyboard{
+body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=sidereal-keys],[data-palette=gilt-keys],[data-palette=ricepaper-keys]) #stageWrap #keyboard{
  background:var(--mm-case);border-top:0;border-bottom:1px solid #070e16;
  box-shadow:0 1px #c8b3888c,0 -4px #362327,0 -6px #0b0d13,0 5px 15px #02040875;
 }
 /* Releasing a key restores three rounded ivory gradients. Bound that repaint
    to the resting white key. At narrow widths, octave names need the full
    space across the bevel. Keep these, moving keys and spill effects free. */
-body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=sidereal-keys]):is(
+body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=sidereal-keys],[data-palette=gilt-keys],[data-palette=ricepaper-keys]):is(
  [data-flash=moontide-flow],[data-flash=ink-breath],[data-flash=stellar-vortex],[data-flash=none]
 ) #stageWrap:not([data-density=small]) #keyboard .key:not(.active,.black){
  contain:paint;
 }
-body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=sidereal-keys]) :is(#keyboard,#themePreview) .key:not(.active){
+body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=sidereal-keys],[data-palette=gilt-keys],[data-palette=ricepaper-keys]) :is(#keyboard,#themePreview) .key:not(.active){
  color:var(--mm-key-letter);
  background:linear-gradient(180deg,#0512235c,transparent 13%,#080b1207 64%,#ffffff0a 65%,#fff0 94%,#ffffff50 96%,#3e403921),
   linear-gradient(90deg,#fff9 1%,transparent 12%,#fff3 42%,transparent 86%,#080c1721 100%),
@@ -86,20 +109,20 @@ body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=s
  border:0;border-right:1px solid var(--mm-key-edge);border-radius:0 0 3px 3px;
  box-shadow:inset 0 -1px #2e3033a8,inset 0 -4px var(--mm-key-shade),inset 0 -5px #fdfbf0bd,inset 1px 0 #fff6;
 }
-body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=sidereal-keys]) :is(#keyboard,#themePreview) .key.black:not(.active){
+body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=sidereal-keys],[data-palette=gilt-keys],[data-palette=ricepaper-keys]) :is(#keyboard,#themePreview) .key.black:not(.active){
  background:linear-gradient(180deg,#04070aae 0%,transparent 22%,#ffffff06 61%,#14223218 77%,#52606929 90%,#898d8f3b 91%,#020306 95%),
    linear-gradient(90deg,#04080d 0%,var(--mm-key-highlight) 10%,var(--mm-ebony) 19%,var(--mm-ebony) 75%,#040608 86%,#2e3238 93%,#0b0d11);
  border-radius:0 0 3px 3px;border:0;color:#c7cecf;
  box-shadow:0 3px 2px #0b101ab3,1px 5px 5px #1113223b,inset 0 -1px #0a0b11,inset 0 -3px #191f26,inset 1px 0 #0007;
 }
-body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=sidereal-keys]) :is(#keyboard,#themePreview) .key.active{
+body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=sidereal-keys],[data-palette=gilt-keys],[data-palette=ricepaper-keys]) :is(#keyboard,#themePreview) .key.active{
  --mm-hit:var(--scene-left);color:#102434;background:linear-gradient(180deg,#fcf3daba,transparent 20%,#10253311 72%,#ffffff40 90%),var(--mm-hit);
  box-shadow:inset 0 3px #fff6df,inset 0 0 0 1px #ffffff65,inset 0 -4px #080d143b,0 0 12px color-mix(in srgb,var(--mm-hit),transparent 50%);border-color:#10172470;
 }
 body[data-palette] :is(#keyboard,#themePreview) .key.active.right{--mm-hit:var(--scene-right)}
 body[data-palette] :is(#keyboard,#themePreview) .key.active.unknown{--mm-hit:var(--scene-unknown)}
 body[data-palette] :is(#keyboard,#themePreview) .key.active.both{--mm-hit:color-mix(in srgb,var(--scene-left),var(--scene-right))}
-body[data-palette=auroral-keys] :is(#keyboard,#themePreview) .key.active{color:#fff}
+body:is([data-palette=auroral-keys],[data-palette=ricepaper-keys]) :is(#keyboard,#themePreview) .key.active{color:#fff}
 body[data-palette] #stageWrap .key.middle-c:not(.active) span{color:var(--mm-c,#90441b)}
 body[data-palette] #stageWrap .key.octave span{font-weight:650}
 /* Use one silhouette per attack. A narrow edge on short notes survives at 5–8px. */
@@ -111,11 +134,23 @@ body[data-note-skin=auroral-notes]{
  --mm-l:#196a66;--mm-r:#a34b2d;--mm-u:#684983;--mm-letter:#fffdf1;
  --mm-cut:1.5px;--mm-incision:#ffe4a563;--mm-cast:#18141662;
 }
+body[data-note-skin=gilt-notes]{
+ --mm-l:#9ecbeb;--mm-r:#ffca6c;--mm-u:#ebb9c5;--mm-letter:#181722;
+ --mm-cut:1.6px;--mm-incision:#fff4c8ab;--mm-cast:#120f0eb7;
+ --mm-inlay:linear-gradient(126deg,#fffff79c 1%,transparent 20%,#fffce74d 21%,transparent 22% 80%,#fffeef50);
+ --mm-mini:linear-gradient(115deg,#ffffff8c,transparent 40%,#fff3be66);
+}
+body[data-note-skin=ricepaper-notes]{
+ --mm-l:#235055;--mm-r:#9b3528;--mm-u:#5f416d;--mm-letter:#fffae6;
+ --mm-cut:1px;--mm-incision:#fff8e85c;--mm-cast:#1e222438;
+ --mm-inlay:linear-gradient(79deg,#13181731 2%,transparent 21%,#eee9d910 33%,transparent 38% 80%,#1021242e);
+ --mm-mini:linear-gradient(93deg,#0002,transparent 40%,#f8e9c01a);
+}
 body[data-note-skin=sidereal-notes]{
  --mm-l:#65c7ff;--mm-r:#e9a3ff;--mm-u:#ffcf96;--mm-letter:#0b1736;
  --mm-cut:2px;--mm-incision:#fffbfeaf;--mm-cast:#010318c9;
 }
-body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes]) :is(#notes,#themePreview) .note{
+body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes],[data-note-skin=gilt-notes],[data-note-skin=ricepaper-notes]) :is(#notes,#themePreview) .note{
  --mm-tint:var(--mm-l);--mm-lip:clamp(1px,8%,3px);
  color:var(--mm-letter);border:0;outline:none;border-radius:var(--note-radius,3px);
  background:linear-gradient(135deg,transparent 0 48%,#fff2 48% 50%,transparent 50%) 0 0/100% 10px no-repeat,
@@ -125,22 +160,22 @@ body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-not
 }
 body[data-note-skin] :is(#notes,#themePreview) .note.right{--mm-tint:var(--mm-r)}
 body[data-note-skin] :is(#notes,#themePreview) .note.unknown{--mm-tint:var(--mm-u)}
-body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes]) :is(#notes,#themePreview) .note .note-label{
+body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes],[data-note-skin=gilt-notes],[data-note-skin=ricepaper-notes]) :is(#notes,#themePreview) .note .note-label{
  color:var(--mm-letter);text-shadow:none;font-weight:650;bottom:3px;z-index:2;
 }
-body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes]) :is(#notes,#themePreview) .note.active{
+body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes],[data-note-skin=gilt-notes],[data-note-skin=ricepaper-notes]) :is(#notes,#themePreview) .note.active{
  outline:1px solid #fff4c9;outline-offset:0;box-shadow:inset 0 -3px #fff8df9c,inset 0 0 0 1px #ffffff78,0 0 10px color-mix(in srgb,var(--mm-tint) 65%,transparent);
 }
-body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes]) :is(#notes,#themePreview) .note.tiny{
+body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes],[data-note-skin=gilt-notes],[data-note-skin=ricepaper-notes]) :is(#notes,#themePreview) .note.tiny{
  background:var(--mm-tint);box-shadow:none;border-radius:1px;
 }
-body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes]) :is(#notes,#themePreview) .note .attack-mark{display:none}
+body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes],[data-note-skin=gilt-notes],[data-note-skin=ricepaper-notes]) :is(#notes,#themePreview) .note .attack-mark{display:none}
 body[data-note-skin=sidereal-notes] :is(#notes,#themePreview) .note:not(.tiny){
  background:linear-gradient(32deg,#efeaff3b 10%,transparent 10% 88%,#fff4 88%),
  linear-gradient(135deg,#ffffff45,transparent 15%,#12185616 80%,#fff6),var(--mm-tint);
  box-shadow:inset 0 0 0 1px #eefbff94,inset 2px 0 3px #ffffff45,0 1px 6px color-mix(in srgb,var(--mm-tint),transparent 60%);
 }
-body[data-note-skin=auroral-notes] :is(#notes,#themePreview) .note:not(.tiny){border-radius:2px;box-shadow:inset 0 1px #fffbd886,inset 0 -2px #281a1e35,0 0 0 .75px #26201885,0 1px 2px #43352644}
+body:is([data-note-skin=auroral-notes],[data-note-skin=ricepaper-notes]) :is(#notes,#themePreview) .note:not(.tiny){border-radius:2px;box-shadow:inset 0 1px #fffbd886,inset 0 -2px #281a1e35,0 0 0 .75px #26201885,0 1px 2px #43352644}
 body[data-note-skin] #stageWrap .note.past{opacity:.43}
 body[data-note-skin] #stageWrap .note:hover{outline:1px solid #fff8de;outline-offset:1px}
 
@@ -158,25 +193,26 @@ body[data-note-skin=nocturne-notes] :is(#notes,#themePreview) .note:not(.tiny){
   linear-gradient(173deg,#fff8dc8a,transparent min(16px,37%),#ffffff14 64%,#29142e1a 96%,#fffbce55),var(--mm-tint);
  box-shadow:inset 0 1px #fffeddcb,inset 0 -1px #fff9d5ab,inset 1px 0 #fffff48c,inset -1px 0 #fff6,0 0 0 .8px #091828ab,0 1px 3px #05112059;
 }
-body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes]) :is(#notes,#themePreview) .note:not(.tiny)::before{
+body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes],[data-note-skin=gilt-notes],[data-note-skin=ricepaper-notes]) :is(#notes,#themePreview) .note:not(.tiny)::before{
  content:"";position:absolute;inset:0;pointer-events:none;opacity:.9;border-radius:inherit;
  background:var(--mm-inlay) top center/100% min(100%,85px) no-repeat;
 }
-body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes]) :is(#notes,#themePreview) .note.short::before{background-image:var(--mm-mini);opacity:.84}
-body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes]) :is(#notes,#themePreview) .note.short:has(.note-label):not(.repeat-name)::before{opacity:.33}
-body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes]) :is(#notes,#themePreview) .note:not(.tiny,.short)::after{
+body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes],[data-note-skin=gilt-notes],[data-note-skin=ricepaper-notes]) :is(#notes,#themePreview) .note.short::before{background-image:var(--mm-mini);opacity:.84}
+body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes],[data-note-skin=gilt-notes],[data-note-skin=ricepaper-notes]) :is(#notes,#themePreview) .note.short:has(.note-label):not(.repeat-name)::before{opacity:.33}
+body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes],[data-note-skin=gilt-notes],[data-note-skin=ricepaper-notes]) :is(#notes,#themePreview) .note:not(.tiny,.short)::after{
  content:"";position:absolute;inset:3px 11%;border:solid var(--mm-incision);border-width:0 1px;
  border-radius:55% 55% 4px 4px/16px 16px 5px 5px;pointer-events:none;opacity:.71;
 }
-body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes]) :is(#notes,#themePreview) .note.active:not(.tiny){
+body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes],[data-note-skin=gilt-notes],[data-note-skin=ricepaper-notes]) :is(#notes,#themePreview) .note.active:not(.tiny){
  outline:1px solid #fff7db;outline-offset:-.6px;
  box-shadow:inset 0 -2px #fff8dfaa,inset 0 0 0 1px #fff9,0 0 10px color-mix(in srgb,var(--mm-tint) 65%,transparent);
 }
-body[data-note-skin=auroral-notes] :is(#notes,#themePreview) .note:not(.tiny){background:linear-gradient(80deg,#0002,transparent 36%,#f8f5d10d 75%,#0002),var(--mm-tint)}
-body[data-note-skin=auroral-notes] :is(#notes,#themePreview) .note .note-label{text-shadow:0 1px 2px #06221ba3}
-body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes]) :is(#notes,#themePreview) .note[data-c=true]::before{transform:scaleX(-1)}
+body:is([data-note-skin=auroral-notes],[data-note-skin=ricepaper-notes]) :is(#notes,#themePreview) .note:not(.tiny){background:linear-gradient(80deg,#0002,transparent 36%,#f8f5d10d 75%,#0002),var(--mm-tint)}
+body:is([data-note-skin=auroral-notes],[data-note-skin=ricepaper-notes]) :is(#notes,#themePreview) .note .note-label{text-shadow:0 1px 2px #06221ba3}
+body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes],[data-note-skin=gilt-notes],[data-note-skin=ricepaper-notes]) :is(#notes,#themePreview) .note[data-c=true]::before{transform:scaleX(-1)}
 
 
+#stageWrap[data-fingers=veil] #pairSkin{opacity:.51}
 /* Place the horizon above the normal strike position when the frame permits.
    The upper edge of the moon is at 11.2% of the landscape width and 23.5%
    of the portrait width. On a shallow stage constrain the crop at that edge. */
@@ -184,9 +220,9 @@ body[data-background=nocturne] #stageWrap{background-position:center,50% max(98%
 @media(max-aspect-ratio:1/1){
  body[data-background=nocturne] #stageWrap{background-position:center,50% max(50%,calc(22px - 23.5vw))}
 }
-body[data-note-skin=auroral-notes] .studio-foot #leftPart[aria-pressed=true] i{box-shadow:inset 0 0 0 1px #76d9ce,0 0 5px #3faeaf52}
-body[data-note-skin=auroral-notes] .studio-foot #rightPart[aria-pressed=true] i{box-shadow:inset 0 0 0 1px #ffb17e,0 0 5px #fe9f6047}
-body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=sidereal-keys]) #stageWrap:not(.compact) #keyboard .key.attack::after{content:"";width:min(5px,63%);top:9%;left:50%;transform:translateX(-50%);height:auto;aspect-ratio:1;background:#fffbea;border-radius:100%;margin:0}
+body:is([data-note-skin=auroral-notes],[data-note-skin=ricepaper-notes]) .studio-foot #leftPart[aria-pressed=true] i{box-shadow:inset 0 0 0 1px #76d9ce,0 0 5px #3faeaf52}
+body:is([data-note-skin=auroral-notes],[data-note-skin=ricepaper-notes]) .studio-foot #rightPart[aria-pressed=true] i{box-shadow:inset 0 0 0 1px #ffb17e,0 0 5px #fe9f6047}
+body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=sidereal-keys],[data-palette=gilt-keys],[data-palette=ricepaper-keys]) #stageWrap:not(.compact) #keyboard .key.attack::after{content:"";width:min(5px,63%);top:9%;left:50%;transform:translateX(-50%);height:auto;aspect-ratio:1;background:#fffbea;border-radius:100%;margin:0}
 
 
 body[data-background=nocturne] #stageWrap.panorama{
@@ -198,7 +234,7 @@ body[data-background=nocturne] #stageWrap.panorama{
 /* Shared high-resolution type masks on moving ribbons. Keep live text when
    printing, using Windows contrast themes, or rendering earlier collections. */
 @media screen and (forced-colors:none){
- body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes]) #stageWrap #notes .note .note-label.engraved{
+ body:is([data-note-skin=nocturne-notes],[data-note-skin=auroral-notes],[data-note-skin=sidereal-notes],[data-note-skin=gilt-notes],[data-note-skin=ricepaper-notes]) #stageWrap #notes .note .note-label.engraved{
    background:currentColor;text-shadow:none;text-indent:-2000px;overflow:hidden;
    -webkit-mask:var(--pitch-sign) center / contain no-repeat;
    mask:var(--pitch-sign) center / contain no-repeat;

@@ -10,11 +10,12 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./art/nocturne/touch-icon.png">
 <link rel="stylesheet" href="./base.css">
 <link rel="stylesheet" href="./studio.css">
-<link rel="stylesheet" href="./concert.css">
-<link rel="stylesheet" href="./console.css">
-<link rel="stylesheet" href="./salon.css">
-<link rel="stylesheet" href="./atelier.css">
-<script type="module" src="./practice.js"></script>
+<link rel="stylesheet" href="./concert.css?v=20261227.1">
+<link rel="stylesheet" href="./console.css?v=20261227.1">
+<link rel="stylesheet" href="./salon.css?v=20261227.1">
+<link rel="stylesheet" href="./atelier.css?v=20261227.1">
+<link rel="stylesheet" href="./rehearsal.css?v=20261227.1">
+<script type="module" src="./practice.js?v=20261227.1"></script>
 </head>
 <body>
 <aside id="startupNotice" class="startup-notice" role="status">
@@ -70,6 +71,7 @@
 </header>
 <section class="practice" aria-label="手动钢琴滚谱练习区">
   <div class="stage-wrap" id="stageWrap">
+    <div id="sceneLight" data-level="0" aria-hidden="true"><i></i></div>
     <div class="ruler-viewport" aria-hidden="true"><div class="ruler" id="ruler"></div></div>
     <div class="offscreen left" id="offscreenLeft" hidden></div><div class="offscreen right" id="offscreenRight" hidden></div>
     <div class="stage-scroller" id="stageScroller" tabindex="0" aria-label="琴键与音符区，可横向移动音域">
@@ -89,6 +91,9 @@
       <span id="checkpointHint" class="sr-only">白线锚定曲谱时间。拖动手柄或用方向键调整，靠近上下边缘会加速滚谱。开启后每次播放从标记起点开始。</span>
     </div>
     <div class="current-line" aria-hidden="true"></div>
+    <div id="markerRibbon" aria-hidden="true"></div>
+    <div id="phraseStatus" hidden><button id="phraseEdit" data-icon="loop" aria-label="查看循环练习"><span id="phraseLive"></span></button><button id="phraseExit" title="停止循环并恢复原速度" aria-label="退出循环">×</button></div>
+    <div id="beatCue" aria-hidden="true" hidden></div>
     <div class="roll-hint" id="rollHint" hidden></div>
     <div class="end-state" id="endState" hidden>
       <img class="finish-emblem" src="./art/nocturne/emblem.svg" width="42" height="42" alt="">
@@ -118,6 +123,7 @@
       <button id="leftPart" class="tool" aria-pressed="true" title="开关左手声音"><i></i><span>左手</span></button>
       <button id="rightPart" class="tool" aria-pressed="true" title="开关右手声音"><i></i><span>右手</span></button>
     </div>
+    <button id="lessonToggle" class="tool" data-icon="loop" disabled title="循环练习与本曲档案 (L)" aria-label="循环练习与本曲档案" aria-expanded="false" aria-haspopup="dialog" aria-controls="lessonDialog"><span>循环</span></button>
     <span class="dock-slot" id="checkpointSlot" aria-hidden="true"></span>
     <span class="dock-slot" id="markersSlot" aria-hidden="true"></span>
     <button id="slimToggle" class="tool" aria-pressed="false" data-icon="keys" title="极简琴键带" aria-label="极简琴键带"><span>琴键</span></button>
@@ -188,6 +194,7 @@
         <div id="viewSettings" class="pick-row"><label for="rangeSelect">显示音域 <span id="rangeLabel"></span></label>
           <select id="rangeSelect" disabled><option value="score">适合曲目</option><option value="all">完整 88 键</option></select>
         </div>
+        <div class="pick-row"><label for="fitHere">局部放大</label><button id="fitHere" class="secondary" disabled>适合当前四小节</button></div>
         <div class="pick-row"><label for="showNotes">音名标注</label>
           <select id="showNotes"><option value="auto">智能精简</option><option value="all">尽量显示全部</option><option value="octaves">仅各八度的 C</option><option value="off">隐藏</option></select>
         </div>
@@ -197,13 +204,14 @@
     <div data-settings="fingers" id="handSettings" hidden>
       <section id="pairPanel" aria-label="自动指法">
         <div class="setting-title"><h3>双手指法 <small>实验</small></h3><button type="button" aria-pressed="false" aria-label="双手指法" id="pairToggle">已关闭</button></div>
-        <p class="hint-line">指号从拇指 1 排到小指 5。系统根据乐谱推算，无法判断时留空。</p>
+        <p class="hint-line">指号从拇指 1 排到小指 5。暂停后点音条可改指法。系统无法判断时留空。</p>
         <div class="hand-styles" role="group" aria-label="指法显示方式">
           <button type="button" data-hand="skin" aria-pressed="true"><img src="./art/nocturne/fingers-skin.webp" alt=""><span>三维手</span></button>
+          <button type="button" data-hand="veil" aria-pressed="false"><img src="./art/nocturne/fingers-veil.webp" alt=""><span>半透明</span></button>
           <button type="button" data-hand="bones" aria-pressed="false"><img src="./art/nocturne/fingers-bones.webp" alt=""><span>骨架</span></button>
           <button type="button" data-hand="digits" aria-pressed="false"><img src="./art/nocturne/fingers-digits.webp" alt=""><span>仅指号</span></button>
         </div>
-        <select id="pairStyle" aria-label="指法显示方式" class="sr-only" aria-hidden="true" tabindex="-1"><option value="skin">三维手</option><option value="bones">骨架</option><option value="digits">仅指号</option></select>
+        <select id="pairStyle" aria-label="指法显示方式" class="sr-only" aria-hidden="true" tabindex="-1"><option value="skin">三维手</option><option value="veil">半透明</option><option value="bones">骨架</option><option value="digits">仅指号</option></select>
         <p class="hint-line" id="handModeInfo"></p>
         <div id="pairHint" role="status"></div>
         <div id="pairStatus" role="status">按谱面推算 · 拇指 1 至小指 5</div>
@@ -224,6 +232,8 @@
           <p id="audioStatus" role="status" aria-live="polite">尚未播放</p>
         </div>
         <div class="tune-row"><label for="volume">钢琴音量</label><input type="range" min="0" max="100" id="volume" value="100" aria-label="钢琴音量"><output id="volumeValue" for="volume">100%</output></div>
+        <div class="tone-line"><label for="toneMode">钢琴音色</label><select id="toneMode"><option value="original">原琴</option><option value="clear">清晰</option><option value="hall">琴厅</option></select></div>
+        <p id="toneInfo" class="hint-line"></p>
         <p id="mutedWarning" role="status" hidden>钢琴已静音。向右拖动滑块可恢复声音。</p>
         <div id="sourceTempoControls" class="tune-row" hidden>
           <label for="rateRange">速度倍率</label>
@@ -241,30 +251,34 @@
           <button id="stopButton" disabled class="secondary">停止并回起点</button>
         </div>
         <div class="repair-row"><span>切回练习室后没有声音？</span><button type="button" class="text-button" id="repairAudio" data-icon="retry">重新连接并播放</button></div>
-    <details><summary>音色说明和许可</summary><p class="audio-note">钢琴采样按MIDI键号映射，保留录音本身的调音；合成回退以A4 = 440 Hz为基准。同一时刻同一琴键只发声一次，源声部记录保留。使用录音本身的自然衰减，速度只改变起音时刻，不拉长音色。精简版为单力度、单声道，不模拟长按松键、踏板或共鸣；若解码失败或内存预算不足，会明确改用合成音。</p>
+    <details><summary>音色说明和许可</summary><p class="audio-note">钢琴采样按MIDI键号映射，保留录音本身的调音；合成回退以A4 = 440 Hz为基准。同一时刻同一琴键只发声一次，源声部记录保留。原琴保留采样的自然衰减。清晰和琴厅按记谱时值及已录入的延音踏板控制收音，琴厅加入短反射。采样为单力度、单声道，解码失败或内存不足时改用合成音。</p>
     <p class="audio-note">采样：Alexander Holm 的 <a href="https://github.com/sfzinstruments/SalamanderGrandPiano" target="_blank" rel="noopener noreferrer">Salamander Grand Piano v3</a>，<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>。本版改为30根音、单声道MP3及3毫秒尾端淡出。<a href="data:text/plain;charset=utf-8,Salamander%20Grand%20Piano%20v3%20%E2%80%94%20Compact%20single-layer%20mobile%20edition%0AOriginal%20piano%20recordings%3A%20Alexander%20Holm.%0AUpstream%20FLAC%2FSFZ%20edition%3A%20sfzinstruments%20%2F%20kinwie.%0ASource%3A%20https%3A%2F%2Fgithub.com%2Fsfzinstruments%2FSalamanderGrandPiano%2Ftree%2F3382bf9496bba2486f5ab0de55a264d1dfc38404%0AOriginal%20project%20archive%3A%20https%3A%2F%2Farchive.org%2Fdetails%2FSalamanderGrandPianoV3%0ALicense%3A%20Creative%20Commons%20Attribution%203.0%20Unported%20(CC%20BY%203.0).%0Ahttps%3A%2F%2Fcreativecommons.org%2Flicenses%2Fby%2F3.0%2F%0AFull%20license%20included%20as%20LICENSE-CC-BY-3.0.txt.%0A%0AChanges%20for%20%E6%85%A2%E6%85%A2%E5%BC%B9%20(2026-10-16)%3A%20selected%2030%20minor-third-spaced%20sustain%0Arecordings%2C%20velocity%20layer%208%2C%20covering%20A0%E2%80%93C8%3B%20stereo%20downmixed%20to%20mono%3B%0Aresampled%20from%2048%20kHz%20to%2044.1%20kHz%3B%20encoded%20as%20128%20kbps%20MP3%3B%20final%203%20ms%0Afade%20to%20avoid%20endpoint%20discontinuity.%20Original%20source%20duration%20retained.%0ANo%20per-key%20normalization%2C%20looping%2C%20time%20stretching%2C%20synthesized%20replacement%2C%0Ahammer%2Frelease%2Fpedal%20layers%2C%20or%20sympathetic%20resonance%20modeling%20added.%0AThe%20player%20mapping%20is%20newly%20implemented%2C%20rather%20than%20an%20SFZ%20runtime.%0ANo%20endorsement%20by%20the%20original%20author%20is%20implied.%0A%0AVisible%20short%20attribution%20suitable%20for%20the%20application%3A%0A%E9%92%A2%E7%90%B4%E9%87%87%E6%A0%B7%EF%BC%9ASalamander%20Grand%20Piano%20v3%20%2F%20Alexander%20Holm%EF%BC%8CCC%20BY%203.0%E3%80%82%0A%E6%9C%AC%E5%BA%94%E7%94%A8%E4%BD%BF%E7%94%A8%E7%BB%8F%E5%8D%95%E5%A3%B0%E9%81%93%E5%8E%8B%E7%BC%A9%E5%A4%84%E7%90%86%E7%9A%84%E5%8D%95%E5%8A%9B%E5%BA%A6%E5%B1%82%E7%89%88%E6%9C%AC%E3%80%82%0A" download="ATTRIBUTION.txt">完整署名与修改说明</a> · <a href="./downloads/LICENSE-CC-BY-3.0.txt" download="LICENSE-CC-BY-3.0.txt">许可全文</a>。</p>
     <p class="audio-note">手动上下滚动、跳转、切曲或切到后台会暂停并快速收音。最多 64 个活动声部；切换收音约 5 毫秒，总音源有界，过密会限流并提示。解码PCM最多96MiB，浏览器总内存会更高。请先调低设备音量。</p></details>
       </section>
     </div>
     <div data-settings="more" id="extraSettings" hidden>
       <section class="extras">
+        <a class="practice-guide" href="https://mathehex.github.io/home/piano/guide/" target="_blank" rel="noopener noreferrer">打开新版图解与练习示例 <span aria-hidden="true">↗</span></a>
         <div class="setting-title"><h3>操作与快捷键</h3><button class="secondary" id="resetDock">恢复按钮位置</button></div>
         <p class="hint-line">拖动播放、起点和分段按钮可改变位置，双击空位可全部复原。</p>
         <div class="touch-guide">
           <div><span data-icon="keyboard"></span><p><strong>调整键盘</strong>上下拖动琴键改变高度，左右拖动平移音域。</p></div>
           <div><span data-icon="tune"></span><p><strong>逐音慢练</strong>点播放键两侧的箭头，每次移动一组起音。</p></div>
+          <div><span data-icon="loop"></span><p><strong>循环提速</strong>在「循环」里选小节和遍数，还能按小节预备、每遍提速或翻看本曲档案。</p></div>
+          <div><span data-icon="fingers"></span><p><strong>换指</strong>暂停后轻点音条，选左手或右手和指号。拇指是 1，小指是 5。</p></div>
           <div><span data-icon="flag"></span><p><strong>从一句重来</strong>点「起点」，把白线手柄拖到要反复练习的位置。</p></div>
         </div>
         <div class="shortcuts">
           <div><span>播放或暂停</span><kbd>空格</kbd></div>
           <div><span>逐音移动</span><span><kbd>←</kbd> <kbd>→</kbd></span></div>
+          <div><span>分段循环</span><kbd>L</kbd></div>
           <div><span>专注练习</span><kbd>F</kbd></div>
           <div><span>退出专注或关闭面板</span><kbd>Esc</kbd></div>
         </div>
       </section>
     <section class="settings-extra backup-tools" aria-label="本曲练习记录">
       <h3>本曲练习记录</h3>
-      <p class="panel-note">保存进度、速度、起点、分段和缩放。在另一台设备打开同一份谱后即可读取。记录不含曲谱或声音。</p>
+      <p class="panel-note">保存进度、速度、起点、分段和缩放。在另一台设备打开同一份谱后即可读取。档案统计、指法和音色另存在此浏览器。记录不含曲谱或声音。</p>
       <div class="backup-buttons">
         <button type="button" class="secondary" id="backupSave">导出记录</button>
         <button type="button" class="secondary" id="backupOpen">读取记录</button>
@@ -285,10 +299,12 @@
   <div class="dialog-head"><div><h2 id="themeTitle">主题与特效</h2><p>让每一次落键，都有自己的光。</p></div><button id="themeClose" type="button" class="theme-close" aria-label="关闭主题设置">×</button></div>
   <nav class="art20-jumps" aria-label="主题面板定位"><button id="art20JumpScenes" type="button">20种画风</button><button id="art20JumpMix" type="button">自由搭配</button><button id="art20JumpPreview" type="button">试看落键</button><button id="art20JumpFavorites" type="button">我的搭配</button></nav>
   <div class="theme-body">
-    <section class="atelier-originals" role="group" aria-label="画境三章">
+    <section class="atelier-originals" role="group" aria-label="画境五章">
       <button type="button" class="theme-preset" data-theme-preset="nocturne" aria-pressed="false"><img loading="lazy" decoding="async" data-standalone-image-src="148" alt=""><strong>松月听澜</strong><small>松烟漆键 · 蓝金流丝</small></button>
       <button type="button" class="theme-preset" data-theme-preset="auroral" aria-pressed="false"><img loading="lazy" decoding="async" data-standalone-image-src="149" alt=""><strong>云汀晓色</strong><small>青瓷琴键 · 流墨</small></button>
       <button type="button" class="theme-preset" data-theme-preset="sidereal" aria-pressed="false"><img loading="lazy" decoding="async" data-standalone-image-src="150" alt=""><strong>星河回声</strong><small>星辉晶键 · 星尘涡流</small></button>
+      <button type="button" class="theme-preset" data-theme-preset="gilt" aria-pressed="false"><strong>黑金音乐厅</strong><small>黑檀镶金 · 金砂</small></button>
+      <button type="button" class="theme-preset" data-theme-preset="ricepaper" aria-pressed="false"><strong>素纸墨琴</strong><small>素象牙 · 水墨轻晕</small></button>
     </section>
     <div class="atelier-legacy" role="group" aria-label="经典主题">
       <button type="button" class="theme-preset" data-theme-preset="bamboo" aria-pressed="false"><strong>竹影纸笺</strong></button>
@@ -951,6 +967,10 @@
       </div>
       <div class="theme-flash-recommendation">
         <div><p class="theme-kicker">新触击 · 星冠流光</p><p id="themeSparkCrownHint">近白亮根托起蓝金星沫，近密远疏，离键渐散。仅更换触击，沿用其它搭配。</p></div>
+        <button type="button" data-theme-flash="ink-breath" aria-pressed="false">墨韵</button>
+        <button type="button" data-theme-flash="sand-drift" aria-pressed="false">金砂</button>
+        <button type="button" data-theme-flash="ripple" aria-pressed="false">水波</button>
+        <button type="button" data-theme-flash="halo" aria-pressed="false">琴光</button>
         <button type="button" data-theme-flash="spark-crown" aria-pressed="false" aria-describedby="themeSparkCrownHint">选用星冠流光</button>
         <button type="button" data-theme-flash="silk-stream" aria-pressed="false" aria-describedby="themeSilkHint">选用辉光丝瀑</button>
         <span id="themeSilkHint" hidden>短束起音，流丝上升，离键留有余光。仅更换触击，沿用其它搭配。</span>
@@ -1097,9 +1117,9 @@
     </details>
     <div class="theme-custom" role="group" aria-label="自由搭配">
       <fieldset class="theme-component-group" id="themeMixControls"><legend>画面与琴键</legend>
-      <label for="themeBackground">背景<select id="themeBackground"><optgroup label="画境三章"><option value="nocturne">松月听澜</option><option value="auroral">云汀晓色</option><option value="sidereal">星河回声</option></optgroup><optgroup label="二十种新画风"><option value="art31-01">玄武雨庭 · 背景</option><option value="art31-02">赤陶日晷 · 背景</option><option value="art31-03">无界色室 · 背景</option><option value="art31-04">重彩影厅 · 背景</option><option value="art31-05">机核晨线 · 背景</option><option value="art31-06">群色寓形 · 背景</option><option value="art31-07">纸白悖廊 · 背景</option><option value="art31-08">硅壳微境 · 背景</option><option value="art31-09">经纬柔构 · 背景</option><option value="art31-10">针毡微境 · 背景</option><option value="art31-11">陶土晴场 · 背景</option><option value="art31-12">钛白盲浮雕 · 背景</option><option value="art31-13">影纸层台 · 背景</option><option value="art31-14">赛璐流昼 · 背景</option><option value="art31-15">体积涂绘 · 背景</option><option value="art31-16">偏振彩隙 · 背景</option><option value="art31-17">柔胶微舱 · 背景</option><option value="art31-18">体素微光 · 背景</option><option value="art31-19">蓝晒静物 · 背景</option><option value="art31-20">点彩午梦 · 背景</option></optgroup><optgroup label="五种新风格"><option value="ink-paper">宣纸墨境</option><option value="sandgold">风蚀金砂</option><option value="spectral-field">光谱等高线</option><option value="mercury-void">水银暗域</option><option value="analog-grain">暖纸磁带</option></optgroup><optgroup label="净场演奏"><option value="stage-noir">演奏黑幕 · 深色净场</option></optgroup><optgroup label="抽象夜潮"><option value="nacre-tide">潮汐珠母 · 夜潮贝光</option></optgroup><optgroup label="藏画四景"><option value="eclipse">日蚀鎏沙 · 日轮金砂</option><option value="frosthall">霜晶圣庭 · 冰晶长殿</option><option value="ukiyo">浮金潮绘 · 海潮金绘</option><option value="skyatlas">星图秘藏 · 星仪古藏</option></optgroup><optgroup label="匠艺新作"><option value="cloisonne">珐华游园 · 珐彩花庭</option><option value="abyssal">渊光织海 · 深海浮光</option><option value="inkstone">砚海流云 · 墨石云海</option><option value="velour">绛幕金霭 · 绒幕流金</option></optgroup><optgroup label="画卷新景"><option value="moonsea">月海星澜 · 月晕星浪</option><option value="sakura">绯樱云阶 · 樱云浮阶</option><option value="skyborne">悬庭云阙 · 浮岛云庭</option><option value="rainport">霓金雨港 · 夜雨灯港</option></optgroup><optgroup label="华彩新景"><option value="vitrail">万花琉窗 · 宝石冷辉</option><option value="lacquer">赤金羽宴 · 漆金华殿</option><option value="copper">青铜星阙 · 铜绿星仪</option><option value="origami">虹纸光庭 · 折光轻庭</option><option value="crystal">折光琉庭 · 晶庭冷辉</option><option value="orrery">曜金天仪 · 星轨殿堂</option><option value="aurora">绢光云汐 · 浮光云海</option><option value="pearl">珠母潮庭 · 海隅贝光</option></optgroup><optgroup label="静谧四景"><option value="lake">烟湖 · 山水留白</option><option value="stellar">午夜薄纱 · 深蓝静夜</option><option value="forest">静苔雾林 · 苔绿微光</option><option value="court">斜廊 · 胡桃借景</option></optgroup><optgroup label="保留的旧版偏好"><option value="bamboo">竹影格纹 · 浅绿</option><option value="neon">霓虹格纹 · 深紫</option><option value="stars">星空画卷 · 旧版</option><option value="landscape">山水画卷 · 旧版</option></optgroup></select></label>
-      <label for="themePalette">琴键皮肤<select id="themePalette"><optgroup label="画境三章"><option value="nocturne-keys">松烟漆键</option><option value="auroral-keys">青瓷琴键</option><option value="sidereal-keys">星辉晶键</option></optgroup><optgroup label="二十种新画风"><option value="art31-01-keys">玄武雨庭 · 琴键</option><option value="art31-02-keys">赤陶日晷 · 琴键</option><option value="art31-03-keys">无界色室 · 琴键</option><option value="art31-04-keys">重彩影厅 · 琴键</option><option value="art31-05-keys">机核晨线 · 琴键</option><option value="art31-06-keys">群色寓形 · 琴键</option><option value="art31-07-keys">纸白悖廊 · 琴键</option><option value="art31-08-keys">硅壳微境 · 琴键</option><option value="art31-09-keys">经纬柔构 · 琴键</option><option value="art31-10-keys">针毡微境 · 琴键</option><option value="art31-11-keys">陶土晴场 · 琴键</option><option value="art31-12-keys">钛白盲浮雕 · 琴键</option><option value="art31-13-keys">影纸层台 · 琴键</option><option value="art31-14-keys">赛璐流昼 · 琴键</option><option value="art31-15-keys">体积涂绘 · 琴键</option><option value="art31-16-keys">偏振彩隙 · 琴键</option><option value="art31-17-keys">柔胶微舱 · 琴键</option><option value="art31-18-keys">体素微光 · 琴键</option><option value="art31-19-keys">蓝晒静物 · 琴键</option><option value="art31-20-keys">点彩午梦 · 琴键</option></optgroup><optgroup label="月潮流光"><option value="moon-ivory">月色象牙</option></optgroup><optgroup label="五种新风格"><option value="ink-porcelain">墨瓷素釉</option><option value="sandstone-bronze">砂岩旧铜</option><option value="spectral-glass">光谱玻璃</option><option value="mercury-chrome">镜铬水银</option><option value="analog-ivory">磁带象牙</option></optgroup><optgroup label="工艺键面"><option value="concert-ivory">舞台象牙</option><option value="moonwhite-inlay">月白掐丝</option><option value="smokeoak-crescent">烟橡嵌月</option><option value="celadon-relief">浮雕青瓷</option></optgroup><optgroup label="匠艺材质"><option value="peacock-enamel">孔雀珐琅</option><option value="abyssal-glaze">深海流釉</option><option value="inkstone-silver">墨玉银脊</option><option value="velour-gilt">绒金幕光</option></optgroup><optgroup label="华彩材质"><option value="leaded-jewel">琉窗镶彩</option><option value="vermilion-lacquer">朱漆描金</option><option value="oxidized-bronze">青铜鎏光</option><option value="folded-paper">虹纸折面</option><option value="crystal-glass">折光琉璃</option><option value="obsidian-gold">曜石镶金</option><option value="aurora-enamel">绢光珐琅</option><option value="pearl-nacre">珠母贝光</option></optgroup><optgroup label="静谧材质"><option value="ivory-satin">象牙缎面</option><option value="midnight-glass">烟熏玻璃</option><option value="jade-porcelain">墨青陶瓷</option><option value="walnut-brass">深木旧铜</option></optgroup><optgroup label="保留的旧版偏好"><option value="bamboo">竹影 · 青绿与暖橙</option><option value="neon">霓虹 · 青蓝与粉紫</option><option value="stars">星海 · 冰蓝与浅金</option><option value="landscape">山水 · 墨绿与赭石</option></optgroup></select></label>
-      <label for="themeNoteSkin">下落音条皮肤<select id="themeNoteSkin"><optgroup label="画境三章"><option value="nocturne-notes">凝露琉璃</option><option value="auroral-notes">朱砂青玉</option><option value="sidereal-notes">星核虹晶</option></optgroup><optgroup label="二十种新画风"><option value="art31-01-notes">玄武雨庭 · 音条</option><option value="art31-02-notes">赤陶日晷 · 音条</option><option value="art31-03-notes">无界色室 · 音条</option><option value="art31-04-notes">重彩影厅 · 音条</option><option value="art31-05-notes">机核晨线 · 音条</option><option value="art31-06-notes">群色寓形 · 音条</option><option value="art31-07-notes">纸白悖廊 · 音条</option><option value="art31-08-notes">硅壳微境 · 音条</option><option value="art31-09-notes">经纬柔构 · 音条</option><option value="art31-10-notes">针毡微境 · 音条</option><option value="art31-11-notes">陶土晴场 · 音条</option><option value="art31-12-notes">钛白盲浮雕 · 音条</option><option value="art31-13-notes">影纸层台 · 音条</option><option value="art31-14-notes">赛璐流昼 · 音条</option><option value="art31-15-notes">体积涂绘 · 音条</option><option value="art31-16-notes">偏振彩隙 · 音条</option><option value="art31-17-notes">柔胶微舱 · 音条</option><option value="art31-18-notes">体素微光 · 音条</option><option value="art31-19-notes">蓝晒静物 · 音条</option><option value="art31-20-notes">点彩午梦 · 音条</option></optgroup><optgroup label="墨韵留声"><option value="ink-stud">锋口墨钉</option><option value="ink-seal">朱砂印匣</option><option value="ink-layers">绢纸错层</option></optgroup><optgroup label="沙金风蚀"><option value="sand-amber">蜜珀切片</option><option value="sand-inlay">蚀金镶槽</option><option value="sand-blades">风刃叠晶</option></optgroup><optgroup label="光谱拓扑"><option value="spectral-core">光核倒角</option><option value="spectral-latch">全息卡榫</option><option value="spectral-rails">折维双轨</option></optgroup><optgroup label="引力水银"><option value="mercury-mirror">月汞镜粒</option><option value="mercury-frame">负像悬框</option><option value="mercury-facet">液铬错面</option></optgroup><optgroup label="磁带余像"><option value="analog-foil">箔印短票</option><option value="analog-core">磁芯双色</option><option value="analog-sleeve">叠帧封套</option></optgroup><optgroup label="月潮流光"><option value="lunar-caustic">流晶芯线</option><option value="moonwire-flow">月纹鎏丝</option><option value="tidal-facet">潮汐棱面</option></optgroup><optgroup label="五套原款音条"><option value="ink-wash">纤纸墨痕</option><option value="mineral-strata">矿砂层理</option><option value="holo-channel">光谱通道</option><option value="negative-chrome">负像镜铬</option><option value="printed-signal">印刷信号</option></optgroup><optgroup label="工艺音条"><option value="luminous-core">流光芯线</option><option value="moonwire-inlay">月白嵌线</option><option value="oak-moon-inlay">烟橡弯月</option><option value="celadon-ridge">青瓷折脊</option></optgroup><optgroup label="匠艺音条"><option value="enamel-cell">珐彩掐丝</option><option value="abyss-glass">深渊流晶</option><option value="ink-scroll">墨卷银线</option><option value="velvet-gilt">绒金丝脊</option></optgroup><option value="classic">经典原色</option><option value="vitrail-mosaic">琉窗镶彩</option><option value="lacquer-feather">漆金羽纹</option><option value="copper-ridge">青铜铸脊</option><option value="origami-fold">虹纸折线</option><option value="crystal-ribbon">棱晶光带</option><option value="gilt-inlay">黑金嵌线</option><option value="aurora-silk">极光绢带</option><option value="pearl-column">珠母流光</option></select></label>
+      <label for="themeBackground">背景<select id="themeBackground"><optgroup label="画境五章"><option value="nocturne">松月听澜</option><option value="auroral">云汀晓色</option><option value="sidereal">星河回声</option><option value="gilt">黑金音乐厅</option><option value="ricepaper">素纸墨琴</option></optgroup><optgroup label="二十种新画风"><option value="art31-01">玄武雨庭 · 背景</option><option value="art31-02">赤陶日晷 · 背景</option><option value="art31-03">无界色室 · 背景</option><option value="art31-04">重彩影厅 · 背景</option><option value="art31-05">机核晨线 · 背景</option><option value="art31-06">群色寓形 · 背景</option><option value="art31-07">纸白悖廊 · 背景</option><option value="art31-08">硅壳微境 · 背景</option><option value="art31-09">经纬柔构 · 背景</option><option value="art31-10">针毡微境 · 背景</option><option value="art31-11">陶土晴场 · 背景</option><option value="art31-12">钛白盲浮雕 · 背景</option><option value="art31-13">影纸层台 · 背景</option><option value="art31-14">赛璐流昼 · 背景</option><option value="art31-15">体积涂绘 · 背景</option><option value="art31-16">偏振彩隙 · 背景</option><option value="art31-17">柔胶微舱 · 背景</option><option value="art31-18">体素微光 · 背景</option><option value="art31-19">蓝晒静物 · 背景</option><option value="art31-20">点彩午梦 · 背景</option></optgroup><optgroup label="五种新风格"><option value="ink-paper">宣纸墨境</option><option value="sandgold">风蚀金砂</option><option value="spectral-field">光谱等高线</option><option value="mercury-void">水银暗域</option><option value="analog-grain">暖纸磁带</option></optgroup><optgroup label="净场演奏"><option value="stage-noir">演奏黑幕 · 深色净场</option></optgroup><optgroup label="抽象夜潮"><option value="nacre-tide">潮汐珠母 · 夜潮贝光</option></optgroup><optgroup label="藏画四景"><option value="eclipse">日蚀鎏沙 · 日轮金砂</option><option value="frosthall">霜晶圣庭 · 冰晶长殿</option><option value="ukiyo">浮金潮绘 · 海潮金绘</option><option value="skyatlas">星图秘藏 · 星仪古藏</option></optgroup><optgroup label="匠艺新作"><option value="cloisonne">珐华游园 · 珐彩花庭</option><option value="abyssal">渊光织海 · 深海浮光</option><option value="inkstone">砚海流云 · 墨石云海</option><option value="velour">绛幕金霭 · 绒幕流金</option></optgroup><optgroup label="画卷新景"><option value="moonsea">月海星澜 · 月晕星浪</option><option value="sakura">绯樱云阶 · 樱云浮阶</option><option value="skyborne">悬庭云阙 · 浮岛云庭</option><option value="rainport">霓金雨港 · 夜雨灯港</option></optgroup><optgroup label="华彩新景"><option value="vitrail">万花琉窗 · 宝石冷辉</option><option value="lacquer">赤金羽宴 · 漆金华殿</option><option value="copper">青铜星阙 · 铜绿星仪</option><option value="origami">虹纸光庭 · 折光轻庭</option><option value="crystal">折光琉庭 · 晶庭冷辉</option><option value="orrery">曜金天仪 · 星轨殿堂</option><option value="aurora">绢光云汐 · 浮光云海</option><option value="pearl">珠母潮庭 · 海隅贝光</option></optgroup><optgroup label="静谧四景"><option value="lake">烟湖 · 山水留白</option><option value="stellar">午夜薄纱 · 深蓝静夜</option><option value="forest">静苔雾林 · 苔绿微光</option><option value="court">斜廊 · 胡桃借景</option></optgroup><optgroup label="保留的旧版偏好"><option value="bamboo">竹影格纹 · 浅绿</option><option value="neon">霓虹格纹 · 深紫</option><option value="stars">星空画卷 · 旧版</option><option value="landscape">山水画卷 · 旧版</option></optgroup></select></label>
+      <label for="themePalette">琴键皮肤<select id="themePalette"><optgroup label="画境五章"><option value="nocturne-keys">松烟漆键</option><option value="auroral-keys">青瓷琴键</option><option value="sidereal-keys">星辉晶键</option><option value="gilt-keys">黑檀镶金</option><option value="ricepaper-keys">素象牙</option></optgroup><optgroup label="二十种新画风"><option value="art31-01-keys">玄武雨庭 · 琴键</option><option value="art31-02-keys">赤陶日晷 · 琴键</option><option value="art31-03-keys">无界色室 · 琴键</option><option value="art31-04-keys">重彩影厅 · 琴键</option><option value="art31-05-keys">机核晨线 · 琴键</option><option value="art31-06-keys">群色寓形 · 琴键</option><option value="art31-07-keys">纸白悖廊 · 琴键</option><option value="art31-08-keys">硅壳微境 · 琴键</option><option value="art31-09-keys">经纬柔构 · 琴键</option><option value="art31-10-keys">针毡微境 · 琴键</option><option value="art31-11-keys">陶土晴场 · 琴键</option><option value="art31-12-keys">钛白盲浮雕 · 琴键</option><option value="art31-13-keys">影纸层台 · 琴键</option><option value="art31-14-keys">赛璐流昼 · 琴键</option><option value="art31-15-keys">体积涂绘 · 琴键</option><option value="art31-16-keys">偏振彩隙 · 琴键</option><option value="art31-17-keys">柔胶微舱 · 琴键</option><option value="art31-18-keys">体素微光 · 琴键</option><option value="art31-19-keys">蓝晒静物 · 琴键</option><option value="art31-20-keys">点彩午梦 · 琴键</option></optgroup><optgroup label="月潮流光"><option value="moon-ivory">月色象牙</option></optgroup><optgroup label="五种新风格"><option value="ink-porcelain">墨瓷素釉</option><option value="sandstone-bronze">砂岩旧铜</option><option value="spectral-glass">光谱玻璃</option><option value="mercury-chrome">镜铬水银</option><option value="analog-ivory">磁带象牙</option></optgroup><optgroup label="工艺键面"><option value="concert-ivory">舞台象牙</option><option value="moonwhite-inlay">月白掐丝</option><option value="smokeoak-crescent">烟橡嵌月</option><option value="celadon-relief">浮雕青瓷</option></optgroup><optgroup label="匠艺材质"><option value="peacock-enamel">孔雀珐琅</option><option value="abyssal-glaze">深海流釉</option><option value="inkstone-silver">墨玉银脊</option><option value="velour-gilt">绒金幕光</option></optgroup><optgroup label="华彩材质"><option value="leaded-jewel">琉窗镶彩</option><option value="vermilion-lacquer">朱漆描金</option><option value="oxidized-bronze">青铜鎏光</option><option value="folded-paper">虹纸折面</option><option value="crystal-glass">折光琉璃</option><option value="obsidian-gold">曜石镶金</option><option value="aurora-enamel">绢光珐琅</option><option value="pearl-nacre">珠母贝光</option></optgroup><optgroup label="静谧材质"><option value="ivory-satin">象牙缎面</option><option value="midnight-glass">烟熏玻璃</option><option value="jade-porcelain">墨青陶瓷</option><option value="walnut-brass">深木旧铜</option></optgroup><optgroup label="保留的旧版偏好"><option value="bamboo">竹影 · 青绿与暖橙</option><option value="neon">霓虹 · 青蓝与粉紫</option><option value="stars">星海 · 冰蓝与浅金</option><option value="landscape">山水 · 墨绿与赭石</option></optgroup></select></label>
+      <label for="themeNoteSkin">下落音条皮肤<select id="themeNoteSkin"><optgroup label="画境五章"><option value="nocturne-notes">凝露琉璃</option><option value="auroral-notes">朱砂青玉</option><option value="sidereal-notes">星核虹晶</option><option value="gilt-notes">月银鎏金</option><option value="ricepaper-notes">松烟朱印</option></optgroup><optgroup label="二十种新画风"><option value="art31-01-notes">玄武雨庭 · 音条</option><option value="art31-02-notes">赤陶日晷 · 音条</option><option value="art31-03-notes">无界色室 · 音条</option><option value="art31-04-notes">重彩影厅 · 音条</option><option value="art31-05-notes">机核晨线 · 音条</option><option value="art31-06-notes">群色寓形 · 音条</option><option value="art31-07-notes">纸白悖廊 · 音条</option><option value="art31-08-notes">硅壳微境 · 音条</option><option value="art31-09-notes">经纬柔构 · 音条</option><option value="art31-10-notes">针毡微境 · 音条</option><option value="art31-11-notes">陶土晴场 · 音条</option><option value="art31-12-notes">钛白盲浮雕 · 音条</option><option value="art31-13-notes">影纸层台 · 音条</option><option value="art31-14-notes">赛璐流昼 · 音条</option><option value="art31-15-notes">体积涂绘 · 音条</option><option value="art31-16-notes">偏振彩隙 · 音条</option><option value="art31-17-notes">柔胶微舱 · 音条</option><option value="art31-18-notes">体素微光 · 音条</option><option value="art31-19-notes">蓝晒静物 · 音条</option><option value="art31-20-notes">点彩午梦 · 音条</option></optgroup><optgroup label="墨韵留声"><option value="ink-stud">锋口墨钉</option><option value="ink-seal">朱砂印匣</option><option value="ink-layers">绢纸错层</option></optgroup><optgroup label="沙金风蚀"><option value="sand-amber">蜜珀切片</option><option value="sand-inlay">蚀金镶槽</option><option value="sand-blades">风刃叠晶</option></optgroup><optgroup label="光谱拓扑"><option value="spectral-core">光核倒角</option><option value="spectral-latch">全息卡榫</option><option value="spectral-rails">折维双轨</option></optgroup><optgroup label="引力水银"><option value="mercury-mirror">月汞镜粒</option><option value="mercury-frame">负像悬框</option><option value="mercury-facet">液铬错面</option></optgroup><optgroup label="磁带余像"><option value="analog-foil">箔印短票</option><option value="analog-core">磁芯双色</option><option value="analog-sleeve">叠帧封套</option></optgroup><optgroup label="月潮流光"><option value="lunar-caustic">流晶芯线</option><option value="moonwire-flow">月纹鎏丝</option><option value="tidal-facet">潮汐棱面</option></optgroup><optgroup label="五套原款音条"><option value="ink-wash">纤纸墨痕</option><option value="mineral-strata">矿砂层理</option><option value="holo-channel">光谱通道</option><option value="negative-chrome">负像镜铬</option><option value="printed-signal">印刷信号</option></optgroup><optgroup label="工艺音条"><option value="luminous-core">流光芯线</option><option value="moonwire-inlay">月白嵌线</option><option value="oak-moon-inlay">烟橡弯月</option><option value="celadon-ridge">青瓷折脊</option></optgroup><optgroup label="匠艺音条"><option value="enamel-cell">珐彩掐丝</option><option value="abyss-glass">深渊流晶</option><option value="ink-scroll">墨卷银线</option><option value="velvet-gilt">绒金丝脊</option></optgroup><option value="classic">经典原色</option><option value="vitrail-mosaic">琉窗镶彩</option><option value="lacquer-feather">漆金羽纹</option><option value="copper-ridge">青铜铸脊</option><option value="origami-fold">虹纸折线</option><option value="crystal-ribbon">棱晶光带</option><option value="gilt-inlay">黑金嵌线</option><option value="aurora-silk">极光绢带</option><option value="pearl-column">珠母流光</option></select></label>
       </fieldset>
       <fieldset class="theme-component-group"><legend>触击与动作</legend>
       <label for="themeFlash">触击特效<select id="themeFlash"><optgroup label="二十种新画风"><option value="art31-01-fx">玄武雨庭 · 碎雨洄光</option><option value="art31-02-fx">赤陶日晷 · 斜照薄面</option><option value="art31-03-fx">无界色室 · 色光游弧</option><option value="art31-04-fx">重彩影厅 · 三色错影</option><option value="art31-05-fx">机核晨线 · 电离滑光</option><option value="art31-06-fx">群色寓形 · 群色弧面</option><option value="art31-07-fx">纸白悖廊 · 悖折浅影</option><option value="art31-08-fx">硅壳微境 · 薄壁焦散</option><option value="art31-09-fx">经纬柔构 · 经纬游丝</option><option value="art31-10-fx">针毡微境 · 绒光回弹</option><option value="art31-11-fx">陶土晴场 · 柔陶压波</option><option value="art31-12-fx">钛白盲浮雕 · 浮雕光脊</option><option value="art31-13-fx">影纸层台 · 剪影游带</option><option value="art31-14-fx">赛璐流昼 · 赛璐速度笔</option><option value="art31-15-fx">体积涂绘 · 体积彩笔</option><option value="art31-16-fx">偏振彩隙 · 偏振焦散</option><option value="art31-17-fx">柔胶微舱 · 柔胶折波</option><option value="art31-18-fx">体素微光 · 阶梯光痕</option><option value="art31-19-fx">蓝晒静物 · 蓝晒晕边</option><option value="art31-20-fx">点彩午梦 · 互补点流</option></optgroup><optgroup label="静谧四景"><option value="lake-refraction">烟波洄光</option><option value="stellar-veil">星幕回辉</option><option value="forest-breath">苔雾游息</option><option value="court-gleam">斜照浮尘</option></optgroup><optgroup label="月潮流光"><option value="moontide-flow">月潮流光</option></optgroup><optgroup label="五种新风格"><option value="ink-breath">泼墨流韵</option><option value="sand-drift">横漂金尘</option><option value="topology-wave">透光水流</option><option value="gravity-lens">引力光弧</option><option value="scan-afterimage">扫描余像</option></optgroup><optgroup label="能量余韵"><option value="spark-crown">星冠流光</option><option value="stellar-vortex">星尘涡流</option><option value="aurora-mist">极光雾河</option><option value="breathing-plume">焰光呼吸</option><option value="silk-stream">辉光丝瀑</option></optgroup><optgroup label="匠艺华光"><option value="enamel-butterfly">珐蝶舒翼</option><option value="abyss-medusa">水母织光</option><option value="ink-fan">墨扇舒卷</option><option value="silk-resonance">丝弦共鸣</option></optgroup><option value="none">关闭触击特效</option><optgroup label="华彩绽放"><option value="vitrail-wings">琉羽绽放</option><option value="golden-feathers">金羽流焰</option><option value="verdigris-shards">锈光迸裂</option><option value="paper-wings">飞翼舒展</option><option value="prism-bloom">棱彩绽光</option><option value="orrery-gold">天仪星辉</option><option value="aurora-plume">极光羽焰</option><option value="pearl-wake">潮汐流珠</option></optgroup><optgroup label="流动粒子"><option value="meteor-burst">星瀑流金</option><option value="petal-nebula">星云花雨</option></optgroup><optgroup label="轻盈微光"><option value="soft-halo">指端微光</option><option value="polar-star">细长星闪</option><option value="clear-ring">轻细涟漪</option><option value="gold-rays">温铜短束</option></optgroup><optgroup label="保留的旧版偏好"><option value="halo">柔光晕</option><option value="prism">棱彩闪光</option><option value="starlight">十字星芒</option><option value="ripple">水墨涟漪</option></optgroup></select></label>
@@ -1181,9 +1201,69 @@
         <div id="markerPalette" role="group" aria-labelledby="markerColorLabel"></div>
         <input id="markerColor" type="color" value="#ffffff" aria-label="自选线条颜色" title="自选颜色">
       </div>
-      <button id="markerRemove" class="secondary">删除这个标记</button>
+      <div class="marker-actions"><button id="markerLoop" class="primary" data-icon="loop">练习这一段</button><button id="markerRemove" class="secondary">删除这个标记</button></div>
     </div>
     <p class="panel-note">拖动谱面上的标签可调整位置。标记随本曲保存，经过时照常播放。</p>
+  </div>
+</dialog>
+<dialog id="lessonDialog" class="floating-panel" aria-labelledby="lessonTitle">
+  <div class="dialog-head"><h2 id="lessonTitle">分段练习</h2><button class="close-dialog" aria-label="关闭练习">×</button></div>
+  <div class="lesson-tabs" role="group" aria-label="分段练习与档案">
+    <button id="planTab" aria-pressed="true" aria-controls="planPage" data-icon="loop">循环练习</button>
+    <button id="journalTab" aria-pressed="false" aria-controls="journalPage" data-icon="clock">本曲档案</button>
+  </div>
+  <div class="dialog-body">
+    <section id="planPage" aria-label="选择练习范围">
+      <div class="phrase-preview">
+        <div><strong id="phraseCaption"></strong><span id="phraseDuration"></span></div>
+        <canvas id="phraseMap" aria-hidden="true"></canvas>
+      </div>
+      <div class="phrase-row">
+        <label>起始小节<input id="phraseFrom" type="number" min="1" step="1" inputmode="numeric" required></label>
+        <label>结束小节<input id="phraseTo" type="number" min="1" step="1" inputmode="numeric" required></label>
+        <label>重复次数<select id="phraseRounds"><option value="1">1 遍</option><option value="2">2 遍</option><option value="3">3 遍</option><option value="4">4 遍</option><option value="5">5 遍</option><option value="6">6 遍</option><option value="8">8 遍</option><option value="10">10 遍</option><option value="12">12 遍</option><option value="16">16 遍</option><option value="20">20 遍</option><option value="0">不限</option></select></label>
+      </div>
+      <div class="phrase-jumps">
+        <button id="phraseCurrent">从这里练 4 小节</button>
+        <button id="phraseNext">下一段 <span aria-hidden="true">›</span></button>
+        <select id="phraseMarked" aria-label="按标记选择乐段" hidden></select>
+      </div>
+      <div class="phrase-row rates">
+        <label><span id="phraseStartLabel">起始速度</span><input id="phraseRate" type="number" min="25" max="200" step="1" inputmode="numeric" required></label>
+        <label>每轮提速<select id="phraseStep"></select></label>
+        <label><span id="phraseTargetLabel">目标速度</span><input id="phraseTarget" type="number" min="25" max="200" step="1" inputmode="numeric" required></label>
+      </div>
+      <p id="phraseRamp"></p>
+      <div class="phrase-options">
+        <label><input id="phraseCount" type="checkbox">预备一小节</label>
+        <label><input id="phraseFit" type="checkbox">适合片段音域</label>
+      </div>
+      <div class="lesson-actions">
+        <button class="secondary" id="phraseStop" hidden>退出循环</button>
+        <button class="primary" id="phraseStart" data-icon="loop">开始循环</button>
+      </div>
+      <p id="phraseHint" class="hint-line" role="status"></p>
+    </section>
+    <section id="journalPage" hidden aria-label="本曲练习档案">
+      <div class="phrase-preview"><div><strong id="journalTitle"></strong><span id="journalTime"></span></div>
+        <div id="journalProgress" aria-hidden="true"></div>
+        <p id="journalSummary"></p>
+      </div>
+      <div id="journalMetrics"></div>
+      <div id="journalSections"></div>
+      <div id="journalFingers"></div>
+      <p id="journalHint" class="hint-line"></p>
+    </section>
+  </div>
+</dialog>
+<dialog id="fingerDialog" class="floating-panel" aria-labelledby="fingerTitle">
+  <div class="dialog-head"><h2 id="fingerTitle">调整指法</h2><button class="close-dialog" aria-label="关闭指法">×</button></div>
+  <div class="dialog-body">
+    <div id="fingerInfo"><strong id="fingerPitch"></strong><span id="fingerPosition"></span></div>
+    <div id="fingerSide" class="lesson-tabs" role="group" aria-label="指法用手"><button data-side="left">左手</button><button data-side="right">右手</button></div>
+    <div id="fingerChoices" role="group" aria-label="选择指号"><button data-finger="1"><b>1</b><span>拇指</span></button><button data-finger="2"><b>2</b><span>食指</span></button><button data-finger="3"><b>3</b><span>中指</span></button><button data-finger="4"><b>4</b><span>无名指</span></button><button data-finger="5"><b>5</b><span>小指</span></button></div>
+    <p id="fingerMessage" role="status"></p>
+    <div class="lesson-actions"><button class="secondary" id="fingerAuto">恢复自动</button><button class="secondary" id="fingerUndo">撤销</button><button id="fingerSource">查看来源</button></div>
   </div>
 </dialog>
 <dialog id="navigationDialog" class="floating-panel navigation-panel" aria-labelledby="navigationTitle">
@@ -1206,7 +1286,8 @@
       <button id="nextButton" disabled class="secondary" aria-label="下一起音组">下一组<span data-icon="next"></span></button>
     </div>
     <span id="tickLabel" class="sr-only">0 ticks</span>
-    <p class="hint-line">选小节或拖动上方音符图定位。左右方向键可在谱面上逐组查看起音。</p>
+    <div class="lesson-links"><button id="loopHere" data-icon="loop">从这里循环</button><button id="journalHere" data-icon="clock">本曲档案</button></div>
+    <p class="hint-line">选小节或拖动音符图定位。暂停后点音条可以改指法。</p>
   </div>
 </dialog>
 <dialog id="sourceDialog" aria-labelledby="sourceTitle">
@@ -1251,7 +1332,8 @@
     </div>
     <ol class="lesson-list">
       <li><span data-icon="book"></span><div><strong>找一首曲子</strong><p>点曲名或书本打开曲库，搜“月光一”、作曲家或编号。点爱心加入个人推荐，再点一次可移出，曲谱仍然保留。</p></div></li>
-      <li><span data-icon="tempo"></span><div><strong>慢练一小段</strong><p>点播放旁的速度按钮调整曲速。点小节、拖进度条或直接上下滚谱都能定位。方向键逐组移动，Home 和 End 跳到首尾。点音条可查看来源。</p></div></li>
+      <li><span data-icon="tempo"></span><div><strong>慢练一小段</strong><p>点播放旁的速度按钮调整曲速。点小节、拖进度条或直接上下滚谱都能定位。方向键逐组移动，Home 和 End 跳到首尾。暂停后点音条可改指法或查看来源。</p></div></li>
+      <li><span data-icon="loop"></span><div><strong>反复练一段</strong><p>点底部「循环」或按 L，选小节范围、遍数和提速幅度。「本曲档案」记录实际播放进度。循环期间播放键控制本段，点 × 退出并恢复速度。</p></div></li>
       <li><span data-icon="flag"></span><div><strong>设起点和分段</strong><p>开启起点后，每次播放都从白线开始。拖动手柄可调整起点，关闭后从当前位置继续。分段线可以命名、改色和移动，经过时照常播放。</p></div></li>
       <li><span data-icon="fingers"></span><div><strong>单独练一只手</strong><p>点底部的左手或右手能静音该声部，再点一次恢复。未标手别的音符会保留。指法是辅助建议，可在设置中关闭。</p></div></li>
       <li><span data-icon="keyboard"></span><div><strong>调整琴键和谱面</strong><p>上下拖键盘调高度，左右拖移音域。点琴键图标切换极简模式。设置可独立调节键宽和音符间距。按 F 专注练习，按 Esc 退出。</p></div></li>

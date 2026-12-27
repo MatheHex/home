@@ -38,7 +38,7 @@ export function mountSalon(){
   for(const button of modeButtons)button.setAttribute('aria-pressed',String(button.dataset.hand===skin.value));
   const compact=$('stageWrap').classList.contains('compact');
   $('handModeInfo').textContent=compact&&skin.value!=='digits'?'极简琴键带不显示手型。选择「仅指号」或切回标准琴键。':
-     ({skin:'三维手展示落指与抬腕。设备无法绘制时会自动切换为骨架。',bones:'连线显示每根手指的位置，指尖数字标出本次按键。',digits:'只标出即将按下的手指编号，也适合极简琴键。'})[skin.value];
+     ({skin:'三维手展示落指与抬腕。设备无法绘制时会自动切换为骨架。',veil:'半透明手型让琴键和已奏音条透出来，指号保持清晰。',bones:'连线显示每根手指的位置，指尖数字标出本次按键。',digits:'只标出即将按下的手指编号，也适合极简琴键。'})[skin.value];
  }
  for(const button of modeButtons)button.addEventListener('click',()=>{
   skin.value=button.dataset.hand;skin.dispatchEvent(new Event('change',{bubbles:true}));
@@ -86,7 +86,7 @@ export function mountSalon(){
     const key=document.body.dataset.background;
     if(!lastBackground||key!==lastBackground){
      const preview=$('themeButton'),skinStyle=getComputedStyle($('stageWrap'));
-     const image=['nocturne','auroral','sidereal'].includes(key)?'var(--mm-'+key+')':skinStyle.backgroundImage;
+     const image=['nocturne','auroral','sidereal','gilt','ricepaper'].includes(key)?'var(--mm-'+key+')':skinStyle.backgroundImage;
      preview.style.setProperty('--preview-paint',image==='none'?'var(--mm-nocturne)':image);
      preview.style.setProperty('--preview-base',skinStyle.backgroundColor);
      lastBackground=key;

@@ -1,5 +1,5 @@
-import {labelFor} from './practice-tools.js';
-import {icon,readPreference,writePreference} from './studio.js';
+import {labelFor} from './practice-tools.js?v=20261227.1';
+import {icon,readPreference,writePreference} from './studio.js?v=20261227.1';
 
 const $=id=>document.getElementById(id);
 const node=(tag,cls,text)=>{

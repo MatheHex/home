@@ -63,7 +63,17 @@ function normalize(score,cmds){
   }
   if('wrist' in c){check(Number.isFinite(c.wrist)&&Math.abs(c.wrist)<=12,'wrist '+c.id);r.wrist=c.wrist}
  }
- return rows.sort((a,b)=>a.t-b.t||a.pitch-b.pitch||a.id.localeCompare(b.id));
+ rows.sort((a,b)=>a.t-b.t||a.pitch-b.pitch||a.id.localeCompare(b.id));
+ // Different written voices may sustain a note across another attack of
+ // the same physical key. Only the finger must yield to the new attack.
+ // These are detached planning rows. The score, roll and pedal stay intact.
+ const lastKey=new Map();
+ for(const r of rows){
+  const prior=lastKey.get(r.pitch);
+  if(prior&&prior.t<r.t&&prior.end>r.t)prior.end=r.t;
+  lastKey.set(r.pitch,r);
+ }
+ return rows;
 }
 // Split only at rests or boundaries with no tied-over fingers.
 function phrases(rows,q){
@@ -171,7 +181,7 @@ function fromPreset(rows,h){
 }
 // A chord may exceed a single hand's reach. Keep all notes whose holds
 // overlap together, then optimise each playable run across the free releases.
-// Never free a finger earlier than its written release to salvage an attack.
+// Keep every finger held until its release or the next strike on that key.
 function salvage(notes,h,q){
  const frames=[],gaps=[];
  let run=[];
@@ -262,7 +272,10 @@ export function sample(plan,t,h){
  if(!frames.length||gap&&gap.end>t)return null;
  const i=upper(frames,t,'t');
  const a=frames[Math.max(i-1,0)],b=frames[Math.min(i,frames.length-1)];
- const move=Math.min(a.end,a.t+(b.t-a.t)*.47);
+ // Start a longer lateral transfer earlier. Keep time for the fingers to
+ // settle on the previous chord and avoid a slow drift through long rests.
+ const jump=ease((Math.abs(b.center-a.center)-34)/110);
+ const move=Math.max(b.t-q*(.58+.58*jump),Math.min(a.end,a.t+(b.t-a.t)*(.47-.23*jump)));
  const blend=a===b?0:ease((t-move)/(b.t-move));
  const mix=(x,y)=>x+(y-x)*blend;
  const center=mix(a.center,b.center),wrist=mix(a.wrist,b.wrist);
@@ -290,7 +303,14 @@ export function sample(plan,t,h){
   const p=prev?point(prev):rest,r=next?point(next):rest;
   const w=leave+prep;
   const pos=rest.map((v,k)=>(v*Math.max(0,1-w)+leave*p[k]+prep*r[k])/Math.max(1,w));
-  pos[2]+=9*4*w*(1-w);
+  // A repeated key only needs to clear the keytop, while leaps need an
+  // arc above the black keys. Cap the lift for short finger transfers.
+  const lift=3+6*Math.max(ease(span/(q*.72)),ease(Math.abs(p[0]-r[0])/95));
+  pos[2]+=lift*4*w*(1-w);
+  if(prev&&next&&span<q*.36){
+   const u=ease((t-prev.end)/span);
+   pos[2]+=lift*4*u*(1-u);
+  }
   return {id:null,finger:j+1,touch:0,point:pos,restX:x,restY:rest[1],restWeight:Math.max(0,1-w)};
  });
  return {h,center,wrist,fold,span:mix(a.span,b.span),digits};

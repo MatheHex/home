@@ -1,5 +1,5 @@
-import {ART20_STYLES} from './themes.js';
-import {STANDALONE_IMAGE_URLS} from './assets.js';
+import {ART20_STYLES} from './themes.js?v=20261227.1';
+import {STANDALONE_IMAGE_URLS} from './assets.js?v=20261227.1';
 (()=>{/** Data-only scene packs. No network, storage, executable package content or DOM.
  * Hosts may inject decodeImage for actual image decoding before an install plan.
  */
@@ -243,7 +243,7 @@ async function builtInImage(slot,asset,win){
   });
 }
 async function assembleClassicPack(template,win,options){
-  const {CLASSIC_ASSETS}=await import('./scene-classic.js');
+  const {CLASSIC_ASSETS}=await import('./scene-classic.js?v=20261227.1');
   const assets={};
   for(const scene of template.scenes)for(const key of scene.assets){
     const asset=CLASSIC_ASSETS[key];

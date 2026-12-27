@@ -1,8 +1,9 @@
 import {clamp} from './score.js';
-import {createDraggableControl} from './controls.js';
+import {createDraggableControl} from './controls.js?v=20261227.1';
 
 const $=id=>document.getElementById(id);
 const paths={
+  loop:'M4 11V9a3 3 0 0 1 3-3h11m-3-3 3 3-3 3M20 13v2a3 3 0 0 1-3 3H6m3 3-3-3 3-3',
   scene:'M3.5 6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z M3.5 16 9 10.5 14.5 16 17 13.5 20.5 17 M16 7a1.4 1.4 0 1 1-.001 2.8A1.4 1.4 0 0 1 16 7Z',
   tempo:'M8.5 3h7L21 21H3zM5 16h14m-7 0 5.5-11m-4.8 5.4 3.7 1.8',
   keyboard:'M2 6h20v12H2zM7 6v7h2V6M15 6v7h2V6M8 13v5M16 13v5',

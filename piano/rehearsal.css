@@ -1,0 +1,203 @@
+/* The rehearsal controls use the existing navy lacquer and brass palette. */
+body #lessonToggle{padding:0 8px;min-width:42px;justify-content:center}
+body .studio-foot #lessonToggle:is(.loop-on,[aria-expanded=true]){color:var(--mm-gold);background:#ead19617}
+body .studio-foot #lessonToggle:is(.loop-on,[aria-expanded=true]) .glyph{color:inherit}
+body dialog:is(#lessonDialog,#fingerDialog){
+  position:fixed;inset:0;margin:auto;width:min(520px,calc(100vw - 24px));
+  max-width:none;max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding:0;overflow:hidden;
+}
+body dialog:is(#lessonDialog,#fingerDialog)[open]{display:flex;flex-flow:column nowrap}
+body :is(#lessonDialog,#fingerDialog) :is(.dialog-head,.lesson-tabs){flex:none}
+body :is(#lessonDialog,#fingerDialog) .dialog-body{overflow-y:auto;overscroll-behavior:contain;min-height:0;scrollbar-width:thin}
+body :is(#lessonDialog,#fingerDialog) [hidden],body #phraseStatus[hidden],body #beatCue[hidden]{display:none!important}
+body .lesson-tabs,body .lesson-links{display:flex;gap:3px;padding:0 var(--sheet-pad);border-bottom:1px solid var(--mm-rule)}
+body .lesson-tabs button,body .lesson-links button,body #phraseStatus button{
+  display:flex;align-items:center;justify-content:center;background:none;color:#bed2dd;gap:8px;
+  flex:1;min-height:44px;padding:5px;border:0;border-radius:0;font:500 14px/1.4 var(--mm-sans)
+}
+body .lesson-tabs button[aria-pressed=true]{box-shadow:inset 0 -2px var(--mm-gold);color:var(--mm-gold)}
+body dialog#zoomDialog #fitHere{
+  min-height:43px;padding:6px 12px;border:1px solid #ebca9466;color:var(--mm-gold);
+  border-radius:7px;background:#ffffff05;font-size:14px
+}
+body .lesson-links{padding:5px 0 0;border-bottom:0}
+body .lesson-links button{color:var(--mm-gold);border-radius:5px}
+body .lesson-links button:first-child{box-shadow:1px 0 #dce6ee26}
+body .marker-actions{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+body #markersDialog .marker-actions :is(#markerRemove,#markerLoop){width:auto;margin:0;min-height:42px}
+body .phrase-preview{
+  background:linear-gradient(111deg,#08202fdd,#0a2534e6 65%,#194051db),var(--mm-library) 6% 64%/cover;
+  padding:12px 15px 13px;border:1px solid #56819754;border-radius:9px;margin:0 0 15px
+}
+body .phrase-preview>div:first-child,body #fingerInfo,body .tone-line{
+  display:flex;align-items:center;gap:10px;justify-content:space-between
+}
+body .phrase-preview strong{font:550 17px/1.6 var(--mm-serif);letter-spacing:.04em;overflow-wrap:anywhere}
+body .phrase-preview span{color:#efd09c;font-size:13px;flex:none;font-variant-numeric:tabular-nums}
+body #phraseMap{display:block;width:100%;height:63px;margin-top:6px;border-inline:1px solid #d8bd877a}
+body .phrase-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+body .phrase-row label{display:grid;gap:4px;font:450 13px/1.45 var(--mm-sans);color:#b1c6d0;min-width:0}
+body dialog#lessonDialog .phrase-row :is(select,input){width:100%;height:43px;font:540 16px/1.4 var(--mm-sans);font-variant-numeric:tabular-nums}
+body .phrase-jumps{display:flex;align-items:center;gap:13px;margin:2px 0 12px;flex-wrap:wrap}
+body #lessonDialog .phrase-jumps button,body #fingerSource{
+  min-height:40px;background:none;border:0;padding:0;color:var(--mm-gold);font:500 13px/1.4 var(--mm-sans)
+}
+body #lessonDialog .phrase-jumps select#phraseMarked{margin-left:auto;max-width:45%;font-size:13px;background-color:transparent;color:#bcd4df;border:0;padding-left:0}
+body .phrase-jumps button span{margin-left:3px;font-size:18px;vertical-align:-1px}
+body #phraseRamp{margin:10px 0 13px;color:#e7cc99;font:500 14px/1.5 var(--mm-sans);font-variant-numeric:tabular-nums}
+body .phrase-options{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;border-top:1px solid var(--mm-rule);padding:6px 0 10px}
+body .phrase-options label{display:flex;align-items:center;gap:7px;min-height:40px;cursor:pointer}
+body .phrase-options input{appearance:auto;accent-color:var(--mm-gold);width:17px;height:17px;margin:0}
+body .lesson-actions{display:flex;align-items:center;gap:10px}
+body dialog#lessonDialog .lesson-actions>button{min-height:46px}
+body #lessonDialog #phraseStart{flex:1;font-weight:650;letter-spacing:.07em}
+body #lessonDialog :is(#phraseHint,#journalHint){font-size:12px;margin:10px 0 0}
+body #lessonDialog #phraseHint.invalid{color:#f4b09e}
+body #phraseStatus{
+  position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;
+  max-width:94%;border-radius:24px;background:#091d2ff2;border:1px solid #f3d0937d;
+  box-shadow:0 3px 10px #01091544;z-index:12;white-space:nowrap;pointer-events:auto
+}
+body #phraseStatus button{font-size:13px;line-height:1.1;border-radius:22px;min-height:38px}
+body #phraseStatus #phraseEdit{padding-inline:13px;color:var(--mm-gold);font-variant-numeric:tabular-nums}
+body #phraseStatus #phraseEdit svg{height:17px;width:17px}
+body #phraseStatus #phraseExit{font:400 21px/1 sans-serif;flex:0 0 42px;min-width:42px;border-left:1px solid var(--mm-rule);border-radius:0 22px 22px 0}
+body #phraseStatus #phraseEdit{flex:0 0 auto}
+body #stageWrap.rolling :is(.section-marker-line,#checkpointLine){opacity:.62;height:1px}
+body #lessonDialog #planPage .phrase-jumps button{white-space:nowrap}
+body #lessonDialog #planPage .phrase-row select:not([multiple]):not([size]){background-position:right 6px center;padding-inline:8px 20px;background-size:12px}
+body #beatCue{position:absolute;top:calc(var(--strike-y) * .46);left:50%;transform:translate(-50%,-50%);z-index:9;
+  font:500 clamp(30px,6vh,60px)/1 Georgia,serif;color:#ffda9b;background:#0c1d2eec;width:clamp(68px,12vh,110px);aspect-ratio:1;
+  display:grid;place-items:center;border-radius:50%;box-shadow:0 0 0 1px #f3d093ad,inset 0 0 0 5px #091523,inset 0 0 0 6px #f3d09344;pointer-events:none}
+body #stageWrap.rolling .checkpoint-handle{visibility:hidden!important;pointer-events:none!important}
+#markerRibbon{position:absolute;top:10px;left:9px;display:grid;justify-items:start;gap:3px;z-index:7;pointer-events:none;max-width:min(26%,170px)}
+#markerRibbon span{background:#071926ed;color:#fff6e9;font:500 12px/1.5 var(--mm-sans);border-left:3px solid var(--tag,#9fb5bc);
+  display:block;max-width:100%;min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:3px 7px;border-radius:3px}
+body #stageWrap:not(.rolling) #notes .note{cursor:pointer}
+body dialog#fingerDialog{width:min(400px,calc(100vw - 24px))}
+#fingerPitch{font:500 26px/1.15 Georgia,var(--mm-serif);color:var(--mm-gold)}
+#fingerPosition{font-size:13px;color:var(--quiet)}
+#fingerSide{margin:13px 0 18px;padding:0;gap:4px;border-bottom:0;background:#091c2a;border:1px solid #bbcddd28;border-radius:7px}
+#fingerSide button{border-radius:6px;box-shadow:none;min-height:40px}
+#fingerSide button[aria-pressed=true]{background:#294554;color:#ffdaa0}
+#fingerChoices{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+#fingerChoices button{border:1px solid #a5ced03b;border-radius:7px;background:linear-gradient(#223b4c,#182e3e);
+  display:grid;gap:4px;color:#d8e6ed;justify-items:center;padding:9px 1px;min-width:0;min-height:72px}
+#fingerChoices b{font:500 25px/1.1 Georgia,serif}
+#fingerChoices span{font:400 12px/1.4 var(--mm-sans)}
+#fingerChoices button[aria-pressed=true]{background:linear-gradient(120deg,#fae3bb,#ebbf7d);color:#10212f;border-color:#edcb92}
+body #fingerMessage{margin:12px 0 17px;color:var(--quiet);font-size:13px}
+body #fingerSource{margin-left:auto}
+body .tone-line{border-top:1px solid var(--mm-rule);padding-top:12px;margin-top:8px}
+body .tone-line #toneMode{min-width:41%}
+body #toneInfo{font-size:12px}
+#journalPage>div:not(.phrase-preview)>:is(button,div){display:flex;width:100%;gap:12px;min-height:44px;align-items:center;
+  justify-content:space-between;text-align:left;color:var(--copy);padding:8px 3px;border:0;
+  background:none;border-radius:0;border-bottom:1px solid var(--mm-rule);font:450 14px/1.55 var(--mm-sans)}
+#journalPage>div:not(.phrase-preview) strong{white-space:nowrap;font-weight:550;color:var(--mm-gold)}
+#journalPage>div:not(.phrase-preview) span{overflow-wrap:anywhere}
+#journalSections span{border-left:3px solid var(--tag);padding-left:8px}
+body dialog#lessonDialog #journalPage h3{font:550 15px/1.45 var(--mm-serif);margin:20px 0 6px;color:var(--mm-gold)}
+#journalProgress{display:flex;gap:1px;margin:15px 0 9px}
+#journalProgress i{height:14px;background:#416073;flex:1}
+#journalProgress i.done{background:#6bd6ca}
+#journalSummary{font-size:13px;color:#bed6e3;margin:0}
+@media(hover:hover){
+  body .lesson-links button:hover,body #fingerChoices button:hover,body #journalPage button:hover,body #phraseStatus button:hover{box-shadow:inset 0 0 0 1px #f1d39494}
+  body .phrase-jumps button:hover,body #fingerSource:hover{color:#ffe9c4}
+}
+@media(max-width:1050px){body #lessonToggle span{display:none}body #lessonToggle{padding:0 4px}}
+@media(max-width:850px) and (min-width:621px){:root{--slot:47px}body :is(#checkpointToggle,#markersToggle) span{display:none}}
+@media(max-width:620px) and (min-height:501px){
+  :root{--slot:64px}
+  body #lessonToggle span{display:inline}
+  body #lessonToggle{padding:0;min-width:58px}
+  #markerRibbon{top:6px;left:5px;max-width:25%}
+  #markerRibbon span{font-size:11px;padding:2px 5px}
+  body #stageWrap:has(#phraseStatus:not([hidden])) #markerRibbon{top:53px;max-width:25%}
+}
+@media(max-width:378px){
+ :root{--slot:49px}
+ body #checkpointToggle span,body #markersToggle span{display:none}
+ body #lessonDialog .phrase-row{gap:7px}
+ body dialog#lessonDialog .phrase-row select:not([multiple]):not([size]){padding-left:8px;padding-right:17px;background-position:right 5px center;background-size:11px}
+ body dialog#lessonDialog .phrase-row input:not([type=range]){padding-inline:8px}
+ body .phrase-row label,.phrase-options label{font-size:12px}
+ body .phrase-jumps{gap:1px 8px}
+ body #lessonDialog .phrase-jumps select#phraseMarked{max-width:100%;margin-left:0}
+ body #fingerChoices{gap:4px}
+ body #fingerDialog .lesson-actions .secondary{padding:5px 10px}
+}
+@media(max-height:720px){
+ body .phrase-preview{margin-bottom:10px;padding:8px 12px}
+ body #phraseMap{height:38px}
+ body #lessonDialog .dialog-body{padding-block:11px}
+ body .phrase-jumps{margin-bottom:4px}
+ body #phraseRamp{margin:7px 0 6px}
+ body .phrase-options{padding:2px 0 6px}
+}
+@media(max-height:500px){
+ body dialog#lessonDialog{width:min(730px,calc(100vw - 22px))}
+ body #lessonDialog #planPage:not([hidden]){display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+ body #lessonDialog .phrase-preview{grid-row:1/3;grid-column:1;margin:0}
+ body #lessonDialog .phrase-options{grid-column:1;grid-row:3;align-self:center;border-top:0}
+ body #lessonDialog .phrase-jumps{margin:0}
+ body #lessonDialog #phraseRamp{grid-column:1;grid-row:4}
+ body #lessonDialog .lesson-actions{grid-column:2;grid-row:4}
+ body #lessonDialog #phraseHint{grid-column:1/-1}
+ body .phrase-options label{font-size:12px}
+ body #lessonDialog #phraseStart{min-height:40px}
+ body #lessonDialog .phrase-row{gap:6px}
+ body #lessonDialog .phrase-row label{font-size:12px}
+ body #lessonDialog .phrase-row select:not([multiple]):not([size]){padding-inline:7px 20px;background-position:right 5px center;background-size:11px}
+ body #lessonDialog .phrase-row input:not([type=range]){padding-inline:6px}
+ body #lessonDialog .phrase-row :is(select,input){min-height:36px;height:36px}
+}
+@media(max-height:500px) and (max-width:600px){
+ body #lessonDialog #planPage:not([hidden]){display:block}
+}
+@media(max-height:500px){
+ body dialog#lessonDialog:not(#themeDialog) .dialog-body{padding-block:7px}
+ body #lessonDialog #planPage .lesson-actions{padding-top:7px}
+ body #lessonDialog #phraseHint{margin-top:4px}
+ body #lessonDialog .phrase-row :is(input[type=number],select[id]){height:36px;min-height:36px;padding-block:3px}
+}
+@media(min-height:501px) and (max-height:595px){
+ body dialog#lessonDialog:not(#themeDialog) .dialog-body{padding-block:7px}
+ body #lessonDialog .phrase-preview{padding-block:5px;margin-bottom:7px}
+ body #lessonDialog #phraseMap{height:28px;margin-top:3px}
+ body #lessonDialog .phrase-row :is(input[type=number],select[id]){height:39px;min-height:39px}
+ body #lessonDialog #phraseHint{margin-top:5px}
+ body #lessonDialog .phrase-jumps{margin:0}
+ body #lessonDialog .phrase-jumps button{min-height:36px}
+}
+
+/* Background light only. The keyboard, notes and lanes remain stationary. */
+body #extraSettings a.practice-guide{display:flex;align-items:center;justify-content:space-between;
+ gap:12px;min-height:45px;font-size:15px;color:#fad49a;text-decoration:none;margin-bottom:16px;
+ border-bottom:1px solid var(--mm-rule);padding:0 2px 11px}
+body #extraSettings a.practice-guide:hover{text-decoration:underline;text-underline-offset:4px}
+#sceneLight{display:none;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ body[data-reduced-motion=false]:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal],[data-background=gilt]) #sceneLight{
+  display:block;transition:opacity 1.35s ease-in;
+  background:radial-gradient(ellipse 26% 45% at 83% 18%,#fff1b942,transparent),
+   radial-gradient(ellipse 20% 44% at 9% 60%,#71e7ff26,transparent)
+ }
+ #stageWrap.rolling #sceneLight[data-level="1"]{opacity:.17}
+ #stageWrap.rolling #sceneLight[data-level="2"]{opacity:.26}
+ #stageWrap.rolling #sceneLight[data-level="3"]{opacity:.35}
+ #stageWrap.rolling #sceneLight[data-level="4"]{opacity:.43}
+ body[data-background=gilt][data-reduced-motion=false] #stageWrap #sceneLight{background:radial-gradient(ellipse at 98% 15%,#f6ae5366 0,transparent 37%)}
+ body[data-background=sidereal][data-reduced-motion=false] #stageWrap #sceneLight{background:radial-gradient(ellipse at 86% 19%,#c3caff69,transparent 38%)}
+ body:is([data-background=nocturne],[data-background=auroral]) #stageWrap.rolling #sceneLight i{
+  position:absolute;right:3.7%;bottom:4%;width:26%;height:27%;border-radius:60%;
+  background:repeating-linear-gradient(176deg,#fff6ec51,transparent 1.4px 5px,#ffe6aa44 7px,transparent 8px 13px);
+  mask-image:radial-gradient(ellipse closest-side,black,transparent);
+  -webkit-mask-image:radial-gradient(ellipse closest-side,black,transparent);
+  animation:lakeside 11s ease-in-out infinite alternate;
+ }
+}
+@keyframes lakeside{from{opacity:.26;transform:translateY(-2px) scaleX(.7)}to{opacity:.9;transform:translateY(4px) scaleX(1.22)}}
+@media(prefers-reduced-motion:reduce){body #lessonDialog *,body #fingerDialog *{transition:none!important}}

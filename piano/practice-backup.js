@@ -1,4 +1,4 @@
-import {MIN_BPM,MAX_BPM,MIN_RATE,MAX_RATE} from './audio.js';
+import {MIN_BPM,MAX_BPM,MIN_RATE,MAX_RATE} from './audio.js?v=20261227.1';
 const $=id=>document.getElementById(id);
 const type='manmantan.practice.v1';
 const maxBytes=2*1024*1024;

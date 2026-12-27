@@ -4,6 +4,8 @@ const atlas = {
   'nocturne': './art/atlas/nocturne.webp',
   'auroral': './art/atlas/auroral.webp',
   'sidereal': './art/atlas/sidereal.webp',
+  'gilt': './art/atlas/gilt.webp',
+  'ricepaper': './art/atlas/ricepaper.webp',
   'abyssal': './art/atlas/abyssal.webp',
   'analog-afterimage': './art/atlas/analog-afterimage.webp',
   'art31-01': './art/atlas/art31-01.webp',
@@ -162,7 +164,7 @@ export function mountAtelier() {
   const variants = new Map();
   const details = node('div', 'at-variants');
   const series = [
-    ['画境三章', ['nocturne', 'auroral', 'sidereal']],
+    ['画境五章', ['nocturne', 'auroral', 'sidereal', 'gilt', 'ricepaper']],
     ['炫彩场景', ['ink-resonance', 'sandgold-erosion', 'spectral-topology', 'gravity-mercury', 'analog-afterimage', 'lake', 'stellar', 'forest', 'court']],
     ['普通场景', ['crystal', 'aurora', 'cloisonne', 'abyssal', 'inkstone', 'velour']],
     ['演奏光场', ['moontide-suite', 'spark-crown-night', 'stardust-nocturne', 'moonwhite-mist', 'flowing-nocturne', 'optic-nocturne']],
@@ -323,7 +325,7 @@ export function mountAtelier() {
     const group = node('section', 'at-series-group');
     const header = node('h3', 'at-subtitle', name);
     const grid = node('div', 'at-grid');
-    if (name === '画境三章') grid.classList.add('atelier-originals');
+    if (name === '画境五章') grid.classList.add('atelier-originals');
     if (name === '二十种画风') grid.classList.add('art20-grid');
     grid.setAttribute('role', 'group');
     grid.setAttribute('aria-label', name);
@@ -415,7 +417,7 @@ export function mountAtelier() {
         const family = node('details', 'theme-album-group');
         const grid = node('div', isArt ? 'theme-album-grid' : 'theme-material-grid');
         family.append(node('summary', '', groupName), grid);
-        family.open = groupName === '画境三章';
+        family.open = groupName === '画境五章';
         extraGroups.set(groupName, {family, grid});
       }
       const label = opt.textContent.split(' · ')[0];
