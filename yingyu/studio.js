@@ -42,6 +42,11 @@ function home(){
   $('library').hidden=$('back').hidden=false;
   $('studio').hidden=$('tabs').hidden=$('toShelf').hidden=true;
   $('captions').replaceChildren();$('lines').replaceChildren();body.replaceChildren();selected=[];
+  const url=new URL(location.href);
+  if(url.searchParams.get('course')==='downfall'){
+    url.searchParams.delete('course');url.searchParams.delete('chapter');
+    history.replaceState(null,'',url);
+  }
   document.title='映语 · 影片精听';library();
 }
 on('home',home);on('toShelf',home);on('choose',()=>$('file').click());
@@ -53,7 +58,7 @@ on('try',async()=>{
   try{const r=await fetch('express.vlesson');if(!r.ok)throw Error();await read(await r.blob(),false)}
   catch{say('未能读取体验课，请刷新后重试。')}
 });
-async function read(file,remember){
+async function read(file,remember,chapter=null){
   if(busy||pack)return;
   busy=true;say('正在本机校验课包…',0);
   let opened;
@@ -77,7 +82,8 @@ async function read(file,remember){
     known=new Set(p.known||[]);
     pure=filterKnown=once=repeat=reveal=false;
     a=b=null;focusWord=-1;
-    i=Math.max(0,m.cues.findIndex(c=>c.id===p.cue));
+    const target=m.chapters.find(h=>h.id===chapter);
+    i=target?.index??Math.max(0,m.cues.findIndex(c=>c.id===p.cue));
     $('title').textContent=m.title;
     $('title').title=m.description||m.subtitle||m.title;
     $('library').hidden=$('back').hidden=true;
@@ -88,7 +94,7 @@ async function read(file,remember){
     setRate(p.rate||1);
     resetRange();
     createList();
-    swap(p.cue?m.cues[i][track][0]:0,false);
+    swap((target||p.cue)?m.cues[i][track][0]:0,false);
     window.scrollTo(0,0);
   }catch(err){
     if(pack)home();else opened?.dispose();
@@ -115,7 +121,7 @@ function audio(){
   if(graph?.ctx.state==='suspended')graph.ctx.resume().catch(()=>{});
 }
 function swap(ms,resume){
-  opening=true;film.pause();wordSound.pause();
+  opening=true;film.pause();wordSound.pause();$('play').textContent='▶';
   active($('watch'),!pure);active($('listen'),pure);
   for(const t of ['original','guide'])active($(t),track===t);
   $('recall').hidden=!pure;film.hidden=pure;$('coverPlay').hidden=pure;
@@ -387,6 +393,6 @@ document.onkeydown=e=>{
 library();
 if('serviceWorker'in navigator){
   navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
-    $('offline').textContent='●　可离线使用';
+    $('offline').textContent='●　播放器可离线使用';
   }).catch(()=>{});
 }
