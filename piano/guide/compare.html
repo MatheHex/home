@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>慢慢弹 · 新旧画面与上线实测</title>
+<style>
+:root{color-scheme:dark;--gold:#f2d29c;--muted:#b3cad9;--ink:#101f2e;--jade:#79e1cf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#1a364b,#0b1926 58%);color:#fcf7ee;font:16px/1.72 system-ui,"Microsoft YaHei",sans-serif}main{width:min(92%,1010px);margin:auto;padding:38px 0 45px}strong,small,button,h3{color:var(--gold)}p{color:var(--muted);margin:.6em 0 1.2em}h1,h2,h3{font-family:"Songti SC",SimSun,serif;line-height:1.45;margin:0}h1{font-size:clamp(28px,4vw,44px);margin:.35em 0 .2em}h2{font-size:27px;margin-bottom:10px}nav{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-bottom:32px}a{color:var(--gold);text-underline-offset:5px}nav a:first-child{background:var(--gold);border-radius:9px;color:#0e2230;text-decoration:none;padding:12px 19px;font-weight:bold}.hero,.split{display:grid;grid-template-columns:minmax(300px,390px) 1fr;gap:6%;align-items:center}section{border-top:1px solid #abc3c833;margin-top:42px;padding-top:30px}
+figure{margin:0}.stage{position:relative;overflow:hidden;width:100%;aspect-ratio:390/844;border-radius:12px;box-shadow:0 14px 40px #00132190;touch-action:pan-y}
+.stage img{display:block;width:100%;position:absolute;inset:0}
+#new{clip-path:inset(0 0 0 var(--split))}#bar{pointer-events:none;position:absolute;top:0;height:100%;width:2px;left:var(--split);background:white;box-shadow:0 0 8px #071f2d}
+.stage input{cursor:ew-resize;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;touch-action:pan-y}.stage:focus-within{outline:3px solid var(--gold);outline-offset:4px}
+#bar::after{content:"↔";display:grid;place-items:center;position:absolute;width:38px;height:38px;left:-18px;top:46%;border-radius:50%;background:var(--gold);color:var(--ink);font-size:25px;line-height:38px;box-shadow:0 3px 12px #071a2660}
+.wrap{max-width:390px;margin:auto}.modes{display:flex;justify-content:center;gap:7px;margin:12px auto;flex-wrap:wrap}button{cursor:pointer;padding:9px 12px;min-height:44px;font:inherit;font-size:14px;border:1px solid #abc3c866;background:transparent;border-radius:9px}button[aria-pressed=true]{background:#f2d29c20;border-color:var(--gold)}
+caption,small{letter-spacing:.06em;font-size:13px}figcaption{font-size:13px;text-align:center;color:var(--muted)}
+h3{font-size:21px}aside p{margin-top:5px}table{width:100%;border-collapse:collapse}td,th{padding:12px 3px;border-bottom:1px solid #abc3c82e;text-align:right}td:first-child,th:first-child{text-align:left}td:last-child{color:var(--jade)}th{font-weight:500;color:var(--muted)}.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;text-align:center;margin-top:16px}.pics img{display:block;width:100%;border-radius:10px;margin-bottom:8px}.pics a{text-decoration:none;color:#f9e8ce}
+@media(max-width:730px){main{width:89%;padding-top:24px}.hero,.split{display:flex;flex-direction:column;gap:25px;align-items:stretch}.wrap{width:94%;max-width:330px}.pics{gap:8px;font-size:12px}.pics img{border-radius:5px}td,th{font-size:14px}h2{font-size:23px}section{margin-top:27px}nav{gap:18px;font-size:15px}}
+</style></head>
+<body><main>
+<small>慢慢弹　／　2026 年 12 月 27 日</small>
+<h1>从第一声到最后一键</h1>
+<p>新版已上线。拖动画面中间的分界线，再试试《月光》第三乐章的四小节练习。</p>
+<nav><a href="../?v=59ef052">打开正式练习室</a><a href="../?v=59ef052&amp;exercise=moon3-42">试练四小节</a><a href="./index.html">返回练习图解</a></nav>
+<div class="hero">
+<figure class="wrap"><div class="stage" style="--split:42%" id="compare">
+<img id="old" src="before.png" style="height:auto" width="390" height="844" alt="旧版，山水与青绿操作栏">
+<img id="new" src="after.png" style="height:auto" width="390" height="844" alt="新版，月夜湖面与蓝金琴键">
+<div id="bar"></div>
+<input type="range" aria-label="旧版占画面百分比" min="0" max="100" value="42" id="slider">
+</div>
+<div class="modes"><button data-p="100">只看旧版</button><button data-p="42" aria-pressed="true">左右对照</button><button data-p="0">只看新版</button></div>
+<figcaption>左为 12 月 26 日版，右为本次正式版。<br>同为 390 × 844 的 Chrome 模拟视口。</figcaption></figure>
+<aside>
+<h2>把视线留在落键处</h2>
+<h3>键面有厚度，击发线只有一条</h3>
+<p>看音条下沿触到键盘上边界。落键亮起后，音条仍向下经过琴键，方便回看左右手的时差。演奏时分段标签收起，停下来再拖动。</p>
+<h3>把手移开一点</h3>
+<p>双手挡住黑键时，可以换「半透明」或「仅指号」。暂停后点音条改手指。无法确定的指法会留空。</p>
+<h3>单独练四小节</h3>
+<p>示例会先打开设置，点「开始循环」才出声。从 0.60 倍开始，每一遍加 0.05 倍，三遍后恢复练习前的速度。需要同速练习时，把每轮提速设为「固定」。</p>
+<h3>白线管起点，彩线管分段</h3>
+<p>「起点」决定重新播放的位置，「分段」只给乐句命名和上色。循环时暂时按选段播放，退出后起点继续有效。</p>
+</aside></div>
+<section><h2>第一声响起时，画面跟得上吗？</h2>
+<p>最初上线时发现，首音已经响起，湖面反光却刚开始绘制。把水纹和环境光提前画好，静止时暂停反光动画，再把旋转的等待圈改成三个点。下表比较当天先后发布的两个版本。</p>
+<table><thead><tr><th>桌面 Chrome 冷启动</th><th>修正前</th><th>正式版</th></tr></thead>
+<tbody><tr><td>出现长间隔的次数</td><td>8 / 8</td><td>0 / 8</td></tr><tr><td>测到声音的中位时间</td><td>637 ms</td><td>413 ms</td></tr><tr><td>最慢一次测到声音</td><td>757 ms</td><td>1,085 ms</td></tr></tbody></table>
+<p>长间隔指首次安排琴音后，连续两次绘图回调相隔至少 150 毫秒。声音时间从点击到浏览器首次采到音频信号，包含首批加载与解码等待。两组各八次，含不同窗口宽度，修正后另有两次较早点按。最慢一次仍超过一秒。该读数不能代表扬声器实际发声时刻。</p>
+</section>
+<section><h2>整首播放与练习检查</h2>
+<p>在正式站连续播放《月光奏鸣曲》第一乐章约 5 分 6 秒。1,144 次琴音与落键效果全部对应，曲尾可以从头再播。播放状态下最长绘图回调间隔由第一次发布时的 201 毫秒降到 28 毫秒。这个数字不包含启动等待。</p>
+<p>测试中模拟音频挂起、时钟停住或解码无响应后，重试或重新连接可以恢复播放。另测 16 次离开与恢复、7 次切曲，恢复后进度和音频信号都正常。遇到无声时，点「设置 → 声音 → 重新连接并播放」。</p>
+<p>暂停放大后检查了 100 个指号位置，中心和琴键最大相差 0.022 个 CSS 像素。屏幕上的对齐不能证明指法一定合理。《月光一》有 147 次按键没有自动指法。</p>
+<div class="pics"><a href="./lesson.jpg"><img src="lesson.jpg" alt="循环计划">选第 42 至 45 小节</a><a href="./finger.jpg"><img src="finger.jpg" alt="修改指法">点音条修改指法</a><a href="./journal.jpg"><img src="journal.jpg" alt="三遍练习记录">三遍练习记录</a></div>
+<p>示例实测共 309 次采样触发，12 次预备拍，档案记录 4 小节、3 遍。统计按谱面播放计算，仅在当前浏览器保存。</p>
+</section>
+<section><h2>同一套练习，换一种光线</h2><p>喜欢深色时用松月听澜或黑金音乐厅。白天可试素纸墨琴。点击预览查看横屏实拍。</p>
+<div class="pics"><a href="./nocturne.jpg"><img src="portrait-nocturne.jpg" alt="月夜湖面">松月听澜</a><a href="./gilt.jpg"><img src="portrait-gilt.jpg" alt="暖光音乐厅">黑金音乐厅</a><a href="./ricepaper.jpg"><img src="portrait-ricepaper.jpg" alt="浅色纸面">素纸墨琴</a></div></section>
+<section><h2>验证范围</h2><p>12 月 27 日练习室发布时检查了 562 个地址，其中 338 项核对内容，224 个曲谱文件核对状态和大小。桌面浏览器测试包含 Chrome、Edge 和不同触屏尺寸。未做 iPad 真机、手机 Safari、扬声器试听、来电或蓝牙切换验收。</p>
+<nav><a href="../?v=59ef052">进入《月光》第一乐章</a><a href="https://github.com/MatheHex/home/actions/runs/52140730718">查看部署记录</a></nav></section>
+</main><script>
+const range=document.getElementById('slider'),box=document.getElementById('compare'),bar=document.getElementById('bar');
+function apply(v){box.style.setProperty('--split',v+'%');range.value=v;bar.hidden=v==0||v==100;for(const btn of document.querySelectorAll('[data-p]'))btn.setAttribute('aria-pressed',String(btn.dataset.p==v))}
+range.addEventListener('input',()=>apply(range.value));
+const slide=e=>{const r=box.getBoundingClientRect();apply(Math.max(0,Math.min(100,Math.round(100*(e.clientX-r.left)/r.width))))};
+range.addEventListener('pointerdown',e=>{if(e.button===0){e.preventDefault();range.focus({preventScroll:true});range.setPointerCapture(e.pointerId);slide(e)}});
+range.addEventListener('pointermove',e=>{if(range.hasPointerCapture(e.pointerId))slide(e)});
+range.addEventListener('pointerup',e=>{if(range.hasPointerCapture(e.pointerId))range.releasePointerCapture(e.pointerId)});for(const b of document.querySelectorAll('[data-p]'))b.onclick=()=>apply(b.dataset.p);
+</script></body></html>
