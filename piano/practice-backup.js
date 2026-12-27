@@ -1,3 +1,4 @@
+import {validateEdits} from './brick-data.js?v=20261227.3';
 import {MIN_BPM,MAX_BPM,MIN_RATE,MAX_RATE} from './audio.js?v=20261227.1';
 const $=id=>document.getElementById(id);
 const type='manmantan.practice.v1';
@@ -26,7 +27,8 @@ export function practiceRecord(data,current){
     ids.add(m.id);
     return {id:m.id,tick:m.tick,handleX:m.handleX,name:m.name,color:m.color};
   });
-  return {tick:v.tick,xScale:v.xScale,yScale:v.yScale,rangeMode:v.rangeMode,scrollLeft:v.scrollLeft,
+  const bricks=v.bricks===undefined?undefined:validateEdits(v.bricks,current.total);
+  return {bricks,tick:v.tick,xScale:v.xScale,yScale:v.yScale,rangeMode:v.rangeMode,scrollLeft:v.scrollLeft,
     scrollRatio:valid(v.scrollRatio,0,1)?v.scrollRatio:null,
     bpm:v.bpm,rate:v.rate,checkpoint:{enabled:cp.enabled,tick:cp.tick,handleX:cp.handleX},sectionMarkers};
 }
@@ -67,7 +69,7 @@ export function setupBackup({read,apply}){
       const state=read(),progress=practiceRecord(json,state);
       pending={id:state.id,progress};
       const percent=Math.round(progress.tick/state.total*100);
-      status.textContent='将替换本曲当前记录。进度 '+percent+'%，'+progress.sectionMarkers.length+' 条分段线，起点'+(progress.checkpoint.enabled?'已开启':'已关闭')+'。';
+      status.textContent='将替换本曲当前记录。进度 '+percent+'%，'+progress.sectionMarkers.length+' 条分段线，起点'+(progress.checkpoint.enabled?'已开启':'已关闭')+(progress.bricks?'。将恢复积木划分。':'。保留当前积木划分。');
       confirm.hidden=cancel.hidden=false;undo.hidden=true;
     }catch(e){if(ticket===request)status.textContent=e.message;}
   }

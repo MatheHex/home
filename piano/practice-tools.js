@@ -12,34 +12,54 @@ export function labelFor(title){
 
 export function initPracticeTools({player,setTempo,setPlaybackRate,openDialog,closeDialog,read,layout,play,seekStart,step,rebuildParts,repair}){
  const speed=$('speedFine'),sound=$('volume');
- const sides={left:true,right:true};
+ let sides={left:true,right:true,unknown:true},blockMix=null;
  let known,lastStatus='',lastMode='';
  function loadPartButtons(){
    const {score}=read();
    if(!score)return;
+   sides={left:true,right:true,unknown:true};blockMix=null;
    const found=new Set(score.notes.map(n=>n.hand));
    for(const hand of ['left','right']){
-     sides[hand]=true;const button=$(hand+'Part');
+     const button=$(hand+'Part');
      button.disabled=!found.has(hand);
      button.title=button.disabled?'此曲没有标注该手的音符':'开关'+(hand==='left'?'左':'右')+'手声音';
      button.setAttribute('aria-pressed','true');
    }
    document.body.classList.remove('mute-left','mute-right');
  }
- for(const hand of ['left','right'])$(hand+'Part').onclick=()=>{
-    const other=hand==='left'?'right':'left';
-    if(sides[hand]&&(!sides[other]||$(other+'Part').disabled)) {
-      if($(other+'Part').disabled)return notice('曲谱只标注了一只手。');
-      sides[other]=true;
-    }
-    sides[hand]=!sides[hand];
+ function applyMix({left,right}){
+    // Only an isolated brick needs strict filtering. Outside the tutorial,
+    // preserve the existing behaviour for scores with uncertain hand labels.
+    const unknown=!blockMix||(left&&right);
+    if(sides.left===left&&sides.right===right&&sides.unknown===unknown)return;
+    sides={left,right,unknown};
     for(const h of ['left','right']){
       $(h+'Part').setAttribute('aria-pressed',String(sides[h]));
       document.body.classList.toggle('mute-'+h,!sides[h]);
     }
     rebuildParts(sides);
+ }
+ function setParts(part){
+    const prior=sides;
+    blockMix=prior;
+    applyMix({left:part!=='right',right:part!=='left'});
+    return ()=>{
+      if(blockMix!==prior)return;
+      blockMix=null;
+      applyMix(prior);
+    };
+ }
+ for(const hand of ['left','right'])$(hand+'Part').onclick=()=>{
+    const other=hand==='left'?'right':'left';
+    const next={...sides};
+    if(next[hand]&&(!next[other]||$(other+'Part').disabled)) {
+      if($(other+'Part').disabled)return notice('曲谱只标注了一只手。');
+      next[other]=true;
+    }
+    next[hand]=!next[hand];
+    applyMix(next);
     const hasUnknown=read().score.notes.some(n=>!['left','right'].includes(n.hand));
-    notice(sides.left&&sides.right?'双手播放':'只听'+(sides.left?'左':'右')+'手'+(hasUnknown?' · 保留未标手别音符':''),1800);
+    notice(sides.left&&sides.right?'双手播放':'只听'+(sides.left?'左':'右')+'手'+(hasUnknown&&sides.unknown?' · 保留未标手别音符':''),1800);
  };
  function speedChange(value){
    const v=clamp(value,Number(speed.min),Number(speed.max));
@@ -142,5 +162,5 @@ export function initPracticeTools({player,setTempo,setPlaybackRate,openDialog,cl
       e.preventDefault();if(!e.repeat)play();
     }
  });
- return {refresh,title};
+ return {refresh,title,setParts};
 }

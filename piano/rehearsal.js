@@ -29,7 +29,7 @@ export function frameKeys(keys,pitches,width,fullWidth){
 
 // Keep a separate journal keyed to the immutable score fingerprint. A seek,
 // page suspension, count-in or tail never adds time to the visited bars.
-export function mountRehearsal({player,read,markers,open,close,layout,save,playStarted,changeTempo,move,source,hand,fit}) {
+export function mountRehearsal({player,read,markers,open,close,layout,save,playStarted,changeTempo,move,source,hand,fit,setParts,editBlock}) {
   let score,notes,hash,bars=[],known,active=null,record,visits,visited,tracked=null,cacheMarks=[];
   let changed=false,writeAt=0,blocked=false,selected,prior,selectionEpoch=0;
   const lesson=$('lessonDialog'),finger=$('fingerDialog');
@@ -39,7 +39,8 @@ export function mountRehearsal({player,read,markers,open,close,layout,save,playS
   const bar=t=>inScore(bars,t);
   const point=n=>bars[n-1]?.startTick??score.totalTicks;
   const speed=()=>{const s=player.getState();return known?Math.round(100*s.rate):Math.round(s.bpm)};
-  const savedTempo=()=>active?.original??speed();
+  // Session progress expects the playback multiplier, not a percentage.
+  const savedTempo=()=>(active?.original??speed())/(known?100:1);
   const tune=n=>changeTempo(known?n/100:n);
   const possibleRounds=[0,1,2,3,4,5,6,8,10,12,16,20];
   const key=()=> 'journal-v1:'+hash;
@@ -69,7 +70,8 @@ export function mountRehearsal({player,read,markers,open,close,layout,save,playS
       if(elapsed>0){
         record.seconds+=elapsed;
         // The boundary is exclusive. A completed loop hasn't played the next bar.
-        record.tick=s.pauseReason==='section-end'?point(bar(Math.max(from,to-1e-5))):to;
+        record.tick=s.pauseReason==='section-end'?
+          (active?.block?active.start:point(bar(Math.max(from,to-1e-5)))):to;
         record.date=Date.now();
         for(let k=bar(from),end=bar(to);k<=end&&point(k)<to;k++)visited.add(k);
         // Count each entrance, including a resume inside a named passage.
@@ -109,9 +111,10 @@ export function mountRehearsal({player,read,markers,open,close,layout,save,playS
     if(beats)set($('beatCue'),beats);
     if(!lit)return;
     const {from,to,repeat,round}=active;
-    const labelText=from+(from===to?'':'–'+to)+' 小节 · '+round+' / '+(repeat||'∞');
+    const name=active.block?({left:'左手',right:'右手',both:'双手'}[active.block]+'积木'):from+(from===to?'':'–'+to)+' 小节';
+    const labelText=name+' · '+round+' / '+(repeat||'∞');
     set($('phraseLive'),labelText);
-    $('phraseEdit').setAttribute('aria-label','调整循环 · '+labelText);
+    $('phraseEdit').setAttribute('aria-label',(active.block?'查看积木练习':'调整循环')+' · '+labelText);
   }
   function tick(s){
     if(!score)return;
@@ -140,11 +143,14 @@ export function mountRehearsal({player,read,markers,open,close,layout,save,playS
         if(done!==active||player.getState().pauseReason!=='section-end')return;
         if(done.repeat && done.round>=done.repeat){
           exit(true);
-          notice(barName(done.from,done.to)+' · 已练完 '+done.round+' 遍');
+          notice((done.block?'积木':barName(done.from,done.to))+' · 已练完 '+done.round+' 遍');
         }else{
           done.ending=false;done.round++;
-          done.now=Math.min(done.target,done.now+done.step);
-          tune(done.now);player.seek(done.start);showStatus();
+          if(!done.block){
+            done.now=Math.min(done.target,done.now+done.step);
+            tune(done.now);
+          }
+          player.seek(done.start);showStatus();
           if(!document.hidden)resume(true);
         }
       });
@@ -169,6 +175,7 @@ export function mountRehearsal({player,read,markers,open,close,layout,save,playS
     else player.seek(player.getState().tick);
     tune(done.original);
     if(done.fit)fit(null);
+    done.restoreParts?.();
     showStatus();persist(true);save();
   }
   function leave(){
@@ -194,7 +201,7 @@ export function mountRehearsal({player,read,markers,open,close,layout,save,playS
   }
   function configure(seed){
     const first=bar(player.getState().tick);
-    const plan=active||record.plan||{};
+    const plan=(!active?.block&&active)||record.plan||{};
     intro.max=outro.max=bars.length;
     const min=known?25:30,max=known?200:240;
     target.min=base.min=min;target.max=base.max=max;
@@ -326,6 +333,23 @@ export function mountRehearsal({player,read,markers,open,close,layout,save,playS
     if(p.fit)fit(notes.filter(n=>n.startTick<active.end&&n.startTick+n.durationTick>active.start));
     showStatus();save();playStarted();resume(true);
   }
+  // Reuse the same transport, journal and loop boundary as a bar lesson.
+  // The bar numbers are only for the meter. Never round a brick to a bar.
+  function startBlock({start,end,repeat=3,part='both'}){
+    if(!score||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||
+       start<0||end<=start||end>score.totalTicks||!Number.isSafeInteger(repeat)||repeat<0||
+       !['left','right','both'].includes(part))return Promise.resolve(false);
+    if(!score.notes.some(n=>n.startTick>=start&&n.startTick<end&&(part==='both'||n.hand===part))){
+      notice('这段没有对应的起音，请换一块或选择双手。');
+      return Promise.resolve(false);
+    }
+    exit();player.pause('lesson');
+    const restoreParts=setParts(part);
+    active={start,end,from:bar(start),to:bar(end-1),block:part,repeat,round:1,original:speed(),restoreParts};
+    player.seek(start);
+    showStatus();save();playStarted();
+    return resume(true);
+  }
   $('lessonToggle').onclick=()=>launch();
   $('journalHere').onclick=()=>launch(true);
   $('markerLoop').onclick=()=>{refreshMarks();launch(false,markerRange(read().selected))};
@@ -336,7 +360,12 @@ export function mountRehearsal({player,read,markers,open,close,layout,save,playS
   $('journalTab').onclick=()=>page(true);
   $('phraseStart').onclick=begin;
   $('phraseStop').onclick=()=>{exit();close('lessonDialog');notice('已退出循环，原速度已恢复。')};
-  $('phraseEdit').onclick=()=>launch();
+  $('phraseEdit').onclick=()=>{
+    if(!active?.block)return launch();
+    const {start,end,block:part}=active;
+    player.pause('lesson');save();
+    editBlock({start,end,part});
+  };
   $('phraseExit').onclick=()=>{exit();notice('已退出循环，原速度已恢复。')};
   $('phraseNext').onclick=()=>{const next=+outro.value+1;markerSelect.value='';range(next,next+(+outro.value-+intro.value))};
   $('phraseCurrent').onclick=()=>{const now=bar(player.getState().tick);markerSelect.value='';range(now,now+3)};
@@ -424,7 +453,7 @@ export function mountRehearsal({player,read,markers,open,close,layout,save,playS
     base.value=60;target.value=100;step.value=5;rounds.value=3;
     count.checked=auto.checked=true;update();
   }
-  return {bind,state,tick,exit,leave,seeking,resume,refreshMarks,showNote,markFrame,showStatus,persist,example,
+  return {bind,state,tick,exit,leave,seeking,resume,startBlock,refreshMarks,showNote,markFrame,showStatus,persist,example,
     get active(){return !!active},get savedTempo(){return savedTempo()},
     get fitEnabled(){return !!active?.fit},
     manualTempo(){if(active){active.now=speed();active.target=active.now;active.step=0;showStatus()}},

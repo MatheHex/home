@@ -1,8 +1,8 @@
-import {mountRehearsal,frameKeys} from './rehearsal.js?v=20261227.1';
-import {setupBackup} from './practice-backup.js?v=20261227.1';
+import {mountRehearsal,frameKeys} from './rehearsal.js?v=20261227.3';
+import {setupBackup} from './practice-backup.js?v=20261227.3';
 import {createSongPicker} from './song-picker.js?v=20261227.1';
 import {createLayout,dockButtons,notice} from './studio.js?v=20261227.1';
-import {initPracticeTools} from './practice-tools.js?v=20261227.1';
+import {initPracticeTools} from './practice-tools.js?v=20261227.3';
 import {catalog} from './library.js';
 import {SAMPLE_BANK} from './samples.js';
 import {EMBEDDED_SCHEMA,EMBEDDED_SCHEMA11,EMBEDDED_SCHEMA12,EMBEDDED_EXAMPLE} from './schemas.js';
@@ -16,6 +16,7 @@ import {createStudyMap,mountTempo} from './study-map.js?v=20261227.1';
 import {createConsole} from './console.js?v=20261227.1';
 import {mountSalon} from './salon.js?v=20261227.1';
 import {mountAtelier} from './atelier.js?v=20261227.1';
+import {mountBricks} from './bricks.js?v=20261227.3';
 mountAtelier();
 
 const $=id=>document.getElementById(id);
@@ -23,7 +24,7 @@ const impactLayer=$('impactCanvas')?.getContext?createImpactLayer({document,wind
 const noteMaterials=typeof createShortNoteMaterials==='function'&&typeof window.getComputedStyle==='function'&&$('notes')?.style?createShortNoteMaterials({document,window}):null;
 let applicationReady=false,seekControl,checkpointControl,sectionMarkers,rollControl,selectedMarkerId;
 const floatingButtons=[];
-let dock,practiceTools,lesson,framing;
+let dock,practiceTools,lesson,framing,bricks;
 const keyLayout=createLayout({
   clearEffects:()=>impactLayer?.clear('keyboard'),
   repaint:()=>{scheduleRender(true);},
@@ -436,8 +437,16 @@ lesson=mountRehearsal({
   markers:()=>sectionMarkers.getState(),open:openDialog,close:closeDialog,
   save:saveProgress,playStarted:()=>{if(!sample)picker.record(fingerprint)},
   changeTempo:v=>hasSourceTempo()?player.setRate(v):player.setBpm(v),
-  move:t=>setTick(t),source:showSource,hand:()=>pianoHandLink,fit:fitLesson
+  move:t=>setTick(t),source:showSource,hand:()=>pianoHandLink,fit:fitLesson,
+  setParts:part=>practiceTools.setParts(part),editBlock:range=>bricks.open(range)
 });
+bricks=mountBricks({
+  read:()=>({score,hash:fingerprint,tick}), player,resize:()=>resizeLayout(),
+  open:()=>openDialog('brickDialog'), close:()=>closeDialog('brickDialog'),
+  move:t=>{lesson.exit();setTick(t);saveProgress()},
+  train:range=>lesson.startBlock(range)
+});
+closeOnBackdrop('brickDialog');
 function fitLesson(pitches){
   const view=$('stageScroller');
   if(!pitches){
@@ -552,6 +561,7 @@ const backup=setupBackup({
     if(!score)return null;
     const view=$('stageScroller'),span=view.scrollWidth-view.clientWidth;
     const progress=sessionPosition(player.getState().tick);
+    progress.bricks=bricks.snapshot();
     progress.scrollRatio=framing?null:span>0?clamp(view.scrollLeft/span,0,1):0;
     return {id:fingerprint,title:score.title,total:score.totalTicks,progress};
   },
@@ -567,7 +577,8 @@ const backup=setupBackup({
     const view=$('stageScroller');
     view.scrollLeft=Number.isFinite(value.scrollRatio)?value.scrollRatio*(view.scrollWidth-view.clientWidth):value.scrollLeft;
     rememberHorizontalPosition();render();
-    return saveProgress();
+    const stored=value.bricks===undefined||bricks.restore(value.bricks);
+    return saveProgress()&&stored;
   }
 });
 function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveProgress,180);}
@@ -614,6 +625,7 @@ async function useScore(data,isSample=false,sequence=importSequence,expectedId){
   $('xZoom').value=xScale;$('yZoom').value=yScale;$('rangeSelect').value=rangeMode;
   practiceTools.title(score);
   lesson.bind();
+  bricks.bind();
   desk.bindScore(score,displayNotes,player);
   overview.bindScore(score,displayNotes,player);
   $('songTitle').textContent=score.title;$('sampleChip').hidden=!sample;
@@ -630,11 +642,16 @@ async function useScore(data,isSample=false,sequence=importSequence,expectedId){
 // share exactly the same pitch centres, even while the hand layer is loading.
 const whitePitches=keyboardGeometry(21,108,1).keys.filter(k=>!k.black).map(k=>k.pitch);
 function visibleRange(width){
-  if(rangeMode==='all')return [21,108];
+  if(rangeMode==='all'){bricks?.margin(width);return [21,108];}
   const [low,high]=scoreRange(score);
   const first=whitePitches.indexOf(low),last=whitePitches.indexOf(high);
   const keyCap=clamp($('stageWrap').clientHeight*.044,17,40);
-  const count=Math.min(whitePitches.length,Math.ceil(width/keyCap));
+  // Reserve both reel widths at fit-to-score scale. Additional real keys
+  // keep all notes, hands and effects in the same horizontal coordinates.
+  const safe=bricks?.margin(width)??0;
+  const needed=last-first+1;
+  const pad=Math.max(0,Math.ceil((needed-2)*safe/Math.max(width-2*safe,1))-1);
+  const count=Math.min(whitePitches.length,Math.max(needed+2*pad,Math.ceil(width/keyCap)));
   if(first<0||last<0||last-first+1>=count)return [low,high];
   const start=clamp(Math.floor((first+last+1-count)/2),0,whitePitches.length-count);
   return [whitePitches[start],whitePitches[start+count-1]];
@@ -684,6 +701,7 @@ if(motionWindow)tick=motionWindow.startTick;
 if(checkpointControl?.getState().enabled)checkpointControl.update();
 sectionMarkers?.update();
 lesson?.markFrame(playing);
+bricks?.position(tick,playing);
 if(!playing||renderStarted-lastControlPaint>=64||tick>=score.totalTicks){
   updatePlaybackControls();lastControlPaint=renderStarted;
 }
@@ -698,7 +716,13 @@ const geometryChanged=paintedOrigin!==origin||paintedHeight!==height||paintedSca
 paintedOrigin=origin;paintedHeight=height;paintedScale=yScale;
 rollMotion.paint((position-origin)*yScale/TPQ,(endPosition-origin)*yScale/TPQ,motionWindow,origin);
 const visibleMin=Math.max(0,timelineAxis.positionToTick(position-(fullHeight-height+4)*TPQ/yScale));
-const y=u=>tickY(timelineAxis.tickToPosition(u),origin,yScale,height);const active=sourceIndex.at(tick);const activeIds=new Set(active.map(n=>n.id));const visibleMax=timelineAxis.positionToTick(endPosition+height*TPQ/yScale);const noteEls=[],changedMaterials=[],removedMaterials=[];for(const n of displayIndex.query(visibleMin,visibleMax)){const k=keys.get(n.pitch);if(!k)continue;const lane=lanes.get(n.id);const bounds=noteHorizontalBounds(k,geometry.whiteWidth,lane);const laneWidth=bounds.width;const top=y(n.startTick+n.durationTick),noteHeight=(timelineAxis.tickToPosition(n.startTick+n.durationTick)-timelineAxis.tickToPosition(n.startTick))*yScale/TPQ;const cached=visibleNoteCache.get(n.id),node=cached?.node||el('div');
+const y=u=>tickY(timelineAxis.tickToPosition(u),origin,yScale,height);const active=sourceIndex.at(tick);const activeIds=new Set(active.map(n=>n.id));const visibleMax=timelineAxis.positionToTick(endPosition+height*TPQ/yScale);let edgeMask=0;const margin=bricks?.clearance||0;
+const noteEls=[],changedMaterials=[],removedMaterials=[];for(const n of displayIndex.query(visibleMin,visibleMax)){const k=keys.get(n.pitch);if(!k)continue;const lane=lanes.get(n.id);const bounds=noteHorizontalBounds(k,geometry.whiteWidth,lane);const laneWidth=bounds.width;const top=y(n.startTick+n.durationTick),noteHeight=(timelineAxis.tickToPosition(n.startTick+n.durationTick)-timelineAxis.tickToPosition(n.startTick))*yScale/TPQ;const cached=visibleNoteCache.get(n.id),node=cached?.node||el('div');
+if(margin&&n.startTick+n.durationTick>tick){
+  const x=bounds.left-left;
+  if(x<margin&&x+bounds.width>0)edgeMask|=1;
+  if(x+bounds.width>viewportWidth-margin&&x<viewportWidth)edgeMask|=2;
+}
 const layoutKey=[bounds.left,bounds.width,yScale,noteHeight,lane.index,lane.count].join(',');
 if(!cached||cached.layoutKey!==layoutKey){
 changedMaterials.push(node);
@@ -712,6 +736,7 @@ visibleNoteCache.set(n.id,{node,layoutKey});
 }
 if(!cached||geometryChanged)setStyle(node,'top',`${top}px`);
 setClass(node,'active',activeIds.has(n.id));setClass(node,'past',n.startTick+n.durationTick<=tick);noteEls.push(node);}
+bricks?.edges(edgeMask);
 reconcileRollChildren($('notes'),visibleNoteNodes,noteEls);visibleNoteNodes=noteEls;
 const visibleIds=new Set(noteEls.map(node=>node.dataset.id));
 for(const [id,entry] of visibleNoteCache)if(!visibleIds.has(id)){removedMaterials.push(entry.node);visibleNoteCache.delete(id);}
@@ -869,10 +894,14 @@ try{if(typeof ResizeObserver==='function')new ResizeObserver(resizeLayout).obser
 function resizeLayout(){dock?.dock();if(!resizeReady)return;if(framing?.pitches){alignPhrase();return}const scroller=$('stageScroller'),center=geometry?(lastScrollLeft+lastViewportWidth/2)/geometry.width:null;layout();if(center!==null)scroller.scrollLeft=center*geometry.width-scroller.clientWidth/2;rememberHorizontalPosition();scheduleRender();}
 
 picker.update(bundledCatalog);
-// A single documented example. This link opens a form only. It never plays
+// Practice links. These links open a form only. It never plays
 // audio, seeks or persists a lesson before the user presses Start.
 const practiceExample=new URLSearchParams(location.search).get('exercise')==='moon3-42'&&recommendedIds[0];
-if(practiceExample){
+if(new URLSearchParams(location.search).get('exercise')==='blocks'){
+  loadSavedScore(defaultBundledScoreId).then(()=>{
+    if(importSequence===1&&fingerprint===defaultBundledScoreId&&!document.querySelector('dialog[open]'))bricks.open();
+  });
+}else if(practiceExample){
   loadSavedScore(practiceExample).then(()=>{
     if(importSequence===1&&fingerprint===practiceExample&&!document.querySelector('dialog[open]'))lesson.example();
   });
