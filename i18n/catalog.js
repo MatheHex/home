@@ -1,5 +1,245 @@
 /* Source text is Chinese; record values [English, Spanish]. Preserve source HTML. */
 window.MatheHexCatalog = {
+  "主刊": [
+    "Cover",
+    "Portada"
+  ],
+  "副刊": [
+    "Features",
+    "Especiales"
+  ],
+  "子刊": [
+    "More",
+    "Más"
+  ],
+  "科幻影像": [
+    "Sci-fi film",
+    "Cine de ciencia ficción"
+  ],
+  "星碎": [
+    "Starshatter",
+    "Estallido estelar"
+  ],
+  "一线光落在掌心，银河在静默中裂开。": [
+    "A thread of light meets a palm. In silence, the galaxy splits.",
+    "Un hilo de luz cae en la palma de una mano. En silencio, la galaxia se parte."
+  ],
+  "播放《合声》": [
+    "Play Chorus",
+    "Ver Coro"
+  ],
+  "星碎 · 第一幕 · 合声": [
+    "Starshatter · Act I · Chorus",
+    "Estallido estelar · Acto I · Coro"
+  ],
+  "返回封面": [
+    "Back to cover",
+    "Volver a la portada"
+  ],
+  "十镜联映": [
+    "Ten shots",
+    "Diez escenas"
+  ],
+  "候柱": [
+    "Waiting pillars",
+    "Pilares en espera"
+  ],
+  "近臂实验": [
+    "The near spiral arm",
+    "El brazo espiral cercano"
+  ],
+  "回撞与连锁": [
+    "Chain reactions",
+    "Reacciones en cadena"
+  ],
+  "美术重制": [
+    "Visual remake",
+    "Nuevo diseño visual"
+  ],
+  "光阙": [
+    "Gates of Light",
+    "Puertas de luz"
+  ],
+  "走过归庐的栈桥，循着灯火穿行两岸灯市。": [
+    "Cross the footbridge at the refuge and follow the lanterns along both riverbanks.",
+    "Cruza la pasarela del refugio y sigue los faroles por ambas orillas."
+  ],
+  "青绿三境": [
+    "Three jade realms",
+    "Tres reinos de jade"
+  ],
+  "跟随飞舰越过杏花渡、赤崖栈道和云海剑台。": [
+    "Follow the airship from Apricot Ferry past Red Cliff to the sword terrace above the clouds.",
+    "Sigue la nave desde el embarcadero de los albaricoques hasta la terraza sobre las nubes, pasando por el risco rojo."
+  ],
+  "原版试玩与下载": [
+    "Play or download the original",
+    "Juega o descarga la versión original"
+  ],
+  "练习图解": [
+    "Illustrated guide",
+    "Guía ilustrada"
+  ],
+  "打开练习室": [
+    "Open the studio",
+    "Abrir el estudio"
+  ],
+  "从《月光》第一乐章开始，跟着琴键上的双手慢慢弹。": [
+    "Follow the hands on the keys through the first movement of the Moonlight Sonata.",
+    "Sigue las manos sobre las teclas en el primer movimiento de Claro de luna."
+  ],
+  "四小节循环": [
+    "Loop four bars",
+    "Cuatro compases en bucle"
+  ],
+  "试弹第三乐章第 42 至 45 小节，每一遍都快一点。": [
+    "Practice bars 42–45 of the third movement, a little faster each time.",
+    "Practica los compases 42 a 45 del tercer movimiento cada vez más rápido."
+  ],
+  "向上滚动": [
+    "Scroll up",
+    "Subir"
+  ],
+  "向下滚动": [
+    "Scroll down",
+    "Bajar"
+  ],
+  "在同一张地图上看文明兴替。": [
+    "Trace civilizations on one map.",
+    "Recorre civilizaciones en un mapa."
+  ],
+  "与赤翎骑士一起守过六夜。": [
+    "Survive six nights with the knight.",
+    "Resiste seis noches con el caballero."
+  ],
+  "翻阅 AI 方法与社群地图。": [
+    "Explore AI methods and communities.",
+    "Explora métodos y comunidades de IA."
+  ],
+  "闯过三关，迎战烛龙。": [
+    "Face the dragon in three trials.",
+    "Supera tres pruebas y vence al dragón."
+  ],
+  "用六个小游戏练习专注。": [
+    "Train your focus with six games.",
+    "Entrena tu atención con seis juegos."
+  ],
+  "翻面落锤，锻一把好剑。": [
+    "Turn the steel and forge a sword.",
+    "Gira el acero y forja una espada."
+  ],
+  "把虚构开销拖进分类箱。": [
+    "Sort fictional expenses by dragging.",
+    "Arrastra y clasifica gastos ficticios."
+  ],
+  "授权成员可查材料与钥匙。": [
+    "Members can look up supplies and keys.",
+    "Los miembros pueden consultar materiales y llaves."
+  ],
+  "返回顶部": [
+    "Back to top",
+    "Volver arriba"
+  ],
+  "往期索引": [
+    "Archive",
+    "Archivo"
+  ],
+  "化神三大阵": [
+    "Three formations",
+    "Tres formaciones"
+  ],
+  "诛仙剑阵实战": [
+    "Immortal Sword battle",
+    "Batalla de la Espada Inmortal"
+  ],
+  "四风火天象阵实战": [
+    "Four Winds battle",
+    "Batalla de los Cuatro Vientos"
+  ],
+  "五行相生雷罚大阵实战": [
+    "Five Elements battle",
+    "Batalla de los Cinco Elementos"
+  ],
+  "一江五境": [
+    "One river, five realms",
+    "Un río, cinco reinos"
+  ],
+  "凌霄": [
+    "Lingxiao",
+    "Lingxiao"
+  ],
+  "关闭视频": [
+    "Close video",
+    "Cerrar vídeo"
+  ],
+  "星碎 · 三级尺度实验 · 无声": [
+    "Starshatter · Three scales · Silent",
+    "Estallido estelar · Tres escalas · Sin sonido"
+  ],
+  "星碎 · 巨构建筑 · 无声": [
+    "Starshatter · Megastructure · Silent",
+    "Estallido estelar · Megaestructura · Sin sonido"
+  ],
+  "星碎 · 合声近景研究 · 无声": [
+    "Starshatter · Chorus motion study · Silent",
+    "Estallido estelar · Estudio de Coro · Sin sonido"
+  ],
+  "星碎 · 行星与舰队模拟": [
+    "Starshatter · Planet and fleet simulations",
+    "Estallido estelar · Simulación de planetas y flotas"
+  ],
+  "归潮 · 双章美术演示": [
+    "Return of the Tide · Two-chapter art preview",
+    "Regreso de la Marea · Avance visual de dos capítulos"
+  ],
+  "归潮 · 飞舰巡游与走阵实录": [
+    "Return of the Tide · Airships and battle formations",
+    "Regreso de la Marea · Naves y formaciones de combate"
+  ],
+  "原版试玩": [
+    "Play original",
+    "Jugar al original"
+  ],
+  "阅读原作": [
+    "Read the story",
+    "Leer la obra"
+  ],
+  "花岛组 · 世界与美术": [
+    "Flower Island · World and art",
+    "Isla de las Flores · Mundo y arte"
+  ],
+  "走进白叶候室，穿过红帆旧渡和两陆航隙。": [
+    "Walk from the White Leaf waiting room to the old ferry and the passage between continents.",
+    "Ve desde la sala de espera de Hoja Blanca hasta el viejo muelle y el paso entre continentes."
+  ],
+  "星际战士组 · 移动与战斗": [
+    "Star Reflex · Movement and combat",
+    "Star Reflex · Movimiento y combate"
+  ],
+  "在曜萤花谷侧移、闪避，连续迎战三位首领。": [
+    "Strafe and dodge through three boss fights in Firefly Valley.",
+    "Esquiva ataques y enfréntate a tres jefes seguidos en el Valle de las Luciérnagas."
+  ],
+  "花岛 · 曜萤花谷三首领连战": [
+    "Flower Island · Three bosses in Firefly Valley",
+    "Isla de las Flores · Tres jefes en el Valle de las Luciérnagas"
+  ],
+  "花岛 · 五处空间漫游 · 无声": [
+    "Flower Island · A walk through five spaces · Silent",
+    "Isla de las Flores · Paseo por cinco espacios · Sin sonido"
+  ],
+  "良渚古城": [
+    "Ancient Liangzhu",
+    "La antigua Liangzhu"
+  ],
+  "金字塔文": [
+    "Pyramid Texts",
+    "Textos de las pirámides"
+  ],
+  "次贷危机": [
+    "Subprime mortgage crisis",
+    "Crisis de las hipotecas de alto riesgo"
+  ],
   "MatheHex · 编辑部": [
     "MatheHex · Editorial",
     "MatheHex · Redacción"
