@@ -70,6 +70,14 @@ body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=s
  background:var(--mm-case);border-top:0;border-bottom:1px solid #070e16;
  box-shadow:0 1px #c8b3888c,0 -4px #362327,0 -6px #0b0d13,0 5px 15px #02040875;
 }
+/* Releasing a key restores three rounded ivory gradients. Bound that repaint
+   to the resting white key. At narrow widths, octave names need the full
+   space across the bevel. Keep these, moving keys and spill effects free. */
+body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=sidereal-keys]):is(
+ [data-flash=moontide-flow],[data-flash=ink-breath],[data-flash=stellar-vortex],[data-flash=none]
+) #stageWrap:not([data-density=small]) #keyboard .key:not(.active,.black){
+ contain:paint;
+}
 body:is([data-palette=nocturne-keys],[data-palette=auroral-keys],[data-palette=sidereal-keys]) :is(#keyboard,#themePreview) .key:not(.active){
  color:var(--mm-key-letter);
  background:linear-gradient(180deg,#0512235c,transparent 13%,#080b1207 64%,#ffffff0a 65%,#fff0 94%,#ffffff50 96%,#3e403921),
