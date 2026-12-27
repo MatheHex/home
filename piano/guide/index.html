@@ -86,15 +86,19 @@ footer{padding:23px 0;flex-wrap:wrap;font-size:14px;color:var(--mute)}
  .lower{gap:22px}.tip{padding-top:14px}.lower p{margin-bottom:12px}
 }
 @media(max-width:540px){.lower{display:block}.lower figure{max-width:290px;margin:24px auto 0}.lower .inline{margin-top:23px}li{padding-left:39px}.next{gap:6px}.wrap{width:89%}footer{gap:4px}}
+#onset-demo{margin-top:36px;border-block:1px solid #80949e55;padding:22px 0;display:grid;grid-template-columns:minmax(280px,36%) 1fr;gap:32px;align-items:center}
+#onset-demo svg{display:block;width:100%;background:#102432;border-radius:9px}
+#onset-demo p{margin:8px 0 0}
+@media(max-width:760px){#onset-demo{grid-template-columns:1fr;gap:16px}}
 </style></head>
 <body>
 <header><div class="wrap">
-<nav><a class="logo" href="../?v=20261227.3"><img src="../art/nocturne/emblem.svg" alt="">慢慢弹</a><a class="next" href="../?v=20261227.3">进入练习室 <span aria-hidden="true">→</span></a></nav>
+<nav><a class="logo" href="../?v=20261227.4"><img src="../art/nocturne/emblem.svg" alt="">慢慢弹</a><a class="next" href="../?v=20261227.4">进入练习室 <span aria-hidden="true">→</span></a></nav>
 <div class="hero">
 <div><div class="kicker">新版练习图解　·　2026.12.27</div>
 <h1>先把这四小节<br>弹顺。</h1>
 <p>从《月光奏鸣曲》第三乐章的第 42 小节开始。先慢弹一遍，再一点点提速。每一遍开始前，都留给你一小节准备时间。</p>
-<a class="cta" id="example" href="../?v=20261227.3&amp;exercise=moon3-42">试练第 42 至 45 小节</a>
+<a class="cta" id="example" href="../?v=20261227.4&amp;exercise=moon3-42">试练第 42 至 45 小节</a>
 <small>先看设置，点「开始循环」才会出声。</small><a class="report" href="./compare.html">拖动对比新旧画面，查看上线实测 →</a></div>
 <figure>
 <a class="shot" id="zoom" href="nocturne.jpg" target="_blank" rel="noopener"><img id="stage" src="nocturne.jpg" alt="松月听澜 · 月光第一乐章演奏画面" width="1280" height="800" fetchpriority="high"></a>
@@ -123,15 +127,28 @@ footer{padding:23px 0;flex-wrap:wrap;font-size:14px;color:var(--mute)}
 <div><div class="kicker">03　·　本曲档案</div><h2>下次从上次的难点接着练</h2>
 <p>打开「循环 → 本曲档案」，点「上次循环」找回那四小节。示例里练了三遍，档案仍只标亮练过的四个小节。暂停、跳转和预备拍都不计时。</p><br>
 <p>记录只保存在当前设备的这个浏览器里，统计的是曲谱播放进度。它不会给你的演奏打分。清除网站数据也会清掉这里的记录。</p>
-<a class="cta" href="../?v=20261227.3">打开《月光》第一乐章</a></div>
+<a class="cta" href="../?v=20261227.4">打开《月光》第一乐章</a></div>
 </div></section>
 <section class="wrap tips" id="blocks">
 <div class="kicker">04　·　积木教程</div><h2>先练一只手，再把两只手拼起来</h2>
 <div class="grid">
-<div class="tip"><h3>看形状找乐句</h3><p>点滚谱任意一侧的小方格。左列和右列各按自己的乐句分块，从下往上读。拖动最右边的全曲缩略谱，可以直接看到较远的段落。</p></div>
-<div class="tip"><h3>告诉它哪一段算一遍</h3><p>点「框选一遍」，在一侧拖过整句，或先后点起点和终点。形状相同的各遍会排成一行，小三角表示升调或降调。想练得更细，点块内的起音，再点「拆开」。</p></div>
-<div class="tip"><h3>把同一句练熟</h3><p>从缩略图挑一遍，选单手或双手，定好遍数，点「练这块」。只想回到谱面手动弹，点「定位」。手动划分会保存在当前浏览器，也可以随练习记录导出。</p></div>
-</div><a class="cta" href="../?exercise=blocks">打开积木教程</a>
+<div class="tip"><h3>看形状找乐句</h3><p>点两侧小方格，主谱直接跳到这一格的开头。滑动只浏览，点侧栏顶部的放大按钮才展开全曲。展开后从下往上读，轻点换格。</p></div>
+<div class="tip"><h3>长按拼成一段</h3><p>选好第一格，长按同一只手的相邻格，看到它轻弹一下就接上了。往前、往后都能接。选好遍数，点「练这段」。轻点单格就能取消拼接，原来的分块始终保留。</p></div>
+<div class="tip"><h3>保存常练的划分</h3><p>想保留分界时，点「框选一遍」拖过整句，或先后点两端。三角标出移调的重复。点块内的起音再点「拆开」，可以继续细分。手动划分随练习记录导出，临时拼接不会写入。</p></div>
+</div>
+<div id="onset-demo">
+<svg viewBox="0 0 360 158" role="img" aria-label="从下往上看，第一次左右手一起按，第二次左手在右手的长音弹到一半时按下。">
+  <path stroke="#1e3849" stroke-width="1" d="M30 12v134 M60 12v134 M90 12v134 M120 12v134 M150 12v134 M180 12v134 M210 12v134 M240 12v134 M270 12v134 M300 12v134 M330 12v134"/>
+  <g fill="#76dacc"><rect x="50" y="101" width="20" height="29" rx="4"/><rect x="80" y="28" width="20" height="32" rx="4"/></g>
+  <g fill="#ffc581"><rect x="290" y="101" width="20" height="29" rx="4"/><rect x="260" y="20" width="20" height="80" rx="4"/></g>
+  <path stroke="#77d6c7" stroke-width="1.3" stroke-dasharray="5 7" d="M0 130H360M0 60H259M281 60H360"/>
+  <path stroke="#77d6c7" stroke-width="2.4" stroke-linecap="round" d="M47 130H73M77 60H103"/>
+  <g fill="#ebf5f1" font-size="14" text-anchor="middle"><text x="180" y="49">右手按住，左手落下</text><text x="180" y="119">双手一起按</text></g>
+</svg>
+<div><h3>左手在哪儿落下？</h3><p>点左侧缩略谱底部的横线图标，打开左手起音对齐线。像图里这样从下往上读，沿横线看右手。碰到音条下沿就一起按，碰到中间就让右手继续按住。</p>
+<p>左右两侧默认都关，可单独开，也能同时开。在「设置 → 谱面 → 起音对齐线」也能切换。</p></div>
+</div>
+<a class="cta" href="../?exercise=blocks&amp;v=20261227.4">打开积木教程</a>
 </section>
 <section class="paper"><div class="wrap tips">
 <div class="kicker">05　·　练习时常用</div><h2>三个随手能用的小技巧</h2>
@@ -141,7 +158,7 @@ footer{padding:23px 0;flex-wrap:wrap;font-size:14px;color:var(--mute)}
 <details><summary>这次更新实际检查了什么？</summary><p>用桌面 Chrome 回放上面的示例，三遍共触发 309 次琴音、12 次预备拍，档案记下 3 遍。还检查了 16 次离开与恢复、7 次连续切曲，以及手机和平板尺寸的横竖屏布局。声音检查读取浏览器内的音频信号，设备扬声器听感和 iPad 真机表现仍待验证。</p></details>
 </div></section>
 </main>
-<footer class="wrap"><span>慢慢弹　·　新版练习图解</span><a class="next" href="../?v=20261227.3">回到练习室 <span aria-hidden="true">→</span></a></footer>
+<footer class="wrap"><span>慢慢弹　·　新版练习图解</span><a class="next" href="../?v=20261227.4">回到练习室 <span aria-hidden="true">→</span></a></footer>
 <script>
 const img=document.getElementById('stage'),zoom=document.getElementById('zoom'),choices=document.querySelectorAll('[data-theme]');
 for(const button of choices)button.addEventListener('click',()=>{

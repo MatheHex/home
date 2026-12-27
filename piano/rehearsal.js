@@ -111,7 +111,7 @@ export function mountRehearsal({player,read,markers,open,close,layout,save,playS
     if(beats)set($('beatCue'),beats);
     if(!lit)return;
     const {from,to,repeat,round}=active;
-    const name=active.block?({left:'左手',right:'右手',both:'双手'}[active.block]+'积木'):from+(from===to?'':'–'+to)+' 小节';
+    const name=active.block?({left:'左手',right:'右手',both:'双手'}[active.block]+(active.join?' · '+active.join.length+' 格':'积木')):from+(from===to?'':'–'+to)+' 小节';
     const labelText=name+' · '+round+' / '+(repeat||'∞');
     set($('phraseLive'),labelText);
     $('phraseEdit').setAttribute('aria-label',(active.block?'查看积木练习':'调整循环')+' · '+labelText);
@@ -335,7 +335,7 @@ export function mountRehearsal({player,read,markers,open,close,layout,save,playS
   }
   // Reuse the same transport, journal and loop boundary as a bar lesson.
   // The bar numbers are only for the meter. Never round a brick to a bar.
-  function startBlock({start,end,repeat=3,part='both'}){
+  function startBlock({start,end,repeat=3,part='both',sourceHand,join}){
     if(!score||!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||
        start<0||end<=start||end>score.totalTicks||!Number.isSafeInteger(repeat)||repeat<0||
        !['left','right','both'].includes(part))return Promise.resolve(false);
@@ -345,7 +345,7 @@ export function mountRehearsal({player,read,markers,open,close,layout,save,playS
     }
     exit();player.pause('lesson');
     const restoreParts=setParts(part);
-    active={start,end,from:bar(start),to:bar(end-1),block:part,repeat,round:1,original:speed(),restoreParts};
+    active={start,end,from:bar(start),to:bar(end-1),block:part,repeat,round:1,original:speed(),restoreParts,sourceHand,join};
     player.seek(start);
     showStatus();save();playStarted();
     return resume(true);
@@ -360,11 +360,15 @@ export function mountRehearsal({player,read,markers,open,close,layout,save,playS
   $('journalTab').onclick=()=>page(true);
   $('phraseStart').onclick=begin;
   $('phraseStop').onclick=()=>{exit();close('lessonDialog');notice('已退出循环，原速度已恢复。')};
+  function blockRange(){
+    if(!active?.block)return null;
+    const {start,end,block:part,sourceHand,join}=active;
+    return {start,end,part,sourceHand,join};
+  }
   $('phraseEdit').onclick=()=>{
     if(!active?.block)return launch();
-    const {start,end,block:part}=active;
     player.pause('lesson');save();
-    editBlock({start,end,part});
+    editBlock(blockRange());
   };
   $('phraseExit').onclick=()=>{exit();notice('已退出循环，原速度已恢复。')};
   $('phraseNext').onclick=()=>{const next=+outro.value+1;markerSelect.value='';range(next,next+(+outro.value-+intro.value))};
@@ -454,7 +458,7 @@ export function mountRehearsal({player,read,markers,open,close,layout,save,playS
     count.checked=auto.checked=true;update();
   }
   return {bind,state,tick,exit,leave,seeking,resume,startBlock,refreshMarks,showNote,markFrame,showStatus,persist,example,
-    get active(){return !!active},get savedTempo(){return savedTempo()},
+    get active(){return !!active},get blockRange(){return blockRange()},get savedTempo(){return savedTempo()},
     get fitEnabled(){return !!active?.fit},
     manualTempo(){if(active){active.now=speed();active.target=active.now;active.step=0;showStatus()}},
     current(){return active?{from:active.from,to:active.to,round:active.round}:null}

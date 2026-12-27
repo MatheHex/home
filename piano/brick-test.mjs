@@ -128,3 +128,47 @@ assert.throws(()=>practiceRecord(record,{...state,id:'wrong-score'}));
 delete record.progress.bricks;
 assert.equal(practiceRecord(record,state).bricks,undefined);
 console.log('Independent hands, exact boundaries and backup compatibility passed.');
+
+// Combining neighbours is an in-memory operation, independent of saved cuts.
+import {chain,addNeighbor,restoreChain,holdControl} from './brick-join.js';
+{
+  const [a,b,c,d]=orig.left;
+  const before=tally(orig.left), snapshot=JSON.stringify(edits);
+  assert.equal(addNeighbor(a,c),null);
+  assert.equal(addNeighbor(a,orig.right[1]),null);
+  assert.equal(addNeighbor(a,a),null);
+  const two=addNeighbor(b,c), three=addNeighbor(two,a);
+  assert.deepEqual(three.parts,[a,b,c]);
+  assert.deepEqual(three.order,[b,c,a]);
+  assert.deepEqual([three.start,three.end,three.hand],[0,bar*3,'left']);
+  assert.deepEqual(three.notes,[...a.notes,...b.notes,...c.notes]);
+  assert.equal(addNeighbor(three,b),null);
+  assert.deepEqual(addNeighbor(three,d).parts,orig.left);
+  assert.deepEqual(chain(three.order.slice(0,-1)),two);
+  assert.equal(chain([b]),b);
+  const starts=three.order.map(b=>b.start);
+  assert.deepEqual(restoreChain(orig.left,0,bar*3,starts),three);
+  assert.equal(restoreChain(orig.left,0,bar*4,starts),null);
+  assert.equal(restoreChain(orig.right,0,bar*3,starts),null);
+  assert.deepEqual(tally(orig.left),before);
+  assert.equal(JSON.stringify(edits),snapshot);
+}
+{
+  let timer=null,count=0;
+  const hold=holdControl(()=>count++);
+  const e={clientX:1,clientY:1,pointerId:5,isPrimary:true,button:0};
+  const el={scrollLeft:0,scrollTop:0,isConnected:true};
+  const begin=()=>hold.begin(e,el,orig.left[1]);
+  const st=globalThis.setTimeout,ct=globalThis.clearTimeout;
+  try {
+    globalThis.setTimeout=(fn,delay)=>{assert.equal(delay,430);return timer=fn};
+    globalThis.clearTimeout=(id)=>{if(timer===id)timer=null};
+    begin();hold.move({...e,clientY:6});timer();assert.equal(count,1);
+    begin();hold.move({...e,clientY:10});assert.equal(timer,null);
+    begin();el.scrollTop=20;timer();assert.equal(count,1);
+    begin();hold.cancel();assert.equal(timer,null);
+    begin();hold.begin({...e,isPrimary:false},el,orig.left[1]);assert.equal(timer,null);
+    begin();el.isConnected=false;timer();assert.equal(count,1);
+  }finally{globalThis.setTimeout=st;globalThis.clearTimeout=ct}
+}
+console.log('Temporary joins, restore, undo and hold cancellation passed.');

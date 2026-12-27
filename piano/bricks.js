@@ -1,7 +1,8 @@
 import {readPreference,writePreference,notice} from './studio.js?v=20261227.1';
 import {clamp} from './score.js';
 import {hands,source,analyze,empty,validateEdits,at,nearest,lock} from './brick-data.js?v=20261227.3';
-import {rail,paintBoard,paintOverview,preview,paintDuet} from './brick-paint.js?v=20261227.3';
+import {rail,paintBoard,paintOverview,preview,paintDuet} from './brick-paint.js?v=20261227.4';
+import {addNeighbor,chain,restoreChain,holdControl,snapSound} from './brick-join.js?v=20261227.4';
 
 const $=id=>document.getElementById(id);
 const pressed=(el,v)=>el.setAttribute('aria-pressed',String(v));
@@ -9,12 +10,53 @@ const handName={left:'左手',right:'右手'};
 const level=[6,10,16,24,36,52,78,112];
 const clone=v=>JSON.parse(JSON.stringify(v));
 
-export function mountBricks({read,player,open,close,move,train,resize}){
+export function mountBricks({read,player,open,close,move,train,resize:resizePiano}){
   const panel=$('brickDialog'),pane=$('bkPane'),track=$('bkTrack'),canvas=$('bkScore');
   const map=$('bkOverview'),copies=$('bkCopies'),vis=$('brickVisibility');
   const indicator=document.createElement('i');
   indicator.className='bkWindow';map.after(indicator);
-  const rails=hands.map(h=>rail(h,b=>launch({block:b})));
+  function jumpTile(b){
+    editedHand=b.hand;
+    move(b.start,true);
+    rails.forEach(r=>r.follow());
+  }
+  const rails=hands.map(h=>rail(h,b=>{
+    const active=read().active;
+    launch(active?.join&&active.sourceHand===h&&active.start<=b.start&&b.end<=active.end?active:{block:b});
+  },jumpTile));
+  const soundButton=$('bkSound');
+  let audible=readPreference('brick-sound',true)!==false,fx=null,skipClick=false;
+  const sound=snapSound(()=>audible?Number($('volume').value)/100:0);
+  pressed(soundButton,audible);
+  soundButton.onclick=()=>{
+    audible=!audible;pressed(soundButton,audible);writePreference('brick-sound',audible);
+    if(audible)sound.arm();else sound.release();
+  };
+  const holding=holdControl((b,origin)=>{
+    if(!panel.open||action)return;
+    if(origin===copies)skipClick=true;
+    if(drag)drag.consumed=true;
+    extend(b,origin===copies);
+  });
+  function abortPress(){
+    holding.cancel();drag=null;draft=null;cancelAnimationFrame(auto);queue();
+  }
+  panel.addEventListener('pointerdown',e=>{
+    holding.cancel();skipClick=false;
+    if(!e.isPrimary){abortPress();return}
+    if(e.button===0&&e.target.closest('#bkPane,#bkCopies'))sound.arm();
+  },true);
+  panel.addEventListener('pointermove',holding.move,true);
+  panel.addEventListener('pointerup',sound.unlock,true);
+  panel.addEventListener('pointercancel',sound.discard,true);
+  for(const event of ['pointercancel','pointerup','lostpointercapture'])panel.addEventListener(event,holding.cancel,true);
+  for(const target of [copies,pane]){
+    target.addEventListener('contextmenu',e=>e.preventDefault());
+    target.addEventListener('scroll',holding.cancel,{passive:true});
+    target.addEventListener('wheel',()=>{holding.cancel();if(drag)drag.moved=true},{passive:true});
+  }
+  window.addEventListener('blur',()=>{if(panel.open)abortPress()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&panel.open)abortPress()});
   let clearance=0,edgeMask=0;
   function margin(width){
     clearance=Math.min(width*.19,Math.max(...rails.map(r=>r.inset())));
@@ -40,7 +82,7 @@ export function mountBricks({read,player,open,close,move,train,resize}){
   vis.value=readPreference('brick-size','normal');
   if(!vis.value)vis.value='normal';
   visibility();
-  vis.onchange=()=>{writePreference('brick-size',vis.value);visibility();resize()};
+  vis.onchange=()=>{writePreference('brick-size',vis.value);visibility();resizePiano()};
   function rebuild(){
     tracks=analyze(data,edits);
     hands.forEach((h,i)=>{
@@ -93,7 +135,9 @@ export function mountBricks({read,player,open,close,move,train,resize}){
     raf=0;
     if(!panel.open||!selected)return;
     const h=pane.clientHeight,whole=track.offsetHeight;
-    paintBoard(canvas,pane.clientWidth,h,pane.scrollTop,k,data,tracks,selected,tick,draft);
+    if(fx&&performance.now()-fx.at>=390)fx=null;
+    paintBoard(canvas,pane.clientWidth,h,pane.scrollTop,k,data,tracks,selected,tick,draft,fx);
+    if(fx)queue();
     const ratio=h/whole;
     const height=Math.max(7,h*ratio);
     indicator.style.height=height+'px';
@@ -107,7 +151,10 @@ export function mountBricks({read,player,open,close,move,train,resize}){
   }
   function resize(){
     if(!panel.open||!selected)return;
-    size();focusBlock();paintOverview(map,data,tracks,selected,tick);
+    const oldHeight=parseFloat(canvas.style.height)||0;
+    size();
+    if(!oldHeight||Math.abs(oldHeight-pane.clientHeight)>50)focusBlock();
+    paintOverview(map,data,tracks,selected,tick);
     paintDuet($('bkDuet'),data,selected);queue();
   }
   if(window.ResizeObserver)new ResizeObserver(resize).observe(pane);
@@ -141,41 +188,70 @@ export function mountBricks({read,player,open,close,move,train,resize}){
     $('bkJump').disabled=!!action;
   }
   function resetAction(){
-    cancelAnimationFrame(auto);auto=0;
+    holding.cancel();fx=null;cancelAnimationFrame(auto);auto=0;
     action='';drag=draft=tapAnchor=null;
     pressed($('bkBox'),false);$('bkBox').lastChild.textContent='框选一遍';
     pane.classList.remove('bkDrawing');queue();
   }
   function occurrenceList(b){
     copies.replaceChildren();
-    const total=b.count;
+    copies.classList.toggle('bkChain',!!b.parts);
+    copies.setAttribute('aria-label',b.parts?'临时拼接的相邻积木':'同一乐句的各次出现');
+    const family=b.parts?tracks[b.hand].slice(Math.max(0,b.index-1),b.parts.at(-1).index+2):b.family;
+    const focus=b.parts?b.order.at(-1):b;
+    const total=family.length;
+    const ordinal=b.parts?family.indexOf(focus)+1:b.ordinal;
     // A bounded window keeps thousands of ostinato occurrences cheap.
-    const offset=clamp(b.ordinal-18,0,Math.max(total-36,0));
+    const offset=clamp(ordinal-18,0,Math.max(total-36,0));
     const go=(delta,name)=>{
       const el=document.createElement('button');
       el.title=name;el.setAttribute('aria-label',name);el.textContent=delta<0?'‹':'›';
-      el.onclick=()=>choose(b.family[clamp(b.ordinal-1+delta,0,total-1)]);
+      el.onclick=()=>choose(family[clamp(ordinal-1+delta,0,total-1)]);
       copies.append(el);
     };
-    if(offset)go(-18,'前一组相同积木');
+    if(!b.parts&&offset)go(-18,'前一组相同积木');
     let highlight;
-    for(const other of b.family.slice(offset,offset+36)){
+    for(const other of family.slice(offset,offset+36)){
       const btn=document.createElement('button'),thumb=document.createElement('canvas');
-      const rel=other.shift;
+      const rel=b.parts?0:other.shift;
       const shift=rel?' · '+(rel>0?'升':'降')+Math.abs(rel)+' 个半音':'';
-      btn.title=range(other)+shift;btn.setAttribute('aria-label',btn.title);
-      pressed(btn,other===b);btn.append(thumb);preview(thumb,other);
-      if(other===b)highlight=btn;
+      btn.title=range(other)+shift;
+      btn.setAttribute('aria-label',(b.parts?'第 '+(other.index+1)+' 格':'第 '+other.ordinal+' 遍')+'，'+btn.title);
+      pressed(btn,b.parts?other.index>=b.index&&other.index<=b.parts.at(-1).index:other===b);
+      btn.append(thumb);preview(thumb,other);
+      if(other===focus)highlight=btn;
       if(rel){
         const marker=document.createElement('i');
         marker.className=rel>0?'rise':'fall';btn.append(marker);
       }
-      btn.onclick=()=>choose(other);
+      btn.onpointerdown=e=>{if(!action)holding.begin(e,copies,other)};
+      btn.onclick=e=>{if(!skipClick||e.detail===0)choose(other);skipClick=false};
       copies.append(btn);
     }
-    if(offset+36<total)go(18,'后一组相同积木');
+    if(!b.parts&&offset+36<total)go(18,'后一组相同积木');
     if(highlight)copies.scrollLeft=highlight.offsetLeft-(copies.clientWidth-highlight.offsetWidth)/2;
   }
+  function extend(b,recenter=false){
+    const next=addNeighbor(selected,b);
+    if(!next){
+      message(b?.hand!==selected.hand?'请在同一只手里长按相邻格。':'只能往已选段的前后接一格。轻点可换选。');
+      return;
+    }
+    const above=b.start===selected.end;
+    choose(next,false);
+    if(recenter)scrollTo((b.start+b.end)/2);
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&document.body.dataset.reducedMotion!=='true'){
+      fx={block:b,above,at:performance.now()};
+      const chosen=copies.querySelectorAll('button[aria-pressed=true]');
+      chosen[above?chosen.length-1:0]?.animate?.(
+        [{transform:'scale(.88)'},{transform:'scale(1.05)',offset:.42},{transform:'scale(.975)',offset:.7},{transform:'scale(1)'}],
+        {duration:320,easing:'ease-out'});
+    }
+    sound.play();
+    queue();
+  }
+  $('bkBackOne').onclick=()=>{if(selected?.parts)choose(chain(selected.order.slice(0,-1)),false)};
+  $('bkSeparate').onclick=()=>{if(selected?.parts)choose(selected.order[0])};
   function choose(b,recenter=true,hint='',point=null){
     if(!b)return;
     resetAction();
@@ -185,30 +261,34 @@ export function mountBricks({read,player,open,close,move,train,resize}){
     const label=unknown?(marked?'右手及未分手':'未分手'):handName[b.hand];
     $('bkHand').textContent=label;$('bkHand').dataset.hand=b.hand;
     $('bkRange').textContent=range(b);
-    $('bkChange').textContent=!b.notes.length?'休止':(b.count>1?b.ordinal+' / '+b.count:'')+
+    $('bkNormalEdit').hidden=!!b.parts;$('bkJoinEdit').hidden=!b.parts;
+    $('bkPlay').textContent=b.parts?'练这段':'练这块';
+    $('bkChange').textContent=b.parts?b.parts.length+' 格':!b.notes.length?'休止':(b.count>1?b.ordinal+' / '+b.count:'')+
       (b.shift?' · '+(b.shift>0?'+':'−')+Math.abs(b.shift)+' 半音':'');
     hands.forEach(h=>pressed(keys[h],h===b.hand));
-    $('bkSplit').disabled=b.origins.length<2;
+    $('bkSplit').disabled=!!b.parts||b.origins.length<2;
     $('bkUndo').disabled=!undo.length;
     $('bkReset').disabled=!hands.some(h=>edits[h].boxes.length||edits[h].cuts.length);
     updateMode();occurrenceList(b);
-    message(hint||(unknown?'紫色音未标手别，合练时保留。':!b.notes.length?'这里是休止段。点有音条的积木开始练习。':
-      b.count>1?'上方是同一句的各次出现。点缩略谱换一遍，三角标出升降调。':'从下往上读谱。点一块练习，或框选一遍找重复。'));
+    message(hint||(b.parts?'已接上 '+b.parts.length+' 格。继续长按相邻格，或轻点单格换选。':unknown?'紫色音未标手别，合练时保留。':!b.notes.length?'这里是休止段。点有音条的积木开始练习。':
+      b.count>1?'轻点换格，长按相邻格临时拼接。小三角标出升降调。':'轻点换格，长按相邻格临时拼接。框选一遍可保存划分。'));
     paintOverview(map,data,tracks,b,tick);paintDuet($('bkDuet'),data,b);
     if(recenter)focusBlock();
     queue();
   }
-  function launch({block,part,start,end}={}){
+  function launch({block,part,start,end,sourceHand,join}={}){
     if(!data)return;
     if(['starting','playing'].includes(player.getState().status))player.pause('lesson');
     tick=player.getState().tick;
     if(part)duet=part==='both';
-    let side=hands.includes(part)?part:editedHand;
-    if(start!==undefined&&part==='both'){
+    if(audible)sound.preload();
+    if(navigator.userActivation?.isActive)sound.arm();
+    let side=sourceHand||(hands.includes(part)?part:editedHand);
+    if(start!==undefined&&part==='both'&&!sourceHand){
       const exact=hands.filter(h=>get(h,start).start===start&&get(h,start).end===end);
       if(!exact.includes(side)&&exact.length)side=exact[0];
     }
-    let b=block||get(side,start??tick);
+    let b=restoreChain(tracks[side],start,end,join)||block||get(side,start??tick);
     if(!block&&!b.notes.length){
       const other=get(side==='left'?'right':'left',start??tick);
       if(other.notes.length)b=other;
@@ -222,7 +302,7 @@ export function mountBricks({read,player,open,close,move,train,resize}){
     size();choose(b);
     pane.focus({preventScroll:true});
   }
-  $('brickOpen').onclick=()=>launch();
+  $('brickOpen').onclick=()=>launch(read().active??{});
   $('bkHere').onclick=()=>choose(get(editedHand,tick));
   for(const h of hands)keys[h].onclick=()=>choose(get(h,selected.start));
   $('bkSolo').onclick=()=>{duet=false;updateMode()};
@@ -235,14 +315,22 @@ export function mountBricks({read,player,open,close,move,train,resize}){
     const {start,end,hand}=selected;
     const part=duet||$('bkSolo').disabled?'both':hand;
     const repeat=+$('bkRounds').value;
-    close();rails.forEach(r=>r.follow());train({start,end,part,repeat});
+    const join=selected.order?.map(b=>b.start);
+    close();rails.forEach(r=>r.follow());train({start,end,part,repeat,sourceHand:hand,join});
   };
-  panel.addEventListener('close',resetAction);
+  panel.addEventListener('close',()=>{
+    if(panel.open)return;
+    resetAction();sound.release();selected=null;
+  });
   pane.onkeydown=e=>{
     if(e.key==='Escape'&&action){e.preventDefault();choose(selected,false);return}
     const n=({ArrowUp:1,ArrowDown:-1})[e.key];
     if(n){
-      const list=tracks[editedHand];choose(list[clamp(selected.index+n,0,list.length-1)]);
+      const list=tracks[editedHand];
+      const edge=n>0&&selected.parts?selected.parts.at(-1):selected;
+      const target=list[edge.index+n];
+      if(e.shiftKey&&!action){if(target&&!e.repeat){sound.arm();extend(target,true)}}
+      else if(target)choose(target);
     }else if(e.key==='ArrowLeft'||e.key==='ArrowRight')keys[e.key==='ArrowLeft'?'left':'right'].click();
     else if(e.key==='Enter')$('bkJump').click();
     else return;
@@ -309,14 +397,18 @@ export function mountBricks({read,player,open,close,move,train,resize}){
     if(!e.isPrimary||e.button!==0)return;
     const hand=sideFrom(e.clientX);
     const anchor=tapAnchor?.hand===hand?tapAnchor.t:snap(hand,e.clientY);
-    drag={id:e.pointerId,hand,anchor,y:e.clientY,from:e.clientY,scroll:pane.scrollTop,moved:false};
+    const t=tickFrom(e.clientY);
+    if(!action&&(track.offsetHeight-pane.scrollTop-e.clientY+pane.getBoundingClientRect().top)>data.end*k+1)return;
+    const block=get(hand,t);
+    drag={id:e.pointerId,hand,anchor,block,x:e.clientX,y:e.clientY,from:e.clientY,scroll:pane.scrollTop,moved:false};
+    if(!action)holding.begin(e,pane,block);
     pane.setPointerCapture(e.pointerId);
     if(action)selection();
   };
   pane.onpointermove=e=>{
     if(!drag||drag.id!==e.pointerId)return;
     drag.y=e.clientY;
-    if(!drag.moved&&Math.abs(drag.y-drag.from)>4){drag.moved=true;if(action)nearEdge()}
+    if(!drag.moved&&Math.hypot(e.clientX-drag.x,drag.y-drag.from)>6){drag.moved=true;if(action)nearEdge()}
     if(action)selection();
     else if(drag.moved&&e.pointerType!=='touch')pane.scrollTop=drag.scroll-(drag.y-drag.from);
   };
@@ -326,12 +418,12 @@ export function mountBricks({read,player,open,close,move,train,resize}){
   };
   pane.onpointerup=e=>{
     if(drag?.id!==e.pointerId)return;
-    const {hand,anchor,moved,scroll}=drag;
+    const {hand,anchor,moved,scroll,block,x,from,consumed}=drag;
     drag.y=e.clientY;selection();cancelAnimationFrame(auto);drag=null;
     if(!action){
-      if(!moved&&Math.abs(pane.scrollTop-scroll)<5){
+      if(!consumed&&!moved&&Math.hypot(e.clientX-x,e.clientY-from)<=6&&Math.abs(pane.scrollTop-scroll)<3){
         const t=tickFrom(e.clientY);
-        choose(get(hand,t),false,'',t);
+        if(sideFrom(e.clientX)===hand&&get(hand,t)===block)choose(block,false,'',t);
       }
       return;
     }

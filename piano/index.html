@@ -15,8 +15,8 @@
 <link rel="stylesheet" href="./salon.css?v=20261227.1">
 <link rel="stylesheet" href="./atelier.css?v=20261227.1">
 <link rel="stylesheet" href="./rehearsal.css?v=20261227.2">
-<link rel="stylesheet" href="./bricks.css?v=20261227.3">
-<script type="module" src="./practice.js?v=20261227.3"></script>
+<link rel="stylesheet" href="./bricks.css?v=20261227.4">
+<script type="module" src="./practice.js?v=20261227.4"></script>
 </head>
 <body>
 <aside id="startupNotice" class="startup-notice" role="status">
@@ -189,6 +189,13 @@
         </div>
       </section>
       <section class="layout-picks" aria-label="显示偏好">
+        <div class="pick-row" id="onsetChoices"><span id="onsetTitle">起音对齐线</span>
+          <div class="switch-row" role="group" aria-labelledby="onsetTitle" aria-describedby="onsetHint">
+            <button type="button" data-guide="left" aria-label="左手起音对齐线" aria-pressed="false">左手</button>
+            <button type="button" data-guide="right" aria-label="右手起音对齐线" aria-pressed="false">右手</button>
+          </div>
+        </div>
+        <p class="hint-line" id="onsetHint">沿音条下沿看横线，找另一只手该在哪个音落下。可单独或同时开启。</p>
         <div class="pick-row"><span id="thicknessLabel">琴键厚度</span>
           <div class="switch-row" role="group" aria-labelledby="thicknessLabel"><button id="normalKeys" aria-pressed="true">标准</button><button id="slimKeys" aria-pressed="false">极简</button></div>
         </div>
@@ -1214,6 +1221,7 @@
   <div class="dialog-head">
     <h2 id="brickTitle">积木教程</h2>
     <div class="bkZoom">
+      <button id="bkSound" aria-label="拼接提示音" aria-pressed="true" title="拼接提示音"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="bkAudible" d="M15.5 8a6 6 0 0 1 0 8m3-11a10.1 10.1 0 0 1 0 14"/><path class="bkSilent" d="M16 9l5 6m0-6-5 6"/></svg></button>
       <button id="bkHere" title="回到播放位置">当前</button>
       <button id="bkLess" aria-label="缩小积木谱">−</button>
       <button id="bkMore" aria-label="放大积木谱">＋</button>
@@ -1222,7 +1230,7 @@
   </div>
   <section class="bkMap" aria-label="左右手积木">
     <div class="bkLabels"><button id="bkLeft">左手</button><button id="bkRight">右手</button></div>
-    <div id="bkPane" tabindex="0" role="group" aria-label="积木谱，从下往上读。上下方向键换段，左右方向键换手">
+    <div id="bkPane" tabindex="0" role="group" aria-label="积木谱，从下往上读。轻点换段，长按相邻积木临时拼接。上下键换段，按住 Shift 加上下键拼接，左右键换手">
       <div id="bkTrack"><canvas id="bkScore" aria-hidden="true"></canvas></div>
     </div>
     <canvas id="bkOverview" aria-label="全曲缩略谱，滑动浏览全曲" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-orientation="vertical"></canvas>
@@ -1233,11 +1241,15 @@
       <span id="bkChange"></span>
     </div>
     <div id="bkCopies" class="bkCopies" aria-label="同一乐句的各次出现"></div>
-    <div class="bkEdit">
+    <div class="bkEdit" id="bkNormalEdit">
       <button id="bkBox" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg>框选一遍</button>
       <button id="bkSplit">拆开</button>
       <button id="bkUndo" disabled>撤销</button>
       <button id="bkReset">重置</button>
+    </div>
+    <div class="bkEdit" id="bkJoinEdit" hidden>
+      <span><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 15l6-6M7 10l-2 2a5 5 0 0 0 7 7l2-2m-4-10 2-2a5 5 0 0 1 7 7l-2 2"/></svg>临时拼接</span>
+      <button id="bkBackOne">退一格</button><button id="bkSeparate">取消拼接</button>
     </div>
     <p id="bkTip" role="status"></p>
     <div class="bkDuet"><span>合手预览</span><canvas id="bkDuet" aria-label="当前积木范围内，两只手的音符对齐预览"></canvas></div>

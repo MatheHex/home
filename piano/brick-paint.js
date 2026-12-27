@@ -66,23 +66,43 @@ export function preview(canvas,b,width=52,height=width){
 }
 const hereIcon='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg>';
 const expandIcon='<svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>';
-export function rail(hand,choose){
+export function rail(hand,expand,jump){
   const name=hand==='left'?'左手':'右手';
   const root=document.createElement('aside');
   root.className='bkRail '+hand;
   root.setAttribute('aria-label',name+'积木缩略谱');
-  root.innerHTML='<button class="bkExpand" aria-haspopup="dialog" aria-controls="brickDialog"></button><div class="bkScroll" tabindex="0" role="group"><div><canvas aria-hidden="true"></canvas></div></div>';
-  const btn=root.firstChild,view=root.lastChild,track=view.firstChild,canvas=track.firstChild;
-  let title=name+'积木教程';
-  view.setAttribute('aria-label',title+'，滚动浏览，回车放大');
+  root.innerHTML='<button type="button" class="bkExpand" aria-haspopup="dialog" aria-controls="brickDialog">'+expandIcon+'</button><div class="bkScroll" tabindex="0" role="group"><div><canvas aria-hidden="true"></canvas></div></div><button type="button" class="bkReturn" hidden title="回到当前积木" aria-label="回到当前积木">'+hereIcon+'</button>';
+  const btn=root.firstChild,view=btn.nextElementSibling,track=view.firstChild,canvas=track.firstChild,back=root.lastChild;
+  const toggle=document.createElement('button');
+  toggle.type='button';toggle.dataset.guide=hand;
+  toggle.title=name+'起音对齐线';
+  toggle.setAttribute('aria-label',toggle.title);
+  toggle.setAttribute('aria-pressed','false');
+  toggle.innerHTML='<svg aria-hidden="true" viewBox="0 0 26 19"><rect x="5" y="2" width="5" height="10" rx="1.6"/><path d="M1 14.5h12m3 0h3m3 0h3"/></svg>';
+  root.append(toggle);
   document.getElementById('stageWrap').append(root);
   let list=[],current=-1,tick=0,step=0,w=0,h=0,lock=false,aim=0,frame=0,drag;
   function manual(value){
-    if(lock===value&&btn.innerHTML)return;
+    if(lock===value)return;
     lock=value;
-    btn.innerHTML=lock?hereIcon:expandIcon;
-    btn.title=lock?'回到当前积木':title+' · 放大';
-    btn.setAttribute('aria-label',btn.title);
+    back.hidden=!lock||h<92;
+    // Leave enough room to scroll the first tile clear of the return button.
+    track.style.height=Math.max(h,list.length*step+(back.hidden?0:32))+'px';
+  }
+  function focusBlock(){
+    if(!lock)return list[current];
+    const mid=view.scrollTop+(h-(back.hidden?0:32))/2;
+    const row=clamp(Math.floor(mid/step),0,list.length-1);
+    return list[list.length-1-row];
+  }
+  function hit(event){
+    const r=view.getBoundingClientRect();
+    const x=event.clientX-r.left,y=event.clientY-r.top;
+    if(x<2.9||x>w-2.9||y<0||y>=h-(back.hidden?0:32)||!step)return;
+    const offset=view.scrollTop+y,row=Math.floor(offset/step);
+    const gap=Math.min(step*.06,1.8),local=offset-row*step;
+    if(local<gap||local>step-gap)return;
+    return list[list.length-1-row];
   }
   function center(index){
     return clamp((list.length-index-.5)*step-h*.64,0,Math.max(0,list.length*step-h));
@@ -108,7 +128,7 @@ export function rail(hand,choose){
   }
   function layout(){
     w=view.clientWidth;h=view.clientHeight;
-    step=Math.max(28,Math.min(w,Math.floor(h/3)));
+    step=Math.max(28,Math.min(w,Math.floor(h/Math.max(1,Math.min(3,list.length)))));
     track.style.height=Math.max(h,list.length*step)+'px';
     canvas.style.height=h+'px';canvas.style.width=w+'px';
     follow();
@@ -118,50 +138,61 @@ export function rail(hand,choose){
     const index=at(list,t),b=list[index],moved=index!==current;
     if(!force&&!moved&&Math.abs(t-tick)*step/(b.end-b.start)<.5)return;
     tick=t;current=index;
-    if(!lock&&(moved||force))follow();
+    if(!lock&&!drag&&(moved||force))follow();
     else draw();
   }
   function bind(items,t){
     list=items;current=list.length?at(list,t):-1;tick=t;
     root.hidden=!list.some(b=>b.notes.length);
     const unknown=hand==='right'&&list.some(b=>b.notes.some(n=>n.unknown));
-    title=unknown?(list.some(b=>b.notes.some(n=>!n.unknown))?'右手及未分手积木教程':'未分手积木教程'):name+'积木教程';
+    drag=null;
+    const title=unknown?(list.some(b=>b.notes.some(n=>!n.unknown))?'右手及未分手积木教程':'未分手积木教程'):name+'积木教程';
     root.setAttribute('aria-label',title+'缩略谱');
-    view.setAttribute('aria-label',title+'，滚动浏览，回车放大');
-    btn.innerHTML='';
+    view.setAttribute('aria-label',title+'，滚动浏览，点格子或按回车跳转');
+    btn.title=title+' · 展开';
+    btn.setAttribute('aria-label',btn.title);
     root.style.setProperty('--bk-length',list.length);
 
     layout();
   }
-  btn.onclick=()=>{if(lock)follow();else if(list[current])choose(list[current])};
-  view.onscroll=()=>{if(Math.abs(view.scrollTop-aim)>1.5)manual(true);draw()};
-  view.onkeydown=e=>{
-    if(e.key==='Enter'||e.key===' '){
-      e.preventDefault();e.stopPropagation();
-      const j=lock?clamp(Math.floor((view.scrollTop+h/2)/step),0,list.length-1):list.length-current-1;
-      choose(list[list.length-1-j]);
-    }else if(e.key==='Escape')follow();
-    else e.stopPropagation();
+  btn.onclick=()=>{const b=focusBlock();if(b)expand(b)};
+  back.onclick=()=>{follow();view.focus({preventScroll:true})};
+  view.onscroll=()=>{
+    if(drag&&Math.abs(view.scrollTop-drag.top)>1)drag.moved=true;
+    if(Math.abs(view.scrollTop-aim)>1.5)manual(true);
+    draw();
   };
+  view.addEventListener('wheel',()=>{if(drag)drag.moved=true},{passive:true});
+  view.onkeydown=e=>{
+    e.stopPropagation();
+    if(e.key==='Enter'||e.key===' '){
+      e.preventDefault();
+      const b=focusBlock();if(b&&!e.repeat)jump(b);
+    }else if(e.key==='Escape')follow();
+  };
+  // A second contact anywhere turns the gesture into a non-tap, including
+  // when the extra contact lands on the other reel or on the main roll.
+  document.addEventListener('pointerdown',e=>{
+    if(drag&&drag.id!==e.pointerId)drag=null;
+  },true);
   view.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return;
-    drag={y:e.clientY,top:view.scrollTop,id:e.pointerId,moved:false};
+    drag={x:e.clientX,y:e.clientY,top:view.scrollTop,id:e.pointerId,moved:false,block:hit(e)};
     view.setPointerCapture(e.pointerId);
   };
   view.onpointermove=e=>{
     if(drag?.id!==e.pointerId)return;
-    if(Math.abs(e.clientY-drag.y)>5)drag.moved=true;
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5)drag.moved=true;
     if(drag.moved&&e.pointerType!=='touch')view.scrollTop=drag.top-(e.clientY-drag.y);
   };
-  view.onpointercancel=view.onlostpointercapture=()=>{drag=null};
+  view.onpointercancel=view.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null};
   view.onpointerup=e=>{
     if(drag?.id!==e.pointerId)return;
-    const tap=!drag.moved&&Math.abs(view.scrollTop-drag.top)<4;
+    const b=drag.block;
+    const tap=b&&!drag.moved&&Math.abs(view.scrollTop-drag.top)<=1&&
+      Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<=5&&hit(e)===b;
     drag=null;
-    if(tap){
-      const j=Math.floor((view.scrollTop+e.clientY-view.getBoundingClientRect().top)/step);
-      choose(list[list.length-1-j]||list[current]);
-    }
+    if(tap)jump(b);
   };
   if(window.ResizeObserver)new ResizeObserver(layout).observe(view);
   else window.addEventListener('resize',layout);
@@ -171,7 +202,12 @@ export function rail(hand,choose){
   };
 }
 
-export function paintBoard(canvas,w,h,offset,k,data,tracks,selected,tick,draft){
+function isSelected(b,selected){
+  return b===selected||!!selected.parts&&b.hand===selected.hand&&
+    b.start>=selected.start&&b.end<=selected.end;
+}
+
+export function paintBoard(canvas,w,h,offset,k,data,tracks,selected,tick,draft,fx){
   const ctx=canvas2d(canvas,w,h),base=Math.max(data.end*k,h)-offset;
   const y=t=>base-t*k;
   const min=(base-h)/k,max=base/k;
@@ -180,8 +216,29 @@ export function paintBoard(canvas,w,h,offset,k,data,tracks,selected,tick,draft){
     const list=tracks[side],x=side==='left'?0:col;
     for(let i=at(list,min);i<list.length&&list[i].start<max;i++){
       const b=list[i];
-      tile(ctx,b,x+5,y(b.end),col-10,(b.end-b.start)*k,
-        b===selected?'active':b.group===selected.group?'linked':'normal');
+      const lit=isSelected(b,selected),top=y(b.end),height=(b.end-b.start)*k;
+      const joining=b===fx?.block;
+      if(joining){
+        // Spring towards the adjoining edge, then settle at the true onset.
+        const t=clamp((performance.now()-fx.at)/390,0,1);
+        const pulse=Math.sin(3.6*Math.PI*t)*Math.pow(1-t,2.5);
+        const seam=fx.above?top+height:top;
+        ctx.save();
+        ctx.translate(x+col/2,seam+(fx.above?1:-1)*pulse*Math.min(height*.12,7));
+        ctx.scale(1+.038*pulse,1-pulse*Math.min(.11,10/height));
+        ctx.translate(-x-col/2,-seam);
+        ctx.shadowColor='#ffdf99';ctx.shadowBlur=12*(1-t);
+      }
+      tile(ctx,b,x+5,top,col-10,height,
+        lit?'active':b.group===selected.group?'linked':'normal');
+      if(joining)ctx.restore();
+      if(lit&&selected.parts&&b.start>selected.start){
+        const seam=top+height;
+        ctx.fillStyle='#ffdf99';
+        for(const u of [x+15,x+col-15]){
+          rect(ctx,u-2.5,seam-6,5,12,2.5);ctx.fill();
+        }
+      }
     }
   }
   ctx.fillStyle='#fff2cb91';
@@ -210,8 +267,9 @@ export function paintOverview(canvas,data,tracks,selected,tick){
     const x=hand==='left'?0:w/2;
     for(const b of tracks[hand]){
       const y=h-b.end*k;
-      if(b.group===selected.group){
-        ctx.fillStyle=b===selected?'#f3ca8466':'#d9cb903a';
+      const lit=isSelected(b,selected);
+      if(lit||b.group===selected.group){
+        ctx.fillStyle=lit?'#f3ca8466':'#d9cb903a';
         ctx.fillRect(x,y,w/2,Math.max(1,(b.end-b.start)*k));
       }
       ctx.fillStyle=ink[hand]+'b0';

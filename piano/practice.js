@@ -1,4 +1,4 @@
-import {mountRehearsal,frameKeys} from './rehearsal.js?v=20261227.3';
+import {mountRehearsal,frameKeys} from './rehearsal.js?v=20261227.4';
 import {setupBackup} from './practice-backup.js?v=20261227.3';
 import {createSongPicker} from './song-picker.js?v=20261227.1';
 import {createLayout,dockButtons,notice} from './studio.js?v=20261227.1';
@@ -16,7 +16,8 @@ import {createStudyMap,mountTempo} from './study-map.js?v=20261227.1';
 import {createConsole} from './console.js?v=20261227.1';
 import {mountSalon} from './salon.js?v=20261227.1';
 import {mountAtelier} from './atelier.js?v=20261227.1';
-import {mountBricks} from './bricks.js?v=20261227.3';
+import {mountBricks} from './bricks.js?v=20261227.4';
+import {createOnsetGuides} from './onset-guides.js?v=20261227.4';
 mountAtelier();
 
 const $=id=>document.getElementById(id);
@@ -35,7 +36,9 @@ let visibleNoteNodes=[],playbackControlsKey='',audioTransitionKey='';
 let timelineAxis={tickToPosition:value=>value,positionToTick:value=>value};
 let sourceIndex,displayIndex,measureIndex,pedalIndex,beatIndex,regionIndex,measureById=new Map(),measureOrder=new Map(),sourceMeasureById=new Map(),sourceNoteById=new Map(),sourceNoteOrder=new Map(),displayById=new Map();
 const layerCaches={grid:new Map(),ruler:new Map(),pedalTrack:new Map()},layerNodes={grid:[],ruler:[],pedalTrack:[]};
-const rollMotion=createRollMotion(['notes','grid','ruler','pedalTrack'].map($),document.timeline);
+const guideState={left:false,right:false};
+const guides=createOnsetGuides($('notes'));
+const rollMotion=createRollMotion([...['notes','grid','ruler','pedalTrack'].map($),guides.layer],document.timeline);
 let paintedOrigin=0,paintedHeight,paintedScale,lastPlaybackFrame,lastControlPaint=-Infinity;
 let forceNextPaint=false,paintEpoch,paintedSlot=-1;
 const renderMetrics={frames:0,totalMs:0,maxMs:0,createdNodes:0,lastMs:0,frameGaps:0,maxFrameGapMs:0};
@@ -441,12 +444,27 @@ lesson=mountRehearsal({
   setParts:part=>practiceTools.setParts(part),editBlock:range=>bricks.open(range)
 });
 bricks=mountBricks({
-  read:()=>({score,hash:fingerprint,tick}), player,resize:()=>resizeLayout(),
+  read:()=>({score,hash:fingerprint,tick,active:lesson.blockRange}), player,resize:()=>resizeLayout(),
   open:()=>openDialog('brickDialog'), close:()=>closeDialog('brickDialog'),
-  move:t=>{lesson.exit();setTick(t);saveProgress()},
+  move:(t,keepPlaying=false)=>{
+    const resume=keepPlaying&&player.getState().status==='playing';
+    lesson.exit();setTick(t);saveProgress();
+    if(resume)player.play();
+    else if(keepPlaying&&checkpointControl?.getState().enabled)notice('已定位。白线起点仍开启，下次播放会回到白线。');
+  },
   train:range=>lesson.startBlock(range)
 });
 closeOnBackdrop('brickDialog');
+// One transient switch per hand, accessible even with the mini rolls hidden.
+for(const button of document.querySelectorAll('button[data-guide]')){
+  button.onclick=()=>{
+    const hand=button.dataset.guide;
+    const value=guideState[hand]=!guideState[hand];
+    for(const other of document.querySelectorAll('button[data-guide="'+hand+'"]'))
+      other.setAttribute('aria-pressed',String(value));
+    if(score)scheduleRender(true);
+  };
+}
 function fitLesson(pitches){
   const view=$('stageScroller');
   if(!pitches){
@@ -717,7 +735,10 @@ paintedOrigin=origin;paintedHeight=height;paintedScale=yScale;
 rollMotion.paint((position-origin)*yScale/TPQ,(endPosition-origin)*yScale/TPQ,motionWindow,origin);
 const visibleMin=Math.max(0,timelineAxis.positionToTick(position-(fullHeight-height+4)*TPQ/yScale));
 const y=u=>tickY(timelineAxis.tickToPosition(u),origin,yScale,height);const active=sourceIndex.at(tick);const activeIds=new Set(active.map(n=>n.id));const visibleMax=timelineAxis.positionToTick(endPosition+height*TPQ/yScale);let edgeMask=0;const margin=bricks?.clearance||0;
-const noteEls=[],changedMaterials=[],removedMaterials=[];for(const n of displayIndex.query(visibleMin,visibleMax)){const k=keys.get(n.pitch);if(!k)continue;const lane=lanes.get(n.id);const bounds=noteHorizontalBounds(k,geometry.whiteWidth,lane);const laneWidth=bounds.width;const top=y(n.startTick+n.durationTick),noteHeight=(timelineAxis.tickToPosition(n.startTick+n.durationTick)-timelineAxis.tickToPosition(n.startTick))*yScale/TPQ;const cached=visibleNoteCache.get(n.id),node=cached?.node||el('div');
+guides.begin(guideState.left,guideState.right,visibleMin);
+const noteEls=[],changedMaterials=[],removedMaterials=[];for(const n of displayIndex.query(visibleMin,visibleMax)){const k=keys.get(n.pitch);if(!k)continue;const lane=lanes.get(n.id);const bounds=noteHorizontalBounds(k,geometry.whiteWidth,lane);
+if(guideState.left||guideState.right)guides.add(n,bounds);
+const laneWidth=bounds.width;const top=y(n.startTick+n.durationTick),noteHeight=(timelineAxis.tickToPosition(n.startTick+n.durationTick)-timelineAxis.tickToPosition(n.startTick))*yScale/TPQ;const cached=visibleNoteCache.get(n.id),node=cached?.node||el('div');
 if(margin&&n.startTick+n.durationTick>tick){
   const x=bounds.left-left;
   if(x<margin&&x+bounds.width>0)edgeMask|=1;
@@ -736,6 +757,7 @@ visibleNoteCache.set(n.id,{node,layoutKey});
 }
 if(!cached||geometryChanged)setStyle(node,'top',`${top}px`);
 setClass(node,'active',activeIds.has(n.id));setClass(node,'past',n.startTick+n.durationTick<=tick);noteEls.push(node);}
+guides.paint(y);
 bricks?.edges(edgeMask);
 reconcileRollChildren($('notes'),visibleNoteNodes,noteEls);visibleNoteNodes=noteEls;
 const visibleIds=new Set(noteEls.map(node=>node.dataset.id));

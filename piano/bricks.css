@@ -20,9 +20,36 @@ body.focus-mode #stageWrap .ruler-viewport{left:0!important}
   display:grid;place-items:center;height:clamp(27px,calc(var(--strike-y)*.1),37px);flex:none;
   width:100%;background:none;padding:0;color:inherit;outline-offset:-2px;
 }
-.bkExpand svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bkRail :is(.bkExpand,.bkReturn) svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.bkRail .bkReturn{position:absolute;bottom:calc(1px + var(--cue-h,0px));left:1px;right:1px;display:grid;place-items:center;height:30px;background:#0a2032f0;padding:0;color:inherit;outline-offset:-2px;border-radius:6px;box-shadow:0 -1px #91acbe45}
+.bkRail{container-type:size}
+.bkRail [data-guide]{display:none}
+@container (min-height:100px){
+ .bkRail [data-guide],.bkRail .bkReturn{--cue-h:34px}
+ .bkRail [data-guide]{display:grid;place-items:center;flex:none;height:var(--cue-h);padding:0;outline-offset:-2px;border:0;border-radius:6px;background:none;color:inherit}
+ .bkRail [data-guide] svg{width:23px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round}
+ .bkRail [data-guide=right] svg{transform:scaleX(-1)}
+ .bkRail [data-guide][aria-pressed=true]{background:#79dbcc;color:#0c2430}
+ .bkRail [data-guide=right][aria-pressed=true]{background:#ffca8d}
+ .bkRail [data-guide][aria-pressed=true] rect{fill:currentColor}
+}
+body #zoomDialog #onsetChoices [data-guide][aria-pressed=true]{background:#79dbcc;color:#0c2430}
+body #zoomDialog #onsetChoices [data-guide=right][aria-pressed=true]{background:#ffca8d}
+#layoutSettings #onsetHint{margin:0 0 5px;line-height:1.45}
+.bkRail .bkReturn[hidden],#brickDialog .bkEdit[hidden]{display:none}
 .bkScroll,#bkPane{min-height:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;touch-action:pan-y;overscroll-behavior:contain;cursor:grab;outline-offset:-2px}
 .bkScroll{flex:1}
+#bkPane,#bkScore,#bkCopies,#bkCopies button,#bkCopies canvas,.bkScroll{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+body #brickDialog #bkSound[aria-pressed=true]{color:var(--mm-gold)}
+#bkSound[aria-pressed=true] .bkSilent,#bkSound[aria-pressed=false] .bkAudible{display:none}
+#brickDialog #bkJoinEdit span{display:flex;align-items:center;gap:6px;color:var(--mm-gold);font-size:14px}
+#brickDialog #bkJoinEdit button{padding:3px 6px}
+#brickDialog #bkCopies.bkChain button[aria-pressed=true]{background-color:#dfb46a1a}
+#brickDialog #bkCopies.bkChain button[aria-pressed=false]{opacity:.63}
+#brickDialog #bkCopies.bkChain button[aria-pressed=true]+button[aria-pressed=true]{box-shadow:inset 0 0 0 1px #f6cf9244,-4px 0 0 -1px #112434,-8px 0 0 -1px #112434}
+#brickDialog #bkCopies.bkChain button[aria-pressed=true]+button[aria-pressed=true]::after{content:"";position:absolute;left:-11px;top:45%;background:#f3d599;border:1px solid #0b1e2e;border-radius:8px;height:5px;width:12px}
+#brickDialog #bkCopies.bkChain button[aria-pressed=true]{overflow:visible}
+#brickDialog #bkCopies.bkChain button{touch-action:pan-x}
 .bkScroll canvas,#bkScore{display:block;position:sticky;top:0}
 .bkScroll:active,#bkPane:active{cursor:grabbing}
 .bkScroll::-webkit-scrollbar,#bkPane::-webkit-scrollbar{display:none}
@@ -51,7 +78,7 @@ body #brickDialog .dialog-head{grid-column:1/-1;padding:8px 12px 8px var(--s);ga
   border-radius:6px;box-shadow:none;white-space:nowrap;letter-spacing:0;
   display:flex;align-items:center;justify-content:center;gap:4px;touch-action:manipulation;
 }
-#brickDialog .bkZoom button:not(:first-child){width:40px;font-size:21px}
+#brickDialog .bkZoom button:not(#bkHere){width:40px;font-size:21px}
 #brickDialog :is(.bkEdit,.bkMode,.bkLabels) button[aria-pressed=true]{background:#e7c48514;border-color:#dcc1986e;color:var(--mm-gold)}
 #brickDialog .bkMap{
   position:relative;display:grid;grid-template-columns:1fr var(--map);grid-template-rows:42px minmax(0,1fr);
@@ -134,7 +161,7 @@ body #brickDialog .dialog-head{grid-column:1/-1;padding:8px 12px 8px var(--s);ga
  #brickDialog .bkPlay button{font-size:13px}
 }
 
-#stageWrap .bkRail{max-height:calc(var(--bk-width)*var(--bk-length) + 40px);transition:opacity .14s}
+#stageWrap .bkRail{max-height:calc(var(--bk-width)*var(--bk-length) + 78px);transition:opacity .14s}
 #stageWrap .bkRail.bkEdge:not(:hover,:focus-within){opacity:.23}
 body #brickDialog .bkDuet{display:none}
 @media(min-width:721px) and (min-height:600px){
@@ -143,3 +170,10 @@ body #brickDialog .bkDuet{display:none}
 }
 @media(max-width:620px){#stageWrap .bkRail{height:min(325px,calc(var(--strike-y)*.81))}}
 
+@media(max-width:370px){
+ body #brickDialog .dialog-head{gap:3px;padding-inline:9px 4px}
+ body #brickDialog .dialog-head h2#brickTitle{white-space:nowrap;font-size:17px;letter-spacing:.04em}
+ body #brickDialog #bkHere{padding-inline:5px}
+ body #brickDialog .bkZoom{gap:0}
+ body #brickDialog .bkZoom button:not(#bkHere){width:34px;padding:4px}
+}
