@@ -113,6 +113,8 @@ summary {font-size:14px;line-height:2.4;width:fit-content;font-weight:550}
 .strip span {font-size:clamp(13px,4.1cqw,16px);line-height:1.55;color:#343632}
 .strip:hover img {transform:scale(1.055)}
 .strip:hover strong {text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.yingyu {--tint:#f6e5cc}
+.strip.yingyu img {object-fit:cover;object-position:65% center}
 .civilization {--tint:#ede3d0}
 .nightfall {--tint:#dae4df}
 .ai {--tint:#e0e7e7}

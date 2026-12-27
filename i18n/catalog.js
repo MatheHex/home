@@ -1,5 +1,10 @@
 /* Source text is Chinese; record values [English, Spanish]. Preserve source HTML. */
 window.MatheHexCatalog = {
+  "映语": ["Yingyu", "Yingyu"],
+  "逐句听原声，点词学外语。": [
+    "Replay a line and tap a word to learn it.",
+    "Repite frases y toca cada palabra para aprenderla."
+  ],
   "主刊": [
     "Cover",
     "Portada"

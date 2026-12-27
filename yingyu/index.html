@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101316">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>映语 · 影片精听</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PGNpcmNsZSBjeD0iMjQiIGN5PSIyNCIgcj0iMjMiIGZpbGw9IiNmNGJmNzMiLz48cGF0aCBkPSJNMTIgMjF2N204LTE3djI2bTgtMjF2MTZtOC0xM3Y4IiBzdHJva2U9IiMxNDE2MTgiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+DQo=">
+<script defer src="fflate.js"></script>
+<script defer src="package.js"></script>
+<script defer src="studio.js"></script>
+</head>
+<body>
+<header>
+<button id="home" aria-label="课程库"><img width="35" height="35" src="mark.svg" alt="">映语</button>
+<nav id="tabs" hidden><button id="watch">影片精听</button><button id="listen">纯享回想</button></nav>
+<a id="back" href="../#yingyu">返回编辑部 ↗</a>
+<button id="toShelf" hidden>课程库</button>
+</header>
+<main>
+<section id="library">
+  <div class="intro"><h1>课程库</h1><small id="offline" role="status"></small></div>
+  <div id="landing">
+    <article id="sample">
+      <div class="stamp">DE　/　中　/　EN</div>
+      <div class="sampleFoot"><div><small>德语体验课　·　双轨合成朗读</small><h2>山间列车</h2></div>
+        <button id="try" class="flat">进入体验　▶</button>
+      </div>
+    </article>
+    <article id="drop">
+      <svg viewBox="0 0 64 64" width="56" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+        <path d="M12 13h17l5 5h18v10M52 43v9H12zM9 47 6 24h52l-2 8"/><circle cx="48" cy="42" r="12" fill="#1c2025"/><path d="M42 42h12m-6-6v12"/>
+      </svg>
+      <h2>打开自己的影片</h2><p>拖入或选择 <b>.vlesson</b> 课包。</p>
+      <input id="file" type="file" hidden>
+      <button class="gold" id="choose">＋　导入课包</button>
+      <label><input id="remember" type="checkbox"> 在此浏览器保存课包</label>
+    </article>
+  </div>
+  <p class="privacy">仅在本机读取，影片和学习记录不会上传。只打开可信来源的课包，网页端支持展开后 512 MiB 以内的文件。</p>
+  <div id="saved"></div>
+</section>
+<section id="studio" hidden>
+  <div id="bar"><h1 id="title"></h1>
+    <div class="group" id="tracks"><button id="original">影片原音</button><button id="guide">AI 示范</button></div>
+    <button id="languages">字幕</button>
+  </div>
+  <div id="workspace">
+    <div id="desk">
+      <div id="screen">
+        <video id="film" playsinline preload="auto" disablepictureinpicture></video>
+        <button id="coverPlay" aria-label="播放影片">▶</button>
+        <div id="recall" hidden>
+          <small id="recallCount"></small>
+          <div id="prompt"></div>
+          <div class="row"><button id="hear">听本句</button><button id="reveal" class="gold">看答案</button></div>
+          <div class="row"><button id="again">再练一次</button><button id="learn">已掌握　✓</button></div>
+        </div>
+      </div>
+      <div id="captions" aria-label="点词学习"></div>
+      <div id="controls">
+        <div id="seekbox"><canvas id="wave"></canvas><input type="range" step="1" min="0" id="seek" aria-label="播放位置"></div>
+        <div id="time"><span id="elapsed">00:00</span><span id="hint"></span><span id="duration"></span></div>
+        <div class="row" id="transport">
+          <button id="prev" title="上一句 (←)" aria-label="上一句">│◀</button>
+          <button id="play" class="gold" aria-label="播放或暂停 (空格)">▶</button>
+          <button id="next" title="下一句 (→)" aria-label="下一句">▶│</button>
+          <button id="repeat">单句循环</button><button id="ab">设 A 点</button>
+          <button id="speed">1.00×</button>
+        </div>
+      </div>
+    </div>
+    <aside>
+      <div id="chapterBar"><button id="chapter"></button><button id="known">标记学会</button></div>
+      <div id="lines"></div>
+      <div id="note"></div>
+    </aside>
+  </div>
+</section>
+</main>
+<dialog id="dialog"><div id="head"><strong id="heading"></strong><button id="close" aria-label="关闭">×</button></div><div id="body"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
