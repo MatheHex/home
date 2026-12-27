@@ -178,10 +178,13 @@ body #extraSettings a.practice-guide{display:flex;align-items:center;justify-con
  gap:12px;min-height:45px;font-size:15px;color:#fad49a;text-decoration:none;margin-bottom:16px;
  border-bottom:1px solid var(--mm-rule);padding:0 2px 11px}
 body #extraSettings a.practice-guide:hover{text-decoration:underline;text-underline-offset:4px}
+/* Paint the light and reflection with the still scene. The near-transparent
+   layer keeps the first chord from paying for gradient and mask rasterization.
+   The browser and site motion preferences still bypass the artwork entirely. */
 #sceneLight{display:none;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;opacity:0}
 @media(prefers-reduced-motion:no-preference){
  body[data-reduced-motion=false]:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal],[data-background=gilt]) #sceneLight{
-  display:block;transition:opacity 1.35s ease-in;
+  display:block;opacity:.012;will-change:opacity;transition:opacity 1.35s ease-in;
   background:radial-gradient(ellipse 26% 45% at 83% 18%,#fff1b942,transparent),
    radial-gradient(ellipse 20% 44% at 9% 60%,#71e7ff26,transparent)
  }
@@ -191,13 +194,22 @@ body #extraSettings a.practice-guide:hover{text-decoration:underline;text-underl
  #stageWrap.rolling #sceneLight[data-level="4"]{opacity:.43}
  body[data-background=gilt][data-reduced-motion=false] #stageWrap #sceneLight{background:radial-gradient(ellipse at 98% 15%,#f6ae5366 0,transparent 37%)}
  body[data-background=sidereal][data-reduced-motion=false] #stageWrap #sceneLight{background:radial-gradient(ellipse at 86% 19%,#c3caff69,transparent 38%)}
- body:is([data-background=nocturne],[data-background=auroral]) #stageWrap.rolling #sceneLight i{
+ body[data-reduced-motion=false]:is([data-background=nocturne],[data-background=auroral]) #stageWrap #sceneLight i{
   position:absolute;right:3.7%;bottom:4%;width:26%;height:27%;border-radius:60%;
   background:repeating-linear-gradient(176deg,#fff6ec51,transparent 1.4px 5px,#ffe6aa44 7px,transparent 8px 13px);
   mask-image:radial-gradient(ellipse closest-side,black,transparent);
   -webkit-mask-image:radial-gradient(ellipse closest-side,black,transparent);
-  animation:lakeside 11s ease-in-out infinite alternate;
+  animation:lakeside 11s ease-in-out infinite alternate paused;
  }
+ body[data-reduced-motion=false]:is([data-background=nocturne],[data-background=auroral]) #stageWrap.rolling #sceneLight i{
+  animation-play-state:running;
+ }
+}
+/* Keep the cancel square and a compact wait indicator without a first-use
+   rotating border competing with cold audio startup. */
+body #floatingControlLayer #playButton[data-state=wait]::after{
+ animation:none;border:0;width:4px;height:4px;inset:auto auto 7px 50%;margin-left:-2px;
+ box-shadow:-6px 0 currentColor,6px 0 currentColor;background:currentColor;
 }
 @keyframes lakeside{from{opacity:.26;transform:translateY(-2px) scaleX(.7)}to{opacity:.9;transform:translateY(4px) scaleX(1.22)}}
 @media(prefers-reduced-motion:reduce){body #lessonDialog *,body #fingerDialog *{transition:none!important}}
