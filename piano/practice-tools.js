@@ -62,7 +62,12 @@ export function initPracticeTools({player,setTempo,setPlaybackRate,openDialog,cl
    const v=known?Math.round((state.rate||1)*100):Math.round(state.bpm);
    const label=known?(v===100?'1.0':String(v/100))+'×':v+' BPM';
    $('quickRate').textContent=label;
-   $('speedLabel').textContent=known?label+'  ·  '+Number(state.bpm.toFixed(1))+' BPM':label;
+   const reading=document.createElement('strong');
+   reading.textContent=label;
+   const bpm=document.createElement('small');
+   bpm.textContent=known?Number(state.bpm.toFixed(1))+' BPM':'手动速度';
+   $('speedLabel').replaceChildren(reading,bpm);
+   speed.setAttribute('aria-valuetext',known?label+' · '+bpm.textContent:label);
    speed.value=v;
    $('slower').disabled=v<=Number(speed.min);$('faster').disabled=v>=Number(speed.max);
    for(const b of $('speedChoices').children)b.setAttribute('aria-pressed',String(+b.dataset.rate===v));
@@ -94,6 +99,7 @@ export function initPracticeTools({player,setTempo,setPlaybackRate,openDialog,cl
  function title(score){
    const work=labelFor(score.title);
    $('workTitle').textContent=work.title;
+   $('finishedWork').textContent=work.title;
    $('workMeta').textContent=work.by;
    $('titleSwitch').title=score.title+' · 选择乐曲';
    document.title=work.title+' · 慢慢弹';
@@ -116,7 +122,7 @@ export function initPracticeTools({player,setTempo,setPlaybackRate,openDialog,cl
    closeDialog('zoomDialog');
    player.resetAudio();if(player.getState().status==='ended')player.stop();player.play();
  };
- $('titleSwitch').onclick=()=>$('songsToggle').click();
+ for(const id of ['titleSwitch','finishSongs'])$(id).onclick=()=>$('songsToggle').click();
  $('playAgain').onclick=()=>{seekStart();play();};
  $('backStep').onclick=()=>step(-1);$('forwardStep').onclick=()=>step(1);
  speed.oninput=()=>speedChange(+speed.value);

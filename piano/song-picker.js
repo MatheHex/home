@@ -67,7 +67,7 @@ export function createSongPicker({catalog,personal,featured,load,current}){
     if(caption)t.append(node('small','',caption));
     b.append(glyph,t,node('span','count'));b.title=label;
     b.onclick=()=>select(group);nav.append(b);navButtons.set(group,b);
-    return new Option(group===personal?personal:label,group);
+    return new Option(label,group);
  }));
  selector.onchange=()=>select(selector.value);
  search.oninput=()=>{
@@ -119,7 +119,7 @@ export function createSongPicker({catalog,personal,featured,load,current}){
    const info=[label.by==='钢琴练习'?'':label.by,e.arrangement||label.tempo||(suffix&&!/^(完整版|AI复核)$/.test(suffix)?suffix:''),e.notes+' 音'];
    if(!e.group)info.push(e.persisted?'本机导入':'仅本次');
    if(e.review==='draft')info.push(e.scoreCheck==='unreviewed'?'未校对':'草稿');
-   if(e.group&&e.review!=='draft')info.push(e.scoreCheck==='aiChecked'?'AI 复核':'已校对');
+   // Keep draft warnings on the row. The full review status lives with the source metadata.
    details.append(node('strong','',label.title),node('small','',info.filter(Boolean).join('  ·  ')));
    b.append(index,details);
    if(active){row.classList.add('current');b.append(node('span','current-tag','当前'));}
@@ -148,6 +148,10 @@ export function createSongPicker({catalog,personal,featured,load,current}){
       b.lastChild.textContent=groupEntries(group).length;
    }
    const rows=groupEntries(filter).filter(e=>words.every(w=>e.search.includes(w)));
+   const active=books.get(current());
+   $('catalogCount').textContent=entries.length+' 首';
+   $('reviewNote').textContent=!active?.group?'':active.review==='draft'?
+      (active.scoreCheck==='unreviewed'?'未校对':'草稿'):active.scoreCheck==='aiChecked'?'AI 复核':'已校对';
    $('groupName').textContent=words.length?'搜索结果':groupLabel(filter);
    $('libraryStatus').textContent=rows.length+' 首';
    $('persistState').textContent=[status,!saved?'本次更改无法永久保存':warning].filter(Boolean).join(' · ')||'导入文件保存在本机';

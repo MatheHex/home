@@ -472,6 +472,12 @@ function createDraggableControl({
   listen(element, 'pointercancel', pointerCancel);
   listen(ownerWindow, 'pointercancel', pointerCancel, true);
   listen(element, 'lostpointercapture', pointerCancel);
+  // A fast drag can start a native fling even with touch-action:none.
+  // Cancel only a recognized drag so the next independent tap keeps its
+  // native click. Never synthesize taps or delay activation of audio.
+  listen(element, 'touchmove', event => {
+    if (active?.dragging && event.cancelable) event.preventDefault();
+  }, { passive:false });
   listen(element, 'dragstart', event => event.preventDefault?.());
   listen(element, 'click', event => {
     if (unavailable()) { suppress(event); return; }
@@ -876,6 +882,9 @@ function createCheckpointControl({
     listen(target, 'pointerup', pointerUp);
     listen(target, 'pointercancel', pointerCancel);
   }
+  listen(handle, 'touchmove', event => {
+    if (active?.moved && event.cancelable) event.preventDefault();
+  });
   listen(handle, 'lostpointercapture', pointerCancel);
   listen(handle, 'keydown', event => {
     const keys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
@@ -1052,6 +1061,9 @@ function createRollControl({
     try { onSeek(session.positionToTick(session.tickToPosition(session.tick) + dy / session.pixelsPerTick)); } catch { cancel(); }
     if (active === session) update();
   };
+  listen(element, 'touchmove', event => {
+    if (active?.vertical && event.cancelable) event.preventDefault();
+  }, { passive:false });
   const finish = event => { if (samePointer(event)) end(active, !matches(active, state())); };
   const pointerCancel = event => { if (samePointer(event)) cancel(); };
   listen(element, 'pointermove', move, { passive: false });

@@ -836,6 +836,9 @@ const ART20_STYLES=Object.freeze([
 
 /** Local visual preferences. Static image decoding only; no audio or render loop. */
 const THEME_PRESETS = Object.freeze({
+  nocturne:{name:'松月听澜',palette:'nocturne-keys',background:'nocturne',noteSkin:'nocturne-notes',flash:'moontide-flow',motion:'weighted-press'},
+  auroral:{name:'云汀晓色',palette:'auroral-keys',background:'auroral',noteSkin:'auroral-notes',flash:'ink-breath',motion:'gentle-press'},
+  sidereal:{name:'星河回声',palette:'sidereal-keys',background:'sidereal',noteSkin:'sidereal-notes',flash:'stellar-vortex',motion:'porcelain-lift'},
   ...Object.fromEntries(ART20_STYLES.map(style=>[style.id,{name:style.name,...style.recipe}])),
   'moontide-suite': {name:'月潮流光',palette:'moon-ivory',background:'stage-noir',noteSkin:'lunar-caustic',flash:'moontide-flow',motion:'weighted-press'},
   "ink-resonance": {name:"墨韵留声",palette:"ink-porcelain",background:"ink-paper",noteSkin:"ink-stud",flash:"ink-breath",motion:"gentle-press"},
@@ -1009,7 +1012,10 @@ const findThemeRecipe=value=>{
   }
 };
 const THEME_BASELINE=Object.freeze({palette:'bamboo',background:'bamboo',noteSkin:'classic',flash:'none',motion:'none'});
+// Each vertical painting has its own composition. Keep one image request on first open.
+const artUrl = i => STANDALONE_IMAGE_URLS[i+(globalThis.matchMedia?.('(max-aspect-ratio: 1/1)')?.matches?3:0)];
 const THEME_BACKGROUND_ASSETS=Object.freeze({
+  get nocturne(){return artUrl(142)},get auroral(){return artUrl(143)},get sidereal(){return artUrl(144)},
   ...Object.fromEntries(ART20_STYLES.map(style=>[style.recipe.background,style.background])),
   "ink-paper":STANDALONE_IMAGE_URLS[37],
   "sandgold":STANDALONE_IMAGE_URLS[38],
@@ -1044,14 +1050,16 @@ const THEME_BACKGROUND_ASSETS=Object.freeze({
 });
 const THEME_STORAGE_KEY='pianoroll:appearance:v1';
 const THEME_FAVORITES_KEY='pianoroll:appearance-favorites:v1';
-const THEME_CHOICES={palette:[...ART20_STYLES.map(s=>s.recipe.palette),'moon-ivory',"ink-porcelain","sandstone-bronze","spectral-glass","mercury-chrome","analog-ivory",'concert-ivory','ivory-satin','midnight-glass','jade-porcelain','walnut-brass','crystal-glass','obsidian-gold','aurora-enamel','pearl-nacre','leaded-jewel','vermilion-lacquer','oxidized-bronze','folded-paper','peacock-enamel','abyssal-glaze','inkstone-silver','velour-gilt','moonwhite-inlay','smokeoak-crescent','celadon-relief','bamboo','neon','stars','landscape'],background:[...new Set([...Object.values(THEME_PRESETS).map(preset=>preset.background),'moonsea','sakura','skyborne','rainport','eclipse','frosthall','ukiyo','skyatlas','nacre-tide','stage-noir'])],noteSkin:[...ART20_STYLES.map(s=>s.recipe.noteSkin),...FIVE_THEME_PACKS.flatMap(pack=>pack.noteSkins.map(note=>note.id)),'lunar-caustic','moonwire-flow','tidal-facet',"ink-wash","mineral-strata","holo-channel","negative-chrome","printed-signal",'luminous-core','classic','crystal-ribbon','gilt-inlay','aurora-silk','pearl-column','vitrail-mosaic','lacquer-feather','copper-ridge','origami-fold','enamel-cell','abyss-glass','ink-scroll','velvet-gilt','moonwire-inlay','oak-moon-inlay','celadon-ridge'],flash:[...ART20_STYLES.map(s=>s.recipe.flash),"lake-refraction","stellar-veil","forest-breath","court-gleam",'moontide-flow',"ink-breath","sand-drift","topology-wave","gravity-lens","scan-afterimage",'none','soft-halo','polar-star','clear-ring','gold-rays','prism-bloom','orrery-gold','aurora-plume','pearl-wake','vitrail-wings','golden-feathers','verdigris-shards','paper-wings','meteor-burst','petal-nebula','enamel-butterfly','abyss-medusa','ink-fan','silk-resonance','stellar-vortex','aurora-mist','breathing-plume','silk-stream','spark-crown','halo','prism','starlight','ripple'],motion:[...ART20_STYLES.map(s=>s.recipe.motion),'none','gentle-press','porcelain-lift','soft-pop','hinge-press','spring-return','velvet-pulse','weighted-press','tidal-return','lift','swell','bounce']};
+const THEME_CHOICES={palette:['nocturne-keys','auroral-keys','sidereal-keys',...ART20_STYLES.map(s=>s.recipe.palette),'moon-ivory',"ink-porcelain","sandstone-bronze","spectral-glass","mercury-chrome","analog-ivory",'concert-ivory','ivory-satin','midnight-glass','jade-porcelain','walnut-brass','crystal-glass','obsidian-gold','aurora-enamel','pearl-nacre','leaded-jewel','vermilion-lacquer','oxidized-bronze','folded-paper','peacock-enamel','abyssal-glaze','inkstone-silver','velour-gilt','moonwhite-inlay','smokeoak-crescent','celadon-relief','bamboo','neon','stars','landscape'],background:[...new Set([...Object.values(THEME_PRESETS).map(preset=>preset.background),'moonsea','sakura','skyborne','rainport','eclipse','frosthall','ukiyo','skyatlas','nacre-tide','stage-noir'])],noteSkin:['nocturne-notes','auroral-notes','sidereal-notes',...ART20_STYLES.map(s=>s.recipe.noteSkin),...FIVE_THEME_PACKS.flatMap(pack=>pack.noteSkins.map(note=>note.id)),'lunar-caustic','moonwire-flow','tidal-facet',"ink-wash","mineral-strata","holo-channel","negative-chrome","printed-signal",'luminous-core','classic','crystal-ribbon','gilt-inlay','aurora-silk','pearl-column','vitrail-mosaic','lacquer-feather','copper-ridge','origami-fold','enamel-cell','abyss-glass','ink-scroll','velvet-gilt','moonwire-inlay','oak-moon-inlay','celadon-ridge'],flash:[...ART20_STYLES.map(s=>s.recipe.flash),"lake-refraction","stellar-veil","forest-breath","court-gleam",'moontide-flow',"ink-breath","sand-drift","topology-wave","gravity-lens","scan-afterimage",'none','soft-halo','polar-star','clear-ring','gold-rays','prism-bloom','orrery-gold','aurora-plume','pearl-wake','vitrail-wings','golden-feathers','verdigris-shards','paper-wings','meteor-burst','petal-nebula','enamel-butterfly','abyss-medusa','ink-fan','silk-resonance','stellar-vortex','aurora-mist','breathing-plume','silk-stream','spark-crown','halo','prism','starlight','ripple'],motion:[...ART20_STYLES.map(s=>s.recipe.motion),'none','gentle-press','porcelain-lift','soft-pop','hinge-press','spring-return','velvet-pulse','weighted-press','tidal-return','lift','swell','bounce']};
 const FX_INTENSITIES=['soft','radiant','bloom'];
 const INTENSITY_FLASHES=new Set([...ART20_STYLES.map(s=>s.recipe.flash),"lake-refraction","stellar-veil","forest-breath","court-gleam",'moontide-flow',"ink-breath","sand-drift","topology-wave","gravity-lens","scan-afterimage",'prism-bloom','orrery-gold','aurora-plume','pearl-wake','vitrail-wings','golden-feathers','verdigris-shards','paper-wings','meteor-burst','petal-nebula','enamel-butterfly','abyss-medusa','ink-fan','silk-resonance','stellar-vortex','aurora-mist','breathing-plume','silk-stream','spark-crown']);
 const APPROVED_EFFECTS=Object.freeze({...Object.fromEntries(ART20_STYLES.map(s=>[s.recipe.flash,{releaseMs:700,cleanupMs:2200,hints:{soft:"轻盈 · "+s.impactDescription,radiant:s.impactDescription,bloom:"盛放 · "+s.motionDescription}}])),"lake-refraction":{"releaseMs":850,"cleanupMs":2900,"hints":{"soft":"低伏的薄水面与局部洄纹，青瓷和淡铜映出水脊。","radiant":"每次起音生成不同水面弯折，冷暖折光随持键缓流。","bloom":"多层水脊与开放洄纹，密集乐句自动收敛旧尾迹。"}},"stellar-veil":{"releaseMs":850,"cleanupMs":2900,"hints":{"soft":"偏轴星幕轻轻扭转，细小银蓝星迹掠过暗处。","radiant":"星光薄幕内的折光缓慢游走，每次起音的弧度各异。","bloom":"局部色散与短星迹更丰富，保留弧面之间的暗隙。"}},"forest-breath":{"releaseMs":850,"cleanupMs":2900,"hints":{"soft":"一片轻透湿雾缓缓游移，透空处保留林间留白。","radiant":"灰绿、冷青和温金在连片湿雾中交融，每次形态各异。","bloom":"雾脊与内部微光更丰富，密集和弦仍保持透空。"}},"court-gleam":{"releaseMs":850,"cleanupMs":2900,"hints":{"soft":"一缕柔软斜照与少量浮尘，从键沿轻轻掠过。","radiant":"冷暖光面错动，微尘沿不同流线缓移，每次起音各异。","bloom":"断续折光与浮尘更精细，光面保持轻透与窄幅。"}},"moontide-flow":{"releaseMs":1650,"cleanupMs":4600,"hints":{"soft":"轻薄蓝金细流随持键回卷，离键渐散。","radiant":"主流与分叉细丝相互交织，细环落在暗隙。","bloom":"折边与流光更丰盈，保留副流之间的留白。"}},"ink-breath":{"releaseMs":850,"cleanupMs":3050,"hints":{"soft":"轻透墨面从落点铺开，飞白与细尾保留纸面。","radiant":"连片墨面随持键舒展，每次起音的偏向与弯曲各有变化。","bloom":"浓淡折脊与透空更丰富，泼墨铺展后轻盈散去。"}},"sand-drift":{"releaseMs":850,"cleanupMs":3050,"hints":{"soft":"少量矿尘贴近键沿横漂。","radiant":"暖金矿尘低位流动，亮点沿键沿轻散。","bloom":"细粒更丰盈，保持低矮风蚀层次。"}},"topology-wave":{"releaseMs":1150,"cleanupMs":3700,"hints":{"soft":"轻薄水膜低伏回流，局部折边透出青紫光。","radiant":"透明流面随持键卷曲，水脊交替映出青蓝与紫金。","bloom":"水膜厚薄与折光更丰富，保留水带间的透空。"}},"gravity-lens":{"releaseMs":1150,"cleanupMs":3700,"hints":{"soft":"少量银丝沿不同弧度回卷，离键轻盈收束。","radiant":"每次落键生成不同的银丝弧线，偏向与交错随之变化。","bloom":"银丝束数与舒展形态各有变化，保留暗心和开放的空隙。"}},"scan-afterimage":{"releaseMs":420,"cleanupMs":1470,"hints":{"soft":"短线触点与微弱扫描余像。","radiant":"清楚的彩色触线，短距扫描后留下余像。","bloom":"触线与局部余像更鲜明，保持纸面颗粒。"}}});
 const THEME_CONTROLLERS=new WeakMap();
 function normalizeThemeSettings(value){
   const source=value&&typeof value==='object'?value:{};
-  const fallback={...THEME_PRESETS.lake,guides:true,reducedMotion:false};
+  // Prefer the concert set on a clean installation. Keep the legacy fallback for
+  // a partially specified older recipe so that its other components stay intact.
+  const fallback=value==null?THEME_PRESETS.nocturne:THEME_PRESETS.lake;
   const result={};
   for(const [key,choices]of Object.entries(THEME_CHOICES))result[key]=choices.includes(source[key])?source[key]:fallback[key];
   // Rejected unpublished studies close safely without changing the save format.
@@ -1132,6 +1140,13 @@ function createThemeController({document:doc,storage,timers=globalThis,imageLoad
       controls.save.setAttribute('aria-label','存当前搭配到'+favoriteName(controls.name.value,index));
       controls.apply.setAttribute('aria-label','应用'+name);controls.clear.setAttribute('aria-label','清除'+name);
       const match=row&&findThemeRecipe(row.settings);
+      // The gallery renders a two-part miniature of custom choices, including
+      // session-only favorites. No thumbnail or new field goes into storage.
+      if(controls.summary.dataset){
+        const choice=row?.settings;
+        const instrument=choice&&Object.keys(THEME_PRESETS).find(k=>THEME_PRESETS[k].palette===choice.palette);
+        controls.summary.dataset.parts=choice?[match?.id,choice.background,choice.palette,instrument].join('|'):'';
+      }
       controls.summary.textContent=row?(match?.label||'自由搭配')+' · '+({soft:'轻盈',radiant:'华彩',bloom:'盛放'})[row.settings.fxIntensity]+(favoritesVolatile?' · 仅本次':''):'还未保存';
     }
     byId('themeFavoritesStatus').textContent=pendingBackground?'背景正在展开，完成后再存当前搭配。':favoriteMessage;
@@ -1170,7 +1185,7 @@ function createThemeController({document:doc,storage,timers=globalThis,imageLoad
     byId('themeBaseline')?.setAttribute('aria-pressed',String(baseline));
     renderFavorites();
     const meta=doc.querySelector('meta[name="theme-color"]');
-    meta?.setAttribute('content',ART20_STYLES.find(s=>s.recipe.palette===settings.palette)?.colors.ground??({'moon-ivory':'#eee7d8','ink-porcelain':'#e9e1d2','sandstone-bronze':'#bb9560','spectral-glass':'#061321','mercury-chrome':'#040506','analog-ivory':'#ecd6ac','ivory-satin':'#e9e6de','midnight-glass':'#111821','jade-porcelain':'#dbe2d8','walnut-brass':'#e8e1d5','crystal-glass':'#172c44','obsidian-gold':'#12191b','aurora-enamel':'#172a35','pearl-nacre':'#233c48','leaded-jewel':'#191c37','vermilion-lacquer':'#2b1218','oxidized-bronze':'#152a2a','folded-paper':'#eee9dc','peacock-enamel':'#102b32','abyssal-glaze':'#041426','inkstone-silver':'#15212a','velour-gilt':'#241922','moonwhite-inlay':'#edf0e7','smokeoak-crescent':'#211e1a','celadon-relief':'#e7eee7',bamboo:'#f5f2e9',neon:'#100c27',stars:'#09172d',landscape:'#efe7d5'})[settings.palette]);
+    meta?.setAttribute('content',ART20_STYLES.find(s=>s.recipe.palette===settings.palette)?.colors.ground??({'nocturne-keys':'#0b1925','auroral-keys':'#e9dfc9','sidereal-keys':'#07121f','moon-ivory':'#eee7d8','ink-porcelain':'#e9e1d2','sandstone-bronze':'#bb9560','spectral-glass':'#061321','mercury-chrome':'#040506','analog-ivory':'#ecd6ac','ivory-satin':'#e9e6de','midnight-glass':'#111821','jade-porcelain':'#dbe2d8','walnut-brass':'#e8e1d5','crystal-glass':'#172c44','obsidian-gold':'#12191b','aurora-enamel':'#172a35','pearl-nacre':'#233c48','leaded-jewel':'#191c37','vermilion-lacquer':'#2b1218','oxidized-bronze':'#152a2a','folded-paper':'#eee9dc','peacock-enamel':'#102b32','abyssal-glaze':'#041426','inkstone-silver':'#15212a','velour-gilt':'#241922','moonwhite-inlay':'#edf0e7','smokeoak-crescent':'#211e1a','celadon-relief':'#e7eee7',bamboo:'#f5f2e9',neon:'#100c27',stars:'#09172d',landscape:'#efe7d5'})[settings.palette]);
     if(notify)themeEvent('pianoroll-theme-change');
   };
   const save=()=>{try{if(typeof storage?.setItem!=='function')throw Error('Storage unavailable');storage.setItem(THEME_STORAGE_KEY,JSON.stringify(settings));byId('themeSaveStatus').textContent='搭配已记在此浏览器';}catch{byId('themeSaveStatus').textContent='此浏览器无法保存，当前搭配仅本次有效';}};
@@ -4428,7 +4443,10 @@ vec3 moonCurve(float u,vec4 geo,uint strand){
     }
   }
   float scale=moonScale(geo);
-  return vec3((core+braid+branch)*scale,230.*scale,(dCore+dBraid+dBranch)*scale);
+  // Keep a cluster on its own key on small touch screens. Larger
+  // preview keys retain the full arch. The tangent follows the same scale.
+  float span = mix(.38,1.,max(smoothstep(430.,970.,u_view.x),smoothstep(13.,30.,geo.z)));
+  return vec3((core+braid+branch)*scale*span,230.*scale,(dCore+dBraid+dBranch)*scale*span);
 }
 `;
 
@@ -5425,7 +5443,7 @@ function createImpactLayer({document:doc,window:win,rendererFactory=createImpact
     if(Object.keys(next).length)colors=next;
     // Background recipes own these ground colours. Read once on appearance
     // changes, so independently mixed bright paintings get a visible core.
-    for(const property of ['--stage-ground','--collection-ground','--atelier-ground','--craft-ground','--expansion-ground','--art-scene-color','--scene-paper']){
+    for(const property of ['--mm-under','--stage-ground','--collection-ground','--atelier-ground','--craft-ground','--expansion-ground','--art-scene-color','--scene-paper']){
       let value=computed.getPropertyValue(property).trim();
       if(!/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(value))continue;
       if(value.length===4)value='#'+value.slice(1).split('').map(v=>v+v).join('');
@@ -6349,7 +6367,7 @@ function shortBackgroundIsLight(css){
   // The keyboard palette and the background can be mixed independently. Match
   // the impact layer's background priority, and rebake rims only when the
   // effective ground tone changes. Older unmarked themes retain their fallback.
-  for(const property of ['--stage-ground','--collection-ground','--atelier-ground','--craft-ground','--expansion-ground','--art-scene-color','--scene-paper']){
+  for(const property of ['--mm-under','--stage-ground','--collection-ground','--atelier-ground','--craft-ground','--expansion-ground','--art-scene-color','--scene-paper']){
     const value=shortHex(css?.getPropertyValue(property),null);if(!value)continue;
     const number=parseInt(value.slice(1),16);
     return (.2126*((number>>16)&255)+.7152*((number>>8)&255)+.0722*(number&255))/255>.55;

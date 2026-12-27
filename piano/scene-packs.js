@@ -1,4 +1,5 @@
 import {ART20_STYLES} from './themes.js';
+import {STANDALONE_IMAGE_URLS} from './assets.js';
 (()=>{/** Data-only scene packs. No network, storage, executable package content or DOM.
  * Hosts may inject decodeImage for actual image decoding before an install plan.
  */
@@ -54,11 +55,13 @@ async function validateScenePack(input,{catalog,digest,appVersion='11.25.0',deco
   if(p.format!==FORMAT||p.formatVersion!==1)fail('不支持的格式或格式版本');
   id(p.id,'包ID');text(p.name,'包名称');integer(p.revision,'包修订号');keys(p.requires,['appVersion','renderers'],'兼容声明');
   if(!atLeast(semver(appVersion,'应用版本'),semver(p.requires.appVersion,'最低应用版本')))fail('此包需要更新版本的慢慢弹');
+  if(typeof catalog==='function')catalog=catalog(p.id);
   object(catalog,'能力目录');const capabilities=catalog.capabilities??catalog;object(capabilities,'组件能力目录');object(catalog.requiredAssets,'可信资源依赖目录');const choices={};for(const field of FIELDS){const list=capabilities[field];if(!Array.isArray(list)&&!(list instanceof Set))fail('能力目录缺少 '+field);choices[field]=new Set(list);object(catalog.requiredAssets[field],'可信资源依赖 '+field);}
   if(catalog.requiredCovers!==undefined)object(catalog.requiredCovers,'可信封面目录');
   if(!Array.isArray(p.requires.renderers)||new Set(p.requires.renderers).size!==p.requires.renderers.length)fail('渲染能力声明无效或重复');
   for(const renderer of p.requires.renderers)if(!choices.flash.has(renderer)||renderer==='none')fail('未知渲染能力 '+renderer);
   if(!Array.isArray(p.scenes)||!p.scenes.length||p.scenes.length>SCENE_PACK_LIMITS.scenes)fail('场景数量必须为1至32');
+  if(catalog.scenes&&catalog.scenes.length!==p.scenes.length)fail('此场景包清单不完整或含其他场景');
   object(p.assets,'资源表');const assetIds=Object.keys(p.assets);if(!assetIds.length||assetIds.length>SCENE_PACK_LIMITS.assets)fail('资源数量必须为1至128');
   const unique=new Set(),usedAssets=new Set(),usedRenderers=new Set(),scenes=[];
   for(const s of p.scenes){
@@ -68,6 +71,12 @@ async function validateScenePack(input,{catalog,digest,appVersion='11.25.0',deco
     const noteVariants=s.noteVariants??[recipe.noteSkin];if(!Array.isArray(noteVariants)||!noteVariants.length||noteVariants.length>16||new Set(noteVariants).size!==noteVariants.length||noteVariants.some(n=>!choices.noteSkin.has(n))||!noteVariants.includes(recipe.noteSkin))fail('音条变体无效');
     id(s.cover,'封面资源ID');if(!Array.isArray(s.assets)||!s.assets.length||s.assets.length>128||new Set(s.assets).size!==s.assets.length||!s.assets.includes(s.cover))fail('场景资源引用无效');
     if(catalog.requiredCovers!==undefined&&catalog.requiredCovers[s.id]!==s.cover)fail('封面或场景ID不在支持目录中');
+    if(catalog.scenes){
+      // The app supplies the five linked controls. An image update must match
+      // those controls and all offered note variants for this exact scene.
+      const original=catalog.scenes.find(scene=>scene.id===s.id);
+      if(!original||canonical(recipe)!==canonical(original.recipe)||canonical(noteVariants)!==canonical(original.noteVariants))fail('配方或音条变体与场景不匹配 '+s.id);
+    }
     const required=new Set([s.cover]);
     const requireComponent=(field,value)=>{const refs=catalog.requiredAssets[field][value];if(!Array.isArray(refs)||new Set(refs).size!==refs.length)fail('可信目录缺少资源依赖 '+field+':'+value);for(const ref of refs){id(ref,'可信资源ID');required.add(ref);}};
     for(const field of FIELDS)requireComponent(field,recipe[field]);for(const variant of noteVariants)requireComponent('noteSkin',variant);
@@ -124,6 +133,127 @@ const ART20_PACK_CATALOG=Object.freeze({
  requiredAssets:Object.fromEntries(fields.map(field=>[field,Object.fromEntries(ART20_STYLES.map(s=>[s.recipe[field],field==='background'?['art31/'+s.number+'/background']:[]]))])),
 });
 const packIds=new Set(['manmandan.art20.all',...ART20_STYLES.map(s=>'manmandan.art20.'+s.number)]);
+// BEGIN approved classic scene data
+const CLASSIC_PACKS=freeze({
+  "manmandan.scene.colorful":{
+    format:"manmandan-scene-pack",
+    formatVersion:1,
+    id:"manmandan.scene.colorful",
+    name:"炫彩场景",
+    revision:1,
+    requires:{"appVersion":"11.25.0","renderers":["court-gleam","forest-breath","gravity-lens","ink-breath","lake-refraction","sand-drift","scan-afterimage","stellar-veil","topology-wave"]},
+    scenes:[
+      {"id":"ink-resonance","name":"墨韵留声","recipe":{"background":"ink-paper","palette":"ink-porcelain","noteSkin":"ink-stud","flash":"ink-breath","motion":"gentle-press"},"noteVariants":["ink-stud","ink-seal","ink-layers"],"cover":"cover/ink-resonance","assets":["background/ink-paper","cover/ink-resonance","texture/ink-paper-grain"]},
+      {"id":"sandgold-erosion","name":"沙金风蚀","recipe":{"background":"sandgold","palette":"sandstone-bronze","noteSkin":"sand-amber","flash":"sand-drift","motion":"weighted-press"},"noteVariants":["sand-amber","sand-inlay","sand-blades"],"cover":"cover/sandgold-erosion","assets":["background/sandgold","cover/sandgold-erosion","texture/mineral-grain"]},
+      {"id":"spectral-topology","name":"光谱拓扑","recipe":{"background":"spectral-field","palette":"spectral-glass","noteSkin":"spectral-core","flash":"topology-wave","motion":"gentle-press"},"noteVariants":["spectral-core","spectral-latch","spectral-rails"],"cover":"cover/spectral-topology","assets":["background/spectral-field","cover/spectral-topology"]},
+      {"id":"gravity-mercury","name":"引力水银","recipe":{"background":"mercury-void","palette":"mercury-chrome","noteSkin":"mercury-mirror","flash":"gravity-lens","motion":"weighted-press"},"noteVariants":["mercury-mirror","mercury-frame","mercury-facet"],"cover":"cover/gravity-mercury","assets":["background/mercury-void","cover/gravity-mercury"]},
+      {"id":"analog-afterimage","name":"磁带余像","recipe":{"background":"analog-grain","palette":"analog-ivory","noteSkin":"analog-foil","flash":"scan-afterimage","motion":"gentle-press"},"noteVariants":["analog-foil","analog-core","analog-sleeve"],"cover":"cover/analog-afterimage","assets":["background/analog-grain","cover/analog-afterimage"]},
+      {"id":"lake","name":"烟湖琴案","recipe":{"background":"lake","palette":"ivory-satin","noteSkin":"classic","flash":"lake-refraction","motion":"gentle-press"},"noteVariants":["classic"],"cover":"cover/lake","assets":["background/lake","cover/lake","texture/moonwhite-reflection"]},
+      {"id":"stellar","name":"午夜薄纱","recipe":{"background":"stellar","palette":"midnight-glass","noteSkin":"classic","flash":"stellar-veil","motion":"porcelain-lift"},"noteVariants":["classic"],"cover":"cover/stellar","assets":["background/stellar","cover/stellar","texture/glass-reflection"]},
+      {"id":"forest","name":"静苔雾林","recipe":{"background":"forest","palette":"jade-porcelain","noteSkin":"classic","flash":"forest-breath","motion":"gentle-press"},"noteVariants":["classic"],"cover":"cover/forest","assets":["background/forest","cover/forest","texture/porcelain-glaze"]},
+      {"id":"court","name":"借景斜廊","recipe":{"background":"court","palette":"walnut-brass","noteSkin":"classic","flash":"court-gleam","motion":"gentle-press"},"noteVariants":["classic"],"cover":"cover/court","assets":["background/court","cover/court","texture/walnut-basecolor"]}
+    ]
+  },
+  "manmandan.scene.ordinary":{
+    format:"manmandan-scene-pack",
+    formatVersion:1,
+    id:"manmandan.scene.ordinary",
+    name:"普通场景",
+    revision:1,
+    requires:{"appVersion":"11.25.0","renderers":["abyss-medusa","aurora-plume","enamel-butterfly","ink-fan","prism-bloom","silk-resonance"]},
+    scenes:[
+      {"id":"crystal","name":"折光琉庭","recipe":{"background":"crystal","palette":"crystal-glass","noteSkin":"crystal-ribbon","flash":"prism-bloom","motion":"spring-return"},"noteVariants":["crystal-ribbon"],"cover":"cover/crystal","assets":["background/crystal","cover/crystal","effect/prism-bloom"]},
+      {"id":"aurora","name":"绢光云汐","recipe":{"background":"aurora","palette":"aurora-enamel","noteSkin":"aurora-silk","flash":"aurora-plume","motion":"velvet-pulse"},"noteVariants":["aurora-silk"],"cover":"cover/aurora","assets":["background/aurora","cover/aurora","effect/aurora-plume"]},
+      {"id":"cloisonne","name":"珐华游园","recipe":{"background":"cloisonne","palette":"peacock-enamel","noteSkin":"enamel-cell","flash":"enamel-butterfly","motion":"weighted-press"},"noteVariants":["enamel-cell"],"cover":"cover/cloisonne","assets":["background/cloisonne","cover/cloisonne","texture/couture-enamel","effect/enamel-wing","effect/enamel-wire"]},
+      {"id":"abyssal","name":"渊光织海","recipe":{"background":"abyssal","palette":"abyssal-glaze","noteSkin":"abyss-glass","flash":"abyss-medusa","motion":"tidal-return"},"noteVariants":["abyss-glass"],"cover":"cover/abyssal","assets":["background/abyssal","cover/abyssal","texture/couture-abyssal"]},
+      {"id":"inkstone","name":"砚海流云","recipe":{"background":"inkstone","palette":"inkstone-silver","noteSkin":"ink-scroll","flash":"ink-fan","motion":"gentle-press"},"noteVariants":["ink-scroll"],"cover":"cover/inkstone","assets":["background/inkstone","cover/inkstone","texture/couture-inkstone","effect/ink-fan","effect/ink-gold-thread"]},
+      {"id":"velour","name":"绛幕金霭","recipe":{"background":"velour","palette":"velour-gilt","noteSkin":"velvet-gilt","flash":"silk-resonance","motion":"weighted-press"},"noteVariants":["velvet-gilt"],"cover":"cover/velour","assets":["background/velour","cover/velour","texture/couture-velour"]}
+    ]
+  },
+});
+const CLASSIC_SLOTS=freeze({
+  "background/ink-paper":37,
+  "texture/ink-paper-grain":114,
+  "background/sandgold":38,
+  "texture/mineral-grain":115,
+  "background/spectral-field":39,
+  "background/mercury-void":40,
+  "background/analog-grain":41,
+  "background/lake":57,
+  "texture/moonwhite-reflection":53,
+  "background/stellar":58,
+  "texture/glass-reflection":54,
+  "background/forest":59,
+  "texture/porcelain-glaze":55,
+  "background/court":60,
+  "texture/walnut-basecolor":56,
+  "background/crystal":61,
+  "effect/prism-bloom":65,
+  "background/aurora":63,
+  "effect/aurora-plume":67,
+  "background/cloisonne":90,
+  "texture/couture-enamel":86,
+  "effect/enamel-wing":99,
+  "effect/enamel-wire":100,
+  "background/abyssal":91,
+  "texture/couture-abyssal":87,
+  "background/inkstone":92,
+  "texture/couture-inkstone":88,
+  "effect/ink-fan":101,
+  "effect/ink-gold-thread":102,
+  "background/velour":93,
+  "texture/couture-velour":89
+});
+// END approved classic scene data
+
+// Only the trusted manifest can map data to renderer slots. The file provides
+// static PNG/WebP bytes, never paths, style names, shader or script sources.
+function packCatalog(id){
+  if(packIds.has(id))return ART20_PACK_CATALOG;
+  if(!Object.hasOwn(CLASSIC_PACKS,id))fail('请选择炫彩场景、普通场景或二十种画风的完整包，或二十种画风的单套包。');
+  const {scenes}=CLASSIC_PACKS[id];
+  const requiredAssets=Object.fromEntries(FIELDS.map(field=>[field,{}]));
+  for(const {recipe,noteVariants,assets} of scenes){
+    requiredAssets.background[recipe.background]=assets.filter(key=>key.startsWith('background/')||key.startsWith('cover/'));
+    requiredAssets.palette[recipe.palette]=assets.filter(key=>key.startsWith('texture/'));
+    requiredAssets.flash[recipe.flash]=assets.filter(key=>key.startsWith('effect/'));
+    requiredAssets.motion[recipe.motion]=[];
+    for(const note of noteVariants)requiredAssets.noteSkin[note]=[];
+  }
+  return {
+    scenes,requiredAssets,
+    capabilities:Object.fromEntries(FIELDS.map(field=>[field,Object.keys(requiredAssets[field])])),
+    requiredCovers:Object.fromEntries(scenes.map(scene=>[scene.id,scene.cover])),
+  };
+}
+// Assemble exact v1 downloads on demand. The 18 large originals are already
+// installed via assets.js, as same-origin pictures or offline data URLs.
+async function builtInImage(slot,asset,win){
+  const source=STANDALONE_IMAGE_URLS[slot],prefix='data:'+asset.mime+';base64,';
+  if(source?.startsWith(prefix))return source.slice(prefix.length);
+  const response=await win.fetch(source,{mode:'same-origin',redirect:'error'});
+  if(!response.ok)fail('无法读取内置图片，请稍后重试。');
+  const blob=await response.blob();
+  if(blob.size!==asset.bytes)fail('内置图片与包清单不一致，请刷新后重试。');
+  return new Promise((resolve,reject)=>{
+    const reader=new win.FileReader();
+    reader.onload=()=>resolve(reader.result.slice(reader.result.indexOf(',')+1));
+    reader.onerror=reader.onabort=()=>reject(Error('内置图片读取失败。'));
+    reader.readAsDataURL(blob);
+  });
+}
+async function assembleClassicPack(template,win,options){
+  const {CLASSIC_ASSETS}=await import('./scene-classic.js');
+  const assets={};
+  for(const scene of template.scenes)for(const key of scene.assets){
+    const asset=CLASSIC_ASSETS[key];
+    assets[key]=asset.base64?asset:{...asset,base64:await builtInImage(CLASSIC_SLOTS[key],asset,win)};
+  }
+  // Verify the assembled bytes, preserving the original artist's field order.
+  const json=JSON.stringify({...template,assets});
+  await validateScenePack(json,options);
+  return new Blob([json],{type:'application/json'});
+}
 /** An IndexedDB transaction owns compare-and-swap and the complete package.
  * Unsupported/denied storage is explicitly session-only. A failed disk commit
  * is never relabelled as durable success and never replaces an older record. */
@@ -145,6 +275,10 @@ function createArt20SceneLibrary({indexedDB,clock=()=>Date.now()}={}){
    }catch{reject(Error('场景库暂不可读，原有内容保留。'));}
  });};
  return Object.freeze({get:id=>read('get',id),list:async()=>(await read('getAll')).filter(row=>row.pack),
+   async installedIds(){
+     // Avoid reading the large @active snapshot twice on each app startup.
+     return await open()?(await read('getAllKeys')).filter(key=>key!=='@active'):memory.list().map(row=>row.pack.id);
+   },
    async getActive(){const database=await open();return database?(await read('get','@active'))?.records??[]:activeRecords;},
    async setActive(records){
      const database=await open();if(!database){activeRecords=records;return {persisted:false};}
@@ -181,29 +315,55 @@ async function decodeArt20Image(bytes,mime,win=globalThis){
  });}finally{win.URL.revokeObjectURL(url);}
 }
 function createArt20PackManager({document:doc,window:win=globalThis,library=createArt20SceneLibrary(),decodeImage=(b,m)=>decodeArt20Image(b,m,win),digest}={}){
- let disposed=false,committing=false,sequence=0,plan,urls=[];const removers=[];
+ let disposed=false,committing=false,exporting=false,sequence=0,plan,urls=[];const removers=[];
+ let restoring=true,checking=false,hasInstalled=false;
+ const options={library,catalog:packCatalog,appVersion:ART20_APP_VERSION,decodeImage,digest};
  const byId=id=>doc?.getElementById(id),status=message=>{if(!disposed&&byId('art20PackStatus'))byId('art20PackStatus').textContent=message;};
  const listen=(node,type,callback)=>{if(!node)return;node.addEventListener(type,callback);removers.push(()=>node.removeEventListener(type,callback));};
- const clearPlan=()=>{plan=undefined;if(byId('art20PackConfirm'))byId('art20PackConfirm').hidden=true;};
+ const syncUse=()=>{
+   const use=byId('art20PackUse');
+   if(use&&!disposed)use.disabled=restoring||checking||committing||!!plan||!hasInstalled;
+ };
+ const clearPlan=()=>{plan=undefined;if(byId('art20PackConfirm'))byId('art20PackConfirm').hidden=true;syncUse();};
  const buildUrls=records=>{
-   const wanted=new Map();for(const row of [...records].sort((a,b)=>a.installedAt-b.installedAt))for(const scene of row.pack.scenes){const n=ART20_STYLES.find(s=>s.id===scene.id)?.number;if(n)wanted.set(n,row.pack.assets[scene.cover]);}
-   const next=[];try{for(const [number,asset] of wanted){const binary=win.atob(asset.base64),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));next.push({number,url:win.URL.createObjectURL(new Blob([bytes],{type:asset.mime}))});}return next;}catch(error){for(const item of next)win.URL.revokeObjectURL(item.url);throw error;}
+   const wanted=new Map();
+   for(const {pack} of [...records].sort((a,b)=>a.installedAt-b.installedAt)){
+     if(Object.hasOwn(CLASSIC_PACKS,pack.id)){
+       for(const scene of CLASSIC_PACKS[pack.id].scenes)for(const key of scene.assets){
+         const style=key===scene.cover?'--scene-cover-'+scene.id:'--standalone-image-'+CLASSIC_SLOTS[key];
+         wanted.set(style,pack.assets[key]);
+       }
+     }else for(const scene of pack.scenes){
+       const n=ART20_STYLES.find(s=>s.id===scene.id)?.number;
+       if(n)wanted.set('--art20-background-'+n,pack.assets[scene.cover]);
+     }
+   }
+   const next=[];
+   try{
+     for(const [style,asset] of wanted){
+       const bytes=decodeBase64(asset.base64,asset.bytes);
+       next.push({style,url:win.URL.createObjectURL(new Blob([bytes],{type:asset.mime}))});
+     }
+     return next;
+   }catch(error){for(const item of next)win.URL.revokeObjectURL(item.url);throw error;}
  };
  const applyUrls=next=>{
-   const old=urls;for(const {number}of old)doc?.body?.style?.removeProperty('--art20-background-'+number);
-   for(const {number,url}of next)doc?.body?.style?.setProperty('--art20-background-'+number,`url("${url}")`);
+   const old=urls;for(const {style}of old)doc?.body?.style?.removeProperty(style);
+   for(const {style,url}of next)doc?.body?.style?.setProperty(style,`url("${url}")`);
    urls=next;for(const {url}of old)win.URL.revokeObjectURL(url);
  };
  const prepare=async(input,{token:ownedToken}={})=>{
    if(committing)throw Error('当前场景包正在保存，请稍候。');
    const token=ownedToken??++sequence;if(token!==sequence)return null;clearPlan();status('正在校验场景、资源和兼容能力…');
-   const next=await prepareScenePackImport(input,{library,catalog:ART20_PACK_CATALOG,appVersion:ART20_APP_VERSION,decodeImage,digest});
-   if(!packIds.has(next.pack.id))throw Error('此入口支持二十种新画风的完整包或独立包。');
+   const next=await prepareScenePackImport(input,options);
    if(disposed||token!==sequence)return null;
-   plan=next;
+   // Another tab may have installed this pack after our initial inventory.
+   if(next.existing)hasInstalled=true;
+   plan=next;syncUse();
    const summary=byId('art20PackSummary'),details=byId('art20PackDetails');
-   if(summary)summary.textContent=next.summary.name+' · '+next.summary.sceneCount+' 套';
-   if(details)details.textContent=next.pack.scenes.map(scene=>scene.name).join('、')+'\n图片已解码，材质与特效兼容。确认后仅安装，不切换当前搭配。';
+   const change=next.kind==='install'?'新增':next.kind==='update'?'更新 v'+next.existing.revision+' →':'';
+   if(summary)summary.textContent=next.summary.name+' · '+next.summary.sceneCount+' 套 · '+change+' v'+next.summary.revision;
+   if(details)details.textContent=next.pack.scenes.map(scene=>scene.name).join('、')+'\n'+next.summary.assetCount+' 张图片已解码，资源共 '+(next.summary.resourceBytes/1048576).toFixed(2)+' MiB。确认后仅安装，不切换当前搭配。';
    const confirm=byId('art20PackConfirm'),commit=byId('art20PackCommit');if(confirm)confirm.hidden=false;if(commit)commit.disabled=!['install','update'].includes(next.kind);
    status(({identical:'此包已安装，内容相同，无需重复导入。',older:'这是较旧版本，当前版本保留。',conflict:'相同修订号的内容不同，请使用新修订版本。'})[next.kind]??'预检通过，请确认导入。');
    return next;
@@ -216,33 +376,100 @@ function createArt20PackManager({document:doc,window:win=globalThis,library=crea
      if(disposed||token!==sequence)throw Error('导入已取消');
      const result=await commitScenePackImport(selected,{library});
      if(result.status==='unchanged'||disposed)return result;
-     clearPlan();if(byId('art20PackUse'))byId('art20PackUse').disabled=false;
-     status(selected.summary.name+'已安装'+(result.record.persisted?'并保存在本机。':'，仅本次有效；此浏览器未允许本机保存。')+' 当前外观保持不变；点“使用已导入素材”启用。');
+     hasInstalled=true;clearPlan();
+     status(selected.summary.name+'已安装'+(result.record.persisted?'并保存在本机。':'，仅本次有效。此浏览器未允许本机保存。')+' 当前外观保持不变。点“使用已导入素材”启用。');
      return result;
    }
-   finally{committing=false;if(!disposed)for(const id of ['art20Import','art20PackCancel'])if(byId(id))byId(id).disabled=false;}
+   finally{committing=false;syncUse();if(!disposed)for(const id of ['art20Import','art20PackCancel'])if(byId(id))byId(id).disabled=false;}
  };
  const validateRecords=async records=>{
-   const valid=[];for(const row of records){const p=await prepareScenePackImport(row.pack,{library,catalog:ART20_PACK_CATALOG,appVersion:ART20_APP_VERSION,decodeImage,digest});if(packIds.has(p.pack.id))valid.push({...row,pack:p.pack});}return valid;
+   const valid=[];
+   for(const row of records){
+     const pack=await validateScenePack(row.pack,options);
+     if((row.id!==undefined&&row.id!==pack.id)||await fingerprintScenePack(pack,options)!==row.fingerprint)fail('本地场景包与安装记录不符。');
+     valid.push({...row,pack});
+   }
+   return valid;
  };
  const activate=async()=>{
-   if(disposed||committing)throw Error('请先完成当前导入');
-   const token=++sequence;clearPlan();committing=true;let next=[];
-   try{const records=await validateRecords(await library.list());next=buildUrls(records);if(disposed||token!==sequence)throw Error('素材启用已取消');const saved=await library.setActive?.(records);if(disposed||token!==sequence){for(const {url}of next)win.URL.revokeObjectURL(url);return false;}applyUrls(next);status('已使用导入素材'+(saved?.persisted?'，已在本机保存。':'，仅本次有效。')+' 画风和五个部件的选择保持不变。');return true;}catch(error){for(const {url}of next)win.URL.revokeObjectURL(url);throw error;}finally{committing=false;}
+   if(disposed||committing||checking||restoring||plan)throw Error('请先完成当前导入');
+   const token=++sequence;committing=true;syncUse();let next=[];
+   const pick=byId('art20Import');if(pick)pick.disabled=true;
+   status('正在校验和启用已安装的素材…');
+   try{
+     const records=await validateRecords(await library.list());
+     if(disposed||token!==sequence)throw Error('素材启用已取消');
+     next=buildUrls(records);
+     const saved=await library.setActive?.(records);
+     if(disposed||token!==sequence){for(const {url}of next)win.URL.revokeObjectURL(url);return false;}
+     applyUrls(next);
+     status('已使用导入素材'+(saved?.persisted?'，已在本机保存。':'，仅本次有效。')+' 画风和五个部件的选择保持不变。');
+     return true;
+   }catch(error){for(const {url}of next)win.URL.revokeObjectURL(url);throw error;}
+   finally{committing=false;syncUse();if(pick&&!disposed)pick.disabled=false;}
  };
  const restore=async()=>{
    const token=sequence;
-   try{const installed=await library.list();if(!disposed&&byId('art20PackUse'))byId('art20PackUse').disabled=!installed.length;
+   try{
+     const installed=await (library.installedIds?.()??library.list());
+     hasInstalled=hasInstalled||installed.length>0;
      // Stored content is treated as untrusted too. Revalidate before CSS use.
      const valid=await validateRecords(await library.getActive?.()??[]);
-     if(disposed||token!==sequence)return false;if(valid.length){applyUrls(buildUrls(valid));status('已恢复 '+valid.length+' 个本机场景包。可自由选择搭配。');}else if(installed.length){status('已恢复 '+installed.length+' 个已安装场景包；尚未启用，当前使用内置素材。');}return true;
+     if(disposed)return false;
+     // File selection during startup must not cancel the previous active
+     // snapshot. It owns the message, while activation waits for restoration.
+     if(valid.length)applyUrls(buildUrls(valid));
+     if(token===sequence&&!exporting){
+       if(valid.length)status('已恢复 '+valid.length+' 个本机场景包。可自由选择搭配。');
+       else if(installed.length)status('已恢复 '+installed.length+' 个已安装场景包，尚未启用，当前使用内置素材。');
+     }
+     return true;
    }catch{if(!disposed&&token===sequence)status('部分本机场景包未能恢复，已保留内置素材。');return false;}
+   finally{restoring=false;syncUse();}
  };
  listen(byId('art20Import'),'click',()=>byId('art20PackFile').click());
- listen(byId('art20PackFile'),'change',async event=>{const file=event.target.files?.[0];event.target.value='';if(!file||committing)return;const token=++sequence;clearPlan();status('正在读取场景包…');try{if(file.size>SCENE_PACK_LIMITS.fileBytes)throw Error('场景包超过64MiB');const input=await file.text();if(disposed||token!==sequence)return;await prepare(input,{token});}catch(error){if(sequence===token&&!committing){clearPlan();status(error.message);}}});
+ listen(byId('art20PackFile'),'change',async event=>{
+   const file=event.target.files?.[0];event.target.value='';
+   if(!file||committing)return;
+   const token=++sequence;checking=true;clearPlan();status('正在读取场景包…');
+   try{
+     if(file.size>SCENE_PACK_LIMITS.fileBytes)throw Error('场景包超过64MiB');
+     const input=await file.text();
+     if(disposed||token!==sequence)return;
+     await prepare(input,{token});
+   }catch(error){if(sequence===token&&!committing){clearPlan();status(error.message);}}
+   finally{if(sequence===token){checking=false;syncUse();}}
+ });
  listen(byId('art20PackCancel'),'click',()=>{if(committing)return;sequence++;clearPlan();status('已取消导入，当前搭配保持不变。');});
  listen(byId('art20PackCommit'),'click',async()=>{const button=byId('art20PackCommit');button.disabled=true;try{await commit();}catch(error){clearPlan();status(error.message);}});
- listen(byId('art20PackUse'),'click',async()=>{const button=byId('art20PackUse');button.disabled=true;try{await activate();}catch(error){status(error.message);}finally{if(!disposed)button.disabled=false;}});
+ listen(byId('art20PackUse'),'click',async()=>{try{await activate();}catch(error){status(error.message);}});
+ // The atelier mounts its export buttons after this module has initialized.
+ listen(doc,'click',async event=>{
+   const button=event.target.closest?.('[data-export-scene-pack]');
+   if(!button||committing||exporting||disposed)return;
+   const id='manmandan.scene.'+button.dataset.exportScenePack;
+   if(!Object.hasOwn(CLASSIC_PACKS,id))return;
+   const template=CLASSIC_PACKS[id],token=sequence;
+   const buttons=doc.querySelectorAll('[data-export-scene-pack]');
+   exporting=true;for(const item of buttons)item.disabled=true;
+   if(!plan)status('正在校验并打包'+template.name+'…');
+   try{
+     const blob=await assembleClassicPack(template,win,options);
+     if(disposed)return;
+     const link=doc.createElement('a'),url=win.URL.createObjectURL(blob);
+     try{
+       link.download=template.name+'-v'+template.revision+'.pianoscene.json';
+       link.href=url;link.hidden=true;doc.body.append(link);link.click();
+       if(token===sequence&&!plan)status('已请求下载'+link.download+'（'+(blob.size/1048576).toFixed(2)+' MiB）。');
+     }finally{
+       link.remove();
+       // Allow the browser to open the download before releasing its URL.
+       win.setTimeout(()=>win.URL.revokeObjectURL(url),30000);
+     }
+   }catch(error){
+     if(token===sequence)status('导出失败。'+(error.message?.startsWith('场景包')?error.message:'请检查内置素材是否完整，再重试。'));
+   }finally{exporting=false;if(!disposed)for(const item of buttons)item.disabled=false;}
+ });
  const ready=restore();
  return Object.freeze({prepare,commit,activate,ready,getDiagnostics:()=>({disposed,committing,pending:!!plan,activeBackgroundUrls:urls.length}),dispose(){if(disposed)return;sequence++;clearPlan();disposed=true;for(const remove of removers)remove();applyUrls([]);library.dispose?.();}});
 }

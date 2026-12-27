@@ -3,6 +3,36 @@ import {createPairer,sample} from './pairing-v2.js';
 import {bindRig,rig} from './hand-rig-v2.js';
 const compile=createPairer(),at=bindRig(rig);
 let presets;
+function channels(value,fallback){
+ const hex=/^#[\da-f]{6}$/i.test(value)?value:fallback;
+ return hex.slice(1).match(/../g).map(s=>parseInt(s,16));
+}
+// Keep the selected hue. A dark face gets ivory type, a light one gets ink.
+// Lift or shade only the middle tones that would leave the numeral ambiguous.
+function enamel(rgb){
+ const mix=(v,w)=>rgb.map(c=>Math.round(c+(v-c)*w));
+ const lum=a=>a.reduce((y,c,i)=>{
+  const x=c/255;
+  return y+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+ },0);
+ const dark=lum(rgb)<.19,shade=dark?0:255;
+ let w=0;
+ while(w<1&&(dark?lum(mix(0,w))>.105:lum(mix(255,w))<.35))w+=.04;
+ const css=a=>'rgb('+a.join(',')+')';
+ const face=css(mix(shade,w));
+ return {face,light:css(mix(255,dark ? .1 : w+.2*(1-w))),reflection:rgb.map(v=>v/255),
+         bone:dark?css(mix(255,.52)):face,ink:dark?'#fffdf7':'#081927',edge:dark?'#fffaeb':'#0b1b28'};
+}
+function handColors(){
+ const css=getComputedStyle(document.body);
+ const read=(name,fallback)=>channels(css.getPropertyValue('--scene-'+name).trim(),fallback);
+ // Balance warm and cool light separately from green/magenta spill.
+ const [r,g,b]=read('glow','#d2f8ff');
+ const warmth=Math.max(-.04,Math.min(.04,(r-b)*.00053));
+ const spill=Math.max(-.012,Math.min(.012,(g-(r+b)*.5)*.00035));
+ return {left:enamel(read('left','#6cd5d1')),right:enamel(read('right','#f6bd79')),
+         skylight:[warmth,spill,-warmth]};
+}
 export function mount(host){
  const $=id=>document.getElementById(id);
  const button=$('pairToggle'),status=$('pairStatus'),edit=$('pairEdit');
@@ -11,6 +41,10 @@ export function mount(host){
  let plan=null,on=false,epoch=0,id='',pending=false,cache=new Map(),last='',all=[],index=new Map();
  const surface=$('pairSkin'),style=$('pairStyle'),hint=$('pairHint');
  let renderer=null,loading=false,failed=false;
+ let colors=handColors();
+ document.addEventListener('pianoroll-theme-change',()=>{
+  colors=handColors();last='';if(on)host.redraw();
+ });
  try{
   const saved=localStorage.getItem('piano:handStyle:v3');
   if(['skin','bones','digits'].includes(saved))style.value=saved;
@@ -35,20 +69,20 @@ export function mount(host){
  surface.addEventListener('webglcontextrestored',()=>{failed=false;refreshSkin()});
  style.onchange=()=>{
   try{localStorage.setItem('piano:handStyle:v3',style.value)}catch{}
-  last='';refreshSkin();if(on)host.redraw();
+  last='';refreshSkin();if(on)host.layout();
  };
  function report(msg){status.textContent=msg}
  function visible(v){
   on=v;canvas.hidden=!v;
   stage.classList.toggle('pairOn',v);
-  button.textContent=v?'关闭指法':'开启指法';
+  button.textContent=v?'已开启':'已关闭';
   button.setAttribute('aria-pressed',String(v));
   last='';refreshSkin();host.layout();
  }
  function reset(){
   epoch++;plan=null;pending=false;button.disabled=false;
   if(on)visible(false);
-  button.textContent='开启指法';button.setAttribute('aria-pressed','false');
+  button.textContent='已关闭';button.setAttribute('aria-pressed','false');
   const source=host.read();
   id=source.hash;
   all=source.notes;
@@ -124,7 +158,7 @@ export function mount(host){
   const origin=geo.keys[0].center-left,scale=geo.whiteWidth/23.5;
   const depth=(height-lip)/110;
   const solid=renderer&&!surface.hidden;
-  if(solid)renderer.begin(width,height,dpr,origin,scale,lip,depth);
+  if(solid)renderer.begin(width,height,dpr,origin,scale,lip,depth,colors);
   const project=([x,y,z])=>[origin+scale*x,lip-y*(y<0?depth:lip/124)-z*.065];
   const dots=[];
   function line(points,width,color){
@@ -132,7 +166,7 @@ export function mount(host){
    ctx.lineWidth=width;ctx.strokeStyle=color;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
   }
   for(const hand of ['left','right']){
-   const color=hand==='left'?'#55dfc1':'#ffbf66';
+   const color=colors[hand];
    function dot(pitch,finger){
     const k=geo.keys[pitch-geo.low];
     if(k)dots.push([k.center-left,compact?lip*.54:lip-(k.black ? .51 : .19)*lip,color,finger]);
@@ -146,38 +180,59 @@ export function mount(host){
    const frame=at(plan,t,hand,geo.low);
    if(!frame)continue;
    const {f,misses}=frame;
-   const weight=Math.min(12,Math.max(3,scale*7));
+   const weight=Math.min(10,Math.max(3,scale*5.4));
    if(!misses.length&&solid)renderer.draw(frame);
    else if(!misses.length){
     const wrist=project(f.w),roots=f.digits.map(d=>project(d.joints[0]));
-    line([project(f.local(0,-70,0)),wrist],weight*3,'#142c31da');
+    line([project(f.local(0,-70,0)),wrist],weight*3,'#0b1d2ee0');
     ctx.beginPath();ctx.moveTo(...wrist);for(const p of roots)ctx.lineTo(...p);
-    ctx.closePath();ctx.fillStyle='#142c31c9';ctx.fill();
+    ctx.closePath();ctx.fillStyle='#102435a1';ctx.fill();
     for(const d of f.digits){
      const path=[wrist,...d.joints.map(project)];
-     line(path,weight+2,'#132e33cc');
-     line(path,weight,d.touch?color:'#a6bab9d4');
+     line(path,weight+2.2,'#0b1a29de');
+     line(path,weight,d.touch?color.bone:'#bacdd9dc');
      for(const [x,y] of path.slice(1,-1)){
-      ctx.beginPath();ctx.arc(x,y,weight*.36,0,Math.PI*2);ctx.fillStyle='#355253';ctx.fill();
+      ctx.beginPath();ctx.arc(x,y,weight*.72,0,Math.PI*2);ctx.fillStyle='#0d2433';ctx.fill();
+      ctx.beginPath();ctx.arc(x,y,weight*.43,0,Math.PI*2);ctx.fillStyle=d.touch?color.bone:'#e1e9eb';ctx.fill();
      }
     }
+    ctx.beginPath();ctx.arc(...wrist,weight*.86,0,Math.PI*2);
+    ctx.fillStyle='#0d2433';ctx.fill();ctx.strokeStyle=color.bone;ctx.lineWidth=1.5;ctx.stroke();
    }
    f.digits.forEach((d,i)=>{
     if(!d.touch)return;
     dot(d.activePitch,i+1);
    });
   }
-  for(const [x,y,color,num] of dots){
-   const r=compact?Math.max(5.5,Math.min(lip*.48,geo.whiteWidth*.37)):Math.max(6,Math.min(12,geo.whiteWidth*.42));
+  const radius=compact?Math.max(5.5,Math.min(lip*.44,geo.whiteWidth*.37)):Math.max(7.4,Math.min(11.75,geo.whiteWidth*.405));
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  for(const point of dots){
+   const [x,y,color,num]=point;
+   // On a phone give isolated notes a larger numeral. Only shrink crowded
+   // neighbours, keeping every marker centred on its key.
+   let r=radius;
+   if(geo.whiteWidth<2*radius+2)for(const other of dots){
+    if(point!==other)r=Math.min(r,Math.max(5,Math.hypot(x-other[0],y-other[1])*.46));
+   }
+   ctx.font='700 '+Math.round(r*1.37)+'px "Segoe UI",Arial,sans-serif';
    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
-   ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='#112e30';ctx.lineWidth=1.5;ctx.stroke();
-   ctx.fillStyle='#112e30';ctx.textAlign='center';ctx.textBaseline='middle';
-   ctx.font='bold '+Math.round(r*1.38)+'px sans-serif';ctx.fillText(num,x,y+.5);
+   const glaze=ctx.createLinearGradient(x,y-r,x,y+r);
+   glaze.addColorStop(0,color.light);glaze.addColorStop(.45,color.face);
+   ctx.shadowColor='rgba(4,11,21,.56)';ctx.shadowBlur=r*.29*dpr;ctx.shadowOffsetY=r*.13*dpr;
+   ctx.fillStyle=glaze;ctx.fill();ctx.shadowColor='transparent';
+   ctx.strokeStyle=color.edge;ctx.lineWidth=r>8?1.45:1;ctx.stroke();
+   if(r>8){
+    ctx.beginPath();ctx.arc(x,y,r-1.34,Math.PI*1.12,Math.PI*1.87);
+    ctx.strokeStyle='#fffce692';ctx.lineWidth=.95;ctx.stroke();
+   }
+   const label=ctx.measureText(num);
+   const glyphHeight=label.actualBoundingBoxAscent-label.actualBoundingBoxDescent;
+   ctx.fillStyle=color.ink;ctx.fillText(num,x,y+(glyphHeight||r)*.5);
   }
  }
  function paint(...args){try{draw(...args)}catch(e){
   if(renderer&&!surface.hidden){fallback();return paint(...args)}
-  on=false;canvas.hidden=true;surface.hidden=true;stage.classList.remove('pairOn');report('已暂停骨架显示，请切换乐曲重试');button.textContent='开启指法';button.setAttribute('aria-pressed','false')}}
+  on=false;canvas.hidden=true;surface.hidden=true;stage.classList.remove('pairOn');report('已暂停骨架显示，请切换乐曲重试');button.textContent='已关闭';button.setAttribute('aria-pressed','false')}}
  reset();
  return {reset,paint,enable,get enabled(){return on}};
 }

@@ -1,0 +1,829 @@
+/* Material preview. IDs keep the existing skin rules on the real keys and
+   notes, while only geometry lives here. 13 natural keys from F3 to D5. */
+#themeDialog.mm-atelier #themePreview {
+  --at-key-width: calc(100% / 13);
+  --at-depth: 29%;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  isolation: isolate;
+  scroll-margin: 0;
+}
+#themeDialog.mm-atelier #themePreview > span {display: none}
+#themeDialog.mm-atelier #themePreview .theme-preview-keyboard {
+  width: 100%;
+  height: var(--at-depth);
+  left: 0;
+  bottom: 0;
+  transform: none;
+  border-top: 1px solid #eec888a0;
+  box-shadow: 0 -2px 0 #0a182389, 0 -1px 18px #040c1730;
+}
+#themeDialog.mm-atelier #themePreview .key {
+  position: absolute;
+  top: 0;
+  bottom: auto;
+  width: var(--at-key-width);
+  height: 100%;
+  left: calc(var(--at-key) * var(--at-key-width));
+  padding: 0 0 5px;
+  pointer-events: none;
+}
+#themeDialog.mm-atelier #themePreview .key.black {
+  width: calc(.57 * var(--at-key-width));
+  left: calc((var(--at-key) - .285) * var(--at-key-width));
+  height: 64%;
+  z-index: 5;
+}
+#themeDialog.mm-atelier #themePreview .key > span {font: 600 11px/1.2 Georgia, serif}
+#themeDialog.mm-atelier #themePreview .theme-preview-roll {
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 100%;
+  height: calc(100% - var(--at-depth));
+  transform: none;
+}
+#themeDialog.mm-atelier #themePreview .theme-preview-roll .note {
+  top: auto;
+  bottom: 0;
+  left: calc((var(--at-key) + .14) * var(--at-key-width));
+  width: calc(.72 * var(--at-key-width));
+  height: 49%;
+  min-height: 28px;
+  max-height: 161px;
+}
+#themeDialog.mm-atelier #themePreview .theme-preview-roll .note.right {height: 31%; max-height: 113px}
+#themeDialog.mm-atelier #themePreview .theme-preview-roll .note.unknown {height: 40%; max-height: 136px}
+#themeDialog.mm-atelier #themePreview .note-label {font-size: 11px; bottom: 6px}
+#themeDialog.mm-atelier #themePreview :is(#impactPreview, #impactPlumePreview) {pointer-events: none}
+
+#themeDialog.mm-atelier #themePreview.at-short .theme-preview-roll .note {min-height: 0; height: 8px}
+#themeDialog.mm-atelier #themePreview.at-short .theme-preview-roll .note.right {height: 14px}
+#themeDialog.mm-atelier #themePreview.at-short .theme-preview-roll .note.unknown {height: 24px}
+
+/* The case is independent of the selected skin. The stage, small material
+   samples and timing of strikes remain owned by the visual engine. */
+body dialog#themeDialog.mm-atelier {
+  --at-ink: var(--mm-ivory, #f7efdc);
+  --at-warm: var(--mm-gold, #eac895);
+  --at-muted: var(--mm-muted, #a1b4bf);
+  --at-panel: var(--mm-panel, #10212f);
+  --at-deep: var(--mm-bg, #0a151f);
+  --at-raise: var(--mm-raised, #1a3040);
+  --at-rule: var(--mm-rule, rgba(182,204,219,.17));
+  --at-serif: var(--mm-serif, 'Noto Serif SC', 'Songti SC', STSong, SimSun, serif);
+  --at-sans: var(--mm-sans, 'Microsoft YaHei UI', 'PingFang SC', sans-serif);
+  --at-pad: clamp(18px, 2.2vw, 32px);
+  --at-gap: clamp(12px, 1.25vw, 20px);
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  margin: auto;
+  transform: none;
+  width: min(1336px, calc(100% - 64px));
+  max-width: none;
+  height: min(840px, calc(100dvh - 68px));
+  max-height: none;
+  grid-template-rows: auto minmax(0,1fr) auto;
+  color-scheme: dark;
+  color: var(--at-ink);
+  background: linear-gradient(120deg, #ffffff03 5%, #07101c0a 45%), var(--at-panel);
+  border: 1px solid #b9c1bd50;
+  border-top-color: #e6cfa780;
+  border-radius: 18px;
+  box-shadow: 0 28px 100px #01070f99, 0 6px 25px #01070f50, inset 0 1px #ffffff0a;
+  font: 400 14px/1.5 var(--at-sans);
+  overflow: hidden;
+  scroll-padding: 0;
+  overscroll-behavior: contain;
+}
+body #themeDialog.mm-atelier[open] {display: grid}
+#themeDialog.mm-atelier::backdrop {background: #020912ad; backdrop-filter: blur(9px)}
+#themeDialog.mm-atelier :is([hidden], [hidden][open]) {display: none !important}
+#themeDialog.mm-atelier :is(button, a.secondary, .art20-jumps button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 12px;
+  font: 500 14px/1.4 var(--at-sans);
+  color: var(--at-ink);
+  text-decoration: none;
+  white-space: normal;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  outline: 0;
+  box-shadow: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#themeDialog.mm-atelier :is(button:disabled, select:disabled) {opacity: .48; cursor: default}
+#themeDialog.mm-atelier :is(button.primary, #art20Import) {
+  color: #16222a;
+  background: linear-gradient(120deg, #f8deb5, var(--at-warm) 64%, #d9b277);
+  box-shadow: inset 0 1px #fff6dcad, 0 1px 4px #070d1440;
+  font-weight: 650;
+  padding: 0 17px;
+}
+#themeDialog.mm-atelier :is(h2,h3,legend,summary,strong,label,small,p) {margin: 0; color: inherit}
+#themeDialog.mm-atelier :is(.at-glyph) {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  flex: none;
+  pointer-events: none;
+}
+#themeDialog.mm-atelier .dialog-head {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(max-content,1fr) auto minmax(48px,1fr);
+  align-items: center;
+  gap: 20px;
+  margin: 0;
+  padding: 0 var(--at-pad);
+  border: 0;
+  border-bottom: 1px solid var(--at-rule);
+  background: linear-gradient(110deg, #ffffff06 0%, #ffffff00 60%);
+  box-shadow: none;
+}
+#themeDialog.mm-atelier #themeTitle {
+  font: 600 clamp(20px, 1.7vw, 24px)/1.4 var(--at-serif);
+  letter-spacing: .1em;
+  color: var(--at-ink);
+}
+#themeDialog.mm-atelier #themeClose {justify-self: end; width: 44px; height: 44px; margin-right: -10px; color: var(--at-muted)}
+#themeDialog.mm-atelier #themeClose .at-glyph {width: 22px; height: 22px}
+#themeDialog.mm-atelier .art20-jumps {
+  position: static;
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 32px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+#themeDialog.mm-atelier .art20-jumps button {
+  position: relative;
+  flex: none;
+  padding: 0 3px;
+  height: 70px;
+  font-size: 15px;
+  letter-spacing: .05em;
+  color: var(--at-muted);
+  white-space: nowrap;
+  border-radius: 0;
+}
+#themeDialog.mm-atelier .art20-jumps button[aria-selected=true] {color: var(--at-warm)}
+#themeDialog.mm-atelier .art20-jumps button[aria-selected=true]::after {
+  content: '';
+  position: absolute;
+  inset: auto 3px -1px;
+  height: 2px;
+  background: var(--at-warm);
+  box-shadow: 0 -3px 12px #ffcf7c55;
+}
+#themeDialog.mm-atelier .theme-body {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+}
+#themeDialog.mm-atelier .at-panel {min-width: 0; min-height: 0; display: flex; flex-direction: column}
+#themeDialog.mm-atelier .at-scroll {
+  display: block;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #bfd3da4d transparent;
+  padding: var(--at-pad);
+  scroll-padding-block: 12px;
+}
+#themeDialog.mm-atelier .theme-testbed {
+  position: relative;
+  display: block;
+  padding: var(--at-pad);
+  margin: 0;
+  border-radius: 0;
+  border: 0;
+  border-right: 1px solid var(--at-rule);
+  background: radial-gradient(ellipse at 50% 10%, #36526840 0, transparent 70%), var(--at-deep);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #bfd3da4d transparent;
+}
+#themeDialog.mm-atelier .at-spot {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 100%;
+  gap: var(--at-gap);
+}
+#themeDialog.mm-atelier .at-stage {
+  display: block;
+  flex: 1 0 188px;
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  outline: 1px solid #e4cfad55;
+  outline-offset: -1px;
+  box-shadow: 0 4px 18px #00000032;
+  background: #071018;
+  border-radius: 5px;
+}
+#themeDialog.mm-atelier .at-stage #themePreview {position: absolute; inset: 0}
+#themeDialog.mm-atelier .theme-testbed-heading {display: flex; gap: 12px; margin: 0; align-items: center; justify-content: space-between}
+#themeDialog.mm-atelier .at-caption {min-width: 0}
+#themeDialog.mm-atelier .at-series {display: block; color: var(--at-warm); font-size: 12px; letter-spacing: .15em; margin-bottom: 4px}
+#themeDialog.mm-atelier #themeTestbedTitle {
+  display: inline;
+  color: var(--at-ink);
+  font: 600 clamp(22px, 2.15vw, 32px)/1.35 var(--at-serif);
+  letter-spacing: .1em;
+  overflow-wrap: anywhere;
+}
+#themeDialog.mm-atelier .at-variant-name:not(:empty) {color: var(--at-muted); margin-left: 8px; font-size: 13px}
+#themeDialog.mm-atelier #themePreviewButton {min-height: 44px; flex: none; letter-spacing: .05em}
+#themeDialog.mm-atelier .theme-recipe {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 9px var(--at-gap);
+  margin: 0;
+  padding-top: var(--at-gap);
+  border-top: 1px solid var(--at-rule);
+}
+#themeDialog.mm-atelier .theme-recipe > div {position: relative; min-height: 44px; padding: 0 16px 0 0}
+#themeDialog.mm-atelier .theme-recipe dt {color: var(--at-muted); font-size: 12px; margin-bottom: 3px; line-height: 1.5}
+#themeDialog.mm-atelier .theme-recipe dd {color: var(--at-ink); font-size: 14px; margin: 0; line-height: 1.5; overflow-wrap: anywhere}
+#themeDialog.mm-atelier .at-part-link {position: absolute; inset: 0; width: 100%; justify-content: flex-end; padding: 0; color: var(--at-muted)}
+#themeDialog.mm-atelier .at-part-link .at-glyph {width: 12px; opacity: .7}
+#themeDialog.mm-atelier .at-effect-alert:not(:has(button:not([hidden]))) {display: none}
+#themeDialog.mm-atelier .at-effect-alert {font-size: 13px; color: var(--at-warm)}
+#themeDialog.mm-atelier #themeEffectRetry {color: var(--at-warm); padding: 0; text-decoration: underline}
+#themeDialog.mm-atelier .theme-pack-variants {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 9px;
+  padding: 0;
+  border: 0;
+}
+#themeDialog.mm-atelier .theme-pack-note {display: flex; flex-direction: column; gap: 6px; padding: 6px 2px; min-height: 56px; color: var(--at-muted); border-radius: 0; border-bottom: 1px solid var(--at-rule)}
+#themeDialog.mm-atelier .theme-pack-note[aria-pressed=true] {color: var(--at-warm); border-color: currentColor; background: #e5c5910c}
+#themeDialog.mm-atelier .theme-pack-note-art {width: min(92%, 90px); height: 16px}
+#themeDialog.mm-atelier .theme-pack-note-name {font-size: 12px}
+#themeDialog.mm-atelier .theme-pack-note-name b {font-size: 11px}
+
+/* A continuous shelf of real in-engine stills. Selection is drawn on the
+   photograph, independent from the focus outline around the whole button. */
+#themeDialog.mm-atelier .at-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: calc(var(--at-pad) * .5) var(--at-pad);
+}
+#themeDialog.mm-atelier .at-select {
+  display: inline-flex;
+  position: relative;
+  max-width: 100%;
+  min-width: 0;
+  align-items: center;
+}
+#themeDialog.mm-atelier .at-select select {
+  appearance: none;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 28px 0 0;
+  color: var(--at-ink);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font: 500 15px/1.4 var(--at-sans);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+#themeDialog.mm-atelier select :is(option, optgroup) {background: #162b39; color: var(--at-ink); font: 400 15px/1.5 var(--at-sans)}
+#themeDialog.mm-atelier .at-select .at-glyph {position: absolute; right: 0; width: 15px; height: 15px; color: var(--at-warm)}
+#themeDialog.mm-atelier .at-tools .at-select select {color: var(--at-warm); letter-spacing: .03em}
+#themeDialog.mm-atelier .at-summary {position: absolute; width: 1px; height: 1px; clip-path: inset(100%); overflow: hidden}
+#themeDialog.mm-atelier .at-search {display: flex; align-items: center; min-width: 0; width: 40%; max-width: 206px; gap: 8px; color: var(--at-muted); border-bottom: 1px solid var(--at-rule)}
+#themeDialog.mm-atelier .at-search input {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  height: 39px;
+  font: 400 14px/1.5 var(--at-sans);
+  color: var(--at-ink);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#themeDialog.mm-atelier .at-search input::placeholder {color: var(--at-muted); opacity: .95}
+#themeDialog.mm-atelier .at-search:focus-within {border-color: var(--at-warm)}
+#themeDialog.mm-atelier .at-scroll.at-shelf {padding-top: 2px}
+#themeDialog.mm-atelier .at-series-group + .at-series-group {margin-top: calc(var(--at-gap) * 1.4)}
+#themeDialog.mm-atelier .at-series-group[hidden] + .at-series-group {margin-top: 0}
+#themeDialog.mm-atelier .at-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 0 0 12px;
+  color: var(--at-muted);
+  font: 500 13px/1.55 var(--at-sans);
+  letter-spacing: .12em;
+}
+#themeDialog.mm-atelier .at-subtitle::after {content: ''; flex: 1; height: 1px; background: var(--at-rule)}
+#themeDialog.mm-atelier .at-grid {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: var(--at-gap);
+}
+#themeDialog.mm-atelier .at-grid .at-art {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto min-content;
+  align-items: center;
+  justify-content: normal;
+  gap: 7px 0;
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  overflow: visible;
+  color: var(--at-ink);
+  border: 0;
+  box-shadow: none;
+  text-align: start;
+  background: transparent;
+  scroll-margin-block: 4px;
+}
+#themeDialog.mm-atelier .at-grid .at-art > strong {
+  display: block;
+  grid-column: 1;
+  padding: 0;
+  margin: 0;
+  line-height: 1.5;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: .05em;
+}
+#themeDialog.mm-atelier .at-grid .at-art > .at-photo {
+  grid-column: 1/-1;
+  display: block;
+  position: relative;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  aspect-ratio: 420/230;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--at-raise);
+  outline: 1px solid #adbfcd30;
+  outline-offset: -1px;
+}
+#themeDialog.mm-atelier .theme-album .theme-background-card .theme-swatch[style]::after,
+#themeDialog.mm-atelier .at-pairing .theme-swatch[style]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: none;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--at-installed, none) center / cover;
+  pointer-events: none;
+}
+#themeDialog.mm-atelier .at-grid .at-art .at-cover, #themeDialog.mm-atelier .at-cover {
+  display: block;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  background: var(--at-deep);
+  transition: transform .35s cubic-bezier(.25,.76,.2,1);
+}
+#themeDialog.mm-atelier .at-grid .at-check {display: none; color: var(--at-warm); padding: 0}
+#themeDialog.mm-atelier .at-grid .at-check .at-glyph {width: 17px; stroke-width: 2.1}
+#themeDialog.mm-atelier .at-grid .at-art[aria-pressed=true] {color: var(--at-warm)}
+#themeDialog.mm-atelier .at-grid .at-art[aria-pressed=true] .at-photo {outline: 2px solid var(--at-warm); outline-offset: 1px}
+#themeDialog.mm-atelier .at-grid .at-art[aria-pressed=true] .at-check {display: inline-flex}
+#themeDialog.mm-atelier .at-empty {padding: 8vh 0; text-align: center; color: var(--at-muted)}
+#themeDialog.mm-atelier .at-link {color: var(--at-warm)}
+#themeDialog.mm-atelier .theme-footer {
+  position: static;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 20px;
+  border-top: 1px solid var(--at-rule);
+  padding: 8px var(--at-pad);
+  background: #060f1726;
+  color: var(--at-muted);
+  min-height: 60px;
+}
+#themeDialog.mm-atelier .theme-options {display: flex; align-items: center; gap: var(--at-pad); flex-wrap: nowrap; margin: 0}
+#themeDialog.mm-atelier .theme-options label {display: flex; align-items: center; gap: 9px; min-height: 42px; font-size: 13px; cursor: pointer; color: var(--at-ink); white-space: nowrap}
+#themeDialog.mm-atelier .theme-options input[type=checkbox] {
+  appearance: none;
+  position: relative;
+  display: inline-block;
+  width: 32px;
+  height: 18px;
+  min-height: 0;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  background: #2f4452;
+  border: 1px solid #b6d2e52b;
+  border-radius: 10px;
+  box-shadow: inset 0 1px 2px #0003;
+  cursor: pointer;
+}
+#themeDialog.mm-atelier .theme-options input[type=checkbox]::after {content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #c0d1dc; transition: transform .17s ease}
+#themeDialog.mm-atelier .theme-options input[type=checkbox]:checked {background: var(--at-warm)}
+#themeDialog.mm-atelier .theme-options input[type=checkbox]:checked::after {transform: translateX(14px); background: #172b3a}
+#themeDialog.mm-atelier .at-storage {flex: 1; min-width: 0; text-align: right; color: var(--at-muted)}
+#themeDialog.mm-atelier #themeSaveStatus {font-size: 12px; margin: 0; padding: 0; line-height: 1.5; color: inherit}
+#themeDialog.mm-atelier #themeReset {font-size: 13px; color: var(--at-muted); padding: 0; white-space: nowrap}
+#themeDialog.mm-atelier #themeReset .at-glyph {width: 16px}
+#themeDialog.mm-atelier[data-at-view=preview] .theme-testbed {grid-column: 1/-1; border: 0}
+#themeDialog.mm-atelier[data-at-view=preview] .theme-recipe {grid-template-columns: repeat(6,minmax(0,1fr))}
+#themeDialog.mm-atelier[data-at-view=preview] .at-variants {max-width: 460px}
+
+/* Match the artwork to the actual visible area above the keybed. */
+body:is([data-background=nocturne],[data-background=auroral],[data-background=sidereal]) #themeDialog.mm-atelier #themePreview::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 var(--at-depth);
+  pointer-events: none;
+  background: inherit;
+}
+body[data-background=nocturne] #themeDialog.mm-atelier #themePreview::before {background-position: 67% center}
+
+/* One compact mixer, followed by the background and keyboard drawers. */
+#themeDialog.mm-atelier .theme-custom {display: block; padding: 0; margin: 0}
+#themeDialog.mm-atelier .theme-component-group {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px var(--at-gap);
+  margin: 0 0 25px;
+  padding: 0;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+#themeDialog.mm-atelier .theme-component-group legend {display: block; padding: 0 0 14px; color: var(--at-warm); font: 600 18px/1.4 var(--at-serif); letter-spacing: .07em}
+#themeDialog.mm-atelier .theme-component-group > label {display: grid; grid-template-columns: minmax(0,1fr); gap: 2px; min-width: 0; padding: 0; margin: 0; color: var(--at-muted); font-size: 13px; font-weight: 400}
+#themeDialog.mm-atelier .theme-component-group .at-select {border-bottom: 1px solid var(--at-rule)}
+#themeDialog.mm-atelier .theme-component-group select {height: 43px; min-height: 43px; padding-inline: 0 20px; font-size: 14px; text-align: start; color: var(--at-ink)}
+#themeDialog.mm-atelier .theme-component-group .at-select:focus-within {border-color: var(--at-warm)}
+#themeDialog.mm-atelier #themeFxIntensityHint {
+  grid-column: 1/-1;
+  order: 1;
+  min-height: 0;
+  padding: 0;
+  font: 400 12px/1.6 var(--at-sans);
+  color: var(--at-muted);
+}
+#themeDialog.mm-atelier :is(.theme-album, .theme-cabinet) {display: block; padding: 0; margin: 0; border: 0; border-top: 1px solid var(--at-rule); border-radius: 0; background: none}
+#themeDialog.mm-atelier :is(.theme-album, .theme-cabinet) > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 63px;
+  padding: 0;
+  font: 600 17px/1.4 var(--at-serif);
+  color: var(--at-ink);
+  list-style: none;
+}
+#themeDialog.mm-atelier summary::-webkit-details-marker {display: none}
+#themeDialog.mm-atelier :is(.theme-album, .theme-cabinet) > summary small {margin: 0; font: 400 13px/1.5 var(--at-sans); color: var(--at-muted)}
+#themeDialog.mm-atelier :is(.theme-album, .theme-cabinet) > summary .at-glyph {margin-left: auto; color: var(--at-warm)}
+#themeDialog.mm-atelier details[open] > summary .at-glyph {transform: rotate(180deg)}
+#themeDialog.mm-atelier .theme-album-group {margin: 0; padding: 0; border: 0; background: none}
+#themeDialog.mm-atelier .theme-album-group > summary, #themeDialog.mm-atelier .theme-material-family > h3 {
+  display: flex;
+  align-items: center;
+  min-height: 43px;
+  margin: 0;
+  padding: 0;
+  font: 500 14px/1.4 var(--at-sans);
+  color: var(--at-muted);
+}
+#themeDialog.mm-atelier .theme-album-group > summary::before {content: ''; display: block; width: 6px; height: 6px; border-top: 1px solid var(--at-warm); border-right: 1px solid var(--at-warm); transform: rotate(45deg); margin: 0 11px 0 3px}
+#themeDialog.mm-atelier .theme-album-group[open] > summary::before {transform: rotate(135deg)}
+#themeDialog.mm-atelier .theme-album-group > summary span {font: inherit; color: inherit}
+#themeDialog.mm-atelier :is(.theme-material-family, .theme-material-grid, .theme-album-grid) {padding: 0; margin: 0}
+#themeDialog.mm-atelier :is(.theme-material-grid, .theme-album-grid) {display: grid; gap: var(--at-gap); grid-template-columns: repeat(3, minmax(0,1fr)); margin: 0 0 18px}
+#themeDialog.mm-atelier .theme-material-grid {grid-template-columns: repeat(4, minmax(0,1fr))}
+#themeDialog.mm-atelier :is(.theme-background-card,.theme-material-card) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 7px;
+  padding: 0;
+  text-align: start;
+  color: var(--at-ink);
+  border-radius: 0;
+  border: 0;
+  outline: 0;
+}
+#themeDialog.mm-atelier :is(.theme-background-card,.theme-material-card) strong {font: 500 13px/1.5 var(--at-sans); margin: 0; padding: 0; color: inherit}
+#themeDialog.mm-atelier :is(.theme-background-card,.theme-material-card) small {display: none}
+#themeDialog.mm-atelier :is(.theme-background-card,.theme-material-card)[aria-pressed=true] {color: var(--at-warm)}
+#themeDialog.mm-atelier :is(.theme-background-card,.theme-material-card)[aria-pressed=true] > span {outline: 2px solid var(--at-warm); outline-offset: 1px}
+#themeDialog.mm-atelier .theme-swatch {width: 100%; height: auto; aspect-ratio: 16/9; border-radius: 3px; background-size: cover; background-position: center}
+#themeDialog.mm-atelier .theme-swatch::after {content: none}
+#themeDialog.mm-atelier .theme-material-sample {border-radius: 3px}
+#themeDialog.mm-atelier .at-palette {display: block; width: 100%; height: 70px; overflow: hidden; border-radius: 3px}
+#themeDialog.mm-atelier .at-palette img {height: 356%; object-fit: cover; object-position: left bottom; transform: translateY(-71.9%)}
+#themeDialog.mm-atelier .theme-flash-recommendation {display: flex; align-items: center; gap: 6px; flex-wrap: wrap; border: 0; border-top: 1px solid var(--at-rule); border-radius: 0; padding: 12px 0; margin: 0; background: transparent}
+#themeDialog.mm-atelier .theme-flash-recommendation > div {flex: 1 1 80px}
+#themeDialog.mm-atelier .theme-flash-recommendation .theme-kicker {color: var(--at-muted); letter-spacing: .02em; font-size: 14px}
+#themeDialog.mm-atelier .theme-flash-recommendation button {background: var(--at-raise)}
+#themeDialog.mm-atelier .theme-flash-recommendation button[aria-pressed=true] {color: var(--at-warm); box-shadow: inset 0 0 0 1px currentColor}
+#themeDialog.mm-atelier #themeBaseline {display: inline-flex; padding: 0; width: auto; color: var(--at-muted); font-size: 13px}
+#themeDialog.mm-atelier #themeBaseline[aria-pressed=true] {color: var(--at-warm)}
+#themeDialog.mm-atelier .at-packs .at-triptych {display: flex; align-items: center; gap: 4px; overflow: hidden; width: 100%; height: clamp(72px, 17dvh, 172px); border-radius: 5px}
+#themeDialog.mm-atelier .at-triptych .at-cover {flex: 1 1 0; min-width: 0}
+#themeDialog.mm-atelier .at-packs #art20Title {margin: 21px 0 6px; color: var(--at-ink); font: 600 23px/1.4 var(--at-serif); letter-spacing: .07em}
+#themeDialog.mm-atelier .at-packs :is(.at-pack-caption, .art20-status, #art20PackDetails) {color: var(--at-muted); margin: 0; font: 400 14px/1.8 var(--at-sans); opacity: 1; overflow-wrap: anywhere}
+#themeDialog.mm-atelier .at-packs .art20-actions {display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 16px}
+#themeDialog.mm-atelier .at-packs .secondary:not(#art20Import) {background: var(--at-raise); color: var(--at-ink); font-size: 14px; padding: 0 15px}
+#themeDialog.mm-atelier .at-packs .art20-confirm {margin-top: 16px; padding: 16px 0 0; border: 0; border-radius: 0; border-top: 1px solid var(--at-rule); color: var(--at-warm)}
+#themeDialog.mm-atelier .at-file-size {margin-left: 10px; font-size: 13px; white-space: nowrap}
+#themeDialog.mm-atelier .at-packs #art20PackDetails {margin: 8px 0 16px; white-space: pre-line; font-size: 13px}
+#themeDialog.mm-atelier #art20PackCancel {margin-left: 10px}
+#themeDialog.mm-atelier .at-saves .theme-favorites {margin: 0; padding: 0; border: 0; background: none}
+#themeDialog.mm-atelier .at-saves .theme-favorite-slots {display: block}
+#themeDialog.mm-atelier .theme-favorite-slot {
+  display: grid;
+  grid-template-columns: minmax(100px, 33%) 1fr;
+  align-items: center;
+  gap: 4px var(--at-gap);
+  padding: 16px 0;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--at-rule);
+}
+#themeDialog.mm-atelier .at-favorite-cover {
+  grid-row: 1/4;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  aspect-ratio: 420/230;
+  overflow: hidden;
+  color: var(--at-muted);
+  background: linear-gradient(120deg, #a5ceeb0a, #1f42592c) var(--at-deep);
+  outline: 1px solid var(--at-rule);
+  outline-offset: -1px;
+}
+#themeDialog.mm-atelier .at-favorite-cover .at-glyph {width: 30px; height: 30px; stroke-width: 1}
+#themeDialog.mm-atelier .theme-favorite-slot > label {position: relative; display: flex; align-items: center; gap: 0; margin: 0; min-width: 0; color: var(--at-muted)}
+#themeDialog.mm-atelier .theme-favorite-slot > label .at-glyph {position: absolute; right: 3px; width: 16px}
+#themeDialog.mm-atelier .theme-favorite-slot input {
+  width: 100%;
+  min-width: 0;
+  min-height: 39px;
+  padding: 0 28px 0 0;
+  color: var(--at-ink);
+  font: 600 18px/1.3 var(--at-serif);
+  background: transparent;
+  border-radius: 0;
+  border: 0;
+  border-bottom: 1px solid var(--at-rule);
+  box-shadow: none;
+}
+#themeDialog.mm-atelier :is(.theme-favorite-summary, .theme-favorites-hint, .theme-favorites-status) {font: 400 13px/1.6 var(--at-sans); color: var(--at-muted); margin: 0}
+#themeDialog.mm-atelier .theme-favorites-status {margin-top: 18px; color: var(--at-warm)}
+#themeDialog.mm-atelier .theme-favorite-actions {display: flex; gap: 6px; flex-wrap: nowrap; margin-top: 3px}
+#themeDialog.mm-atelier .theme-favorite-actions button {padding: 0 12px; min-height: 38px; font-size: 13px; background: var(--at-raise); color: var(--at-ink)}
+#themeDialog.mm-atelier .theme-favorite-actions button:first-child {color: var(--at-warm)}
+#themeDialog.mm-atelier .theme-favorite-actions button:last-child {background: none; color: var(--at-muted)}
+
+@media (hover:hover) {
+  #themeDialog.mm-atelier :is(.art20-jumps button, #themeClose, #themeReset, .at-part-link, summary):hover {color: var(--at-warm)}
+  #themeDialog.mm-atelier .at-grid .at-art:hover > .at-photo, #themeDialog.mm-atelier :is(.theme-material-card,.theme-background-card):hover > span {outline: 1px solid var(--at-warm); outline-offset: 1px}
+  #themeDialog.mm-atelier .at-grid .at-art:hover .at-cover {transform: scale(1.035)}
+  #themeDialog.mm-atelier :is(.theme-pack-note, .secondary, #art20Import, button.primary):enabled:hover {filter: brightness(1.13)}
+  #themeDialog.mm-atelier .theme-favorite-actions button:last-child:enabled:hover {color: #ffc7b3}
+}
+#themeDialog.mm-atelier :is(button, input, summary, select, a):focus-visible {
+  outline: 2px solid #a5edeb !important;
+  outline-offset: 2px;
+}
+#themeDialog.mm-atelier .art20-jumps button:focus-visible {outline-offset: -3px}
+#themeDialog.mm-atelier .at-grid .at-art:focus-visible {outline-offset: 4px}
+body[data-reduced-motion=true] #themeDialog.mm-atelier .at-grid .at-art .at-cover {transition: none; transform: none}
+body[data-reduced-motion=true] #themeDialog.mm-atelier .theme-options input[type=checkbox]::after {transition: none}
+@media (prefers-reduced-motion:reduce) {
+  #themeDialog.mm-atelier .at-grid .at-art:hover .at-cover {transform: none}
+  #themeDialog.mm-atelier .at-grid .at-art .at-cover, #themeDialog.mm-atelier .theme-options input[type=checkbox]::after {transition: none}
+}
+@media (max-width:1120px), (max-height:715px) {
+  body dialog#themeDialog.mm-atelier {--at-pad: 20px; --at-gap: 13px; width: calc(100% - 30px); height: calc(100dvh - 30px); max-height: 840px}
+  #themeDialog.mm-atelier .theme-body {grid-template-columns: minmax(0,.88fr) minmax(0,1.12fr)}
+  #themeDialog.mm-atelier .art20-jumps button {height: 58px; font-size: 14px}
+  #themeDialog.mm-atelier .art20-jumps {gap: 18px}
+  #themeDialog.mm-atelier .theme-footer {min-height: 52px; padding-block: 4px}
+  #themeDialog.mm-atelier .at-stage {flex-basis: 158px}
+  #themeDialog.mm-atelier .at-tools {padding-block: 8px}
+  #themeDialog.mm-atelier .theme-recipe dd {font-size: 13px}
+  #themeDialog.mm-atelier .theme-pack-note-name {font-size: 11px}
+  #themeDialog.mm-atelier .theme-component-group {grid-template-columns: minmax(0,1fr); gap: 4px; margin-bottom: 16px}
+  #themeDialog.mm-atelier .theme-component-group legend {padding-bottom: 7px}
+  #themeDialog.mm-atelier .theme-component-group > label {grid-template-columns: minmax(100px,.8fr) minmax(0,1.4fr); gap: 8px; align-items: center}
+  #themeDialog.mm-atelier .theme-component-group select {text-align: end}
+}
+@media (max-width:920px) {
+  body dialog#themeDialog.mm-atelier {--at-pad: 16px; --at-gap: 12px}
+  #themeDialog.mm-atelier .at-grid {grid-template-columns: repeat(2,minmax(0,1fr))}
+  #themeDialog.mm-atelier .at-grid.atelier-originals {grid-template-columns: repeat(3,minmax(0,1fr))}
+  #themeDialog.mm-atelier .at-grid .at-art > strong {font-size: 13px; letter-spacing: .02em}
+  #themeDialog.mm-atelier .theme-recipe {grid-template-columns: repeat(2, minmax(0,1fr))}
+  #themeDialog.mm-atelier .theme-testbed-heading {gap: 6px}
+  #themeDialog.mm-atelier #themePreviewButton {min-height: 41px; padding: 0 10px; font-size: 13px; gap: 6px}
+  #themeDialog.mm-atelier .theme-material-grid {grid-template-columns: repeat(3,minmax(0,1fr))}
+  #themeDialog.mm-atelier .theme-favorite-actions button {padding: 0 9px}
+  #themeDialog.mm-atelier[data-at-view=preview] .theme-recipe {grid-template-columns: repeat(3,minmax(0,1fr))}
+  #themeDialog.mm-atelier .dialog-head {grid-template-columns: minmax(max-content,1fr) auto minmax(40px,1fr); gap: 10px}
+  #themeDialog.mm-atelier .art20-jumps {gap: 10px}
+  #themeDialog.mm-atelier .art20-jumps button {font-size: 13px}
+  #themeDialog.mm-atelier .theme-options label {font-size: 12px}
+  #themeDialog.mm-atelier .theme-footer {gap: 12px}
+}
+/* A low landscape viewport keeps a live keyboard while the right pane scrolls. */
+@media (max-height:585px) and (min-width:581px) {
+  body dialog#themeDialog.mm-atelier {
+    --at-pad: 12px;
+    --at-gap: 9px;
+    width: 100%;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  #themeDialog.mm-atelier #themeTitle {font-size: 17px}
+  #themeDialog.mm-atelier .dialog-head {gap: 10px}
+  #themeDialog.mm-atelier .art20-jumps button {height: 45px}
+  #themeDialog.mm-atelier .theme-footer {min-height: 43px; padding-block: 0}
+  #themeDialog.mm-atelier .theme-recipe, #themeDialog.mm-atelier .at-series, #themeDialog.mm-atelier .at-variant-name {display: none}
+  #themeDialog.mm-atelier .theme-testbed {padding-block: 9px}
+  #themeDialog.mm-atelier .at-stage {flex-basis: 104px}
+  #themeDialog.mm-atelier #themeTestbedTitle {font-size: 20px}
+  #themeDialog.mm-atelier .theme-pack-note {min-height: 38px; padding: 2px; gap: 2px}
+  #themeDialog.mm-atelier .theme-pack-note-name {font-size: 11px}
+  #themeDialog.mm-atelier .at-tools {padding-block: 1px}
+  #themeDialog.mm-atelier .at-grid {grid-template-columns: repeat(3,minmax(0,1fr))}
+  #themeDialog.mm-atelier .at-subtitle {font-size: 12px; margin-bottom: 7px}
+  #themeDialog.mm-atelier .at-series-group + .at-series-group {margin-top: 9px}
+  #themeDialog.mm-atelier .at-scroll.at-shelf {padding-top: 5px}
+  #themeDialog.mm-atelier .at-grid .at-art {gap: 4px}
+  #themeDialog.mm-atelier .at-grid .at-art > strong {font-size: 13px}
+  #themeDialog.mm-atelier .at-variant-name, #themeDialog.mm-atelier .at-series {display: none}
+  #themeDialog.mm-atelier[data-at-view=preview] .at-variants {position: absolute; left: 32%; bottom: 10px; width: 36%}
+}
+@media (max-width:735px) and (min-width:581px) and (max-height:585px) {
+  #themeDialog.mm-atelier .art20-jumps {gap: 7px}
+  #themeDialog.mm-atelier .art20-jumps button {font-size: 12px; letter-spacing: 0; padding: 0 2px}
+  #themeDialog.mm-atelier .theme-body {grid-template-columns: minmax(0,.92fr) minmax(0,1.08fr)}
+  #themeDialog.mm-atelier .at-grid {grid-template-columns: repeat(2,minmax(0,1fr))}
+  #themeDialog.mm-atelier .at-grid.atelier-originals .at-art > strong {font-size: 12px}
+  #themeDialog.mm-atelier .theme-pack-note-name b {display: none}
+  #themeDialog.mm-atelier .theme-pack-note-name {font-size: 10px}
+  #themeDialog.mm-atelier .theme-component-group > label {grid-template-columns: 85px minmax(0,1fr)}
+  #themeDialog.mm-atelier .theme-favorite-slot {grid-template-columns: 77px minmax(0,1fr)}
+  #themeDialog.mm-atelier .theme-favorite-actions {grid-column: 1/-1}
+  #themeDialog.mm-atelier .at-favorite-cover {grid-row: 1/3}
+  #themeDialog.mm-atelier #themeSaveStatus {font-size: 11px}
+  #themeDialog.mm-atelier #themeTestbedTitle {font-size: 17px; letter-spacing: .04em}
+}
+
+/* On a phone the preview stays above the current editor. */
+@media (max-width:735px) and (min-height:586px), (max-width:580px) {
+  body dialog#themeDialog.mm-atelier {
+    --at-pad: 16px;
+    --at-gap: 12px;
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    margin: 0;
+    border-radius: 0;
+    border: 0;
+  }
+  #themeDialog.mm-atelier .dialog-head {grid-template-columns: 1fr auto; gap: 0; padding-top: 4px}
+  #themeDialog.mm-atelier .art20-jumps {grid-column: 1/-1; grid-row: 2; justify-content: space-between; gap: 0}
+  #themeDialog.mm-atelier .art20-jumps button {height: 44px; font-size: 13px; line-height: 1.5; padding: 0; letter-spacing: .025em}
+  #themeDialog.mm-atelier #themeClose {grid-column: 2; grid-row: 1}
+  #themeDialog.mm-atelier .theme-body {grid-template-columns: minmax(0,1fr); grid-template-rows: auto minmax(0,1fr)}
+  #themeDialog.mm-atelier .theme-testbed {padding: 0 0 7px; border: 0; border-bottom: 1px solid var(--at-rule)}
+  #themeDialog.mm-atelier .at-spot > :not(.at-stage) {margin-inline: var(--at-pad)}
+  #themeDialog.mm-atelier .at-spot {gap: 6px}
+  #themeDialog.mm-atelier .at-stage {width: 100%; flex: 0 0 clamp(104px, 23dvh, 253px); border-radius: 0; outline: 0}
+  #themeDialog.mm-atelier .at-series, #themeDialog.mm-atelier .theme-recipe {display: none}
+  #themeDialog.mm-atelier #themeTestbedTitle {font-size: 20px; letter-spacing: .06em}
+  #themeDialog.mm-atelier .at-variant-name:not(:empty) {font-size: 12px; margin-left: 5px}
+  #themeDialog.mm-atelier .theme-pack-note {min-height: 43px; padding: 1px; gap: 3px}
+  #themeDialog.mm-atelier .theme-pack-note-name {font-size: 12px}
+  #themeDialog.mm-atelier .at-tools {padding: 1px var(--at-pad) 6px}
+  #themeDialog.mm-atelier .at-tools .at-select select {font-size: 14px}
+  #themeDialog.mm-atelier .at-search {width: 43%}
+  #themeDialog.mm-atelier .at-search input, #themeDialog.mm-atelier .theme-component-group select {font-size: 16px}
+  #themeDialog.mm-atelier .at-subtitle {font-size: 12px; margin-bottom: 8px}
+  #themeDialog.mm-atelier .at-grid {gap: 10px}
+  #themeDialog.mm-atelier .at-grid .at-art {gap: 4px}
+  #themeDialog.mm-atelier .at-grid .at-art > strong {font-size: 14px}
+  #themeDialog.mm-atelier .at-grid .at-check .at-glyph {width: 15px}
+  #themeDialog.mm-atelier .theme-footer {min-height: 0; display: grid; grid-template-columns: 1fr auto; gap: 0 7px; padding: 0 var(--at-pad)}
+  #themeDialog.mm-atelier .theme-options {gap: 15px}
+  #themeDialog.mm-atelier .theme-options label {font-size: 13px; gap: 7px}
+  #themeDialog.mm-atelier #themeReset {grid-row: 1; grid-column: 2; gap: 5px}
+  #themeDialog.mm-atelier .at-storage {grid-column: 1/-1; text-align: left; padding-bottom: 5px}
+  #themeDialog.mm-atelier #themeSaveStatus {font-size: 11px}
+  #themeDialog.mm-atelier .at-scroll.at-saves, #themeDialog.mm-atelier .at-scroll.at-mixer, #themeDialog.mm-atelier .at-scroll.at-packs {padding-top: 14px}
+  #themeDialog.mm-atelier .theme-favorite-slot {grid-template-columns: 28% minmax(0,1fr); padding-block: 10px}
+  #themeDialog.mm-atelier .theme-favorite-slot input {font-size: 16px}
+  #themeDialog.mm-atelier .theme-favorite-actions button {padding-inline: 11px; min-height: 40px}
+  #themeDialog.mm-atelier .theme-favorite-actions button:last-child {margin-left: auto}
+  #themeDialog.mm-atelier .at-packs .at-triptych {height: 89px}
+  #themeDialog.mm-atelier .at-packs #art20Title {font-size: 19px; margin-top: 15px}
+  #themeDialog.mm-atelier .at-packs :is(.at-pack-caption, .art20-status, #art20PackDetails) {font-size: 13px}
+  #themeDialog.mm-atelier[data-at-view=preview] .theme-body {grid-template-rows: minmax(0,1fr)}
+  #themeDialog.mm-atelier[data-at-view=preview] .theme-testbed {padding-bottom: var(--at-pad)}
+  #themeDialog.mm-atelier[data-at-view=preview] .at-spot {gap: var(--at-gap)}
+  #themeDialog.mm-atelier[data-at-view=preview] .at-stage {flex: 1 0 170px}
+  #themeDialog.mm-atelier[data-at-view=preview] .theme-recipe {display: grid; gap: 8px; grid-template-columns: repeat(3,minmax(0,1fr))}
+  #themeDialog.mm-atelier[data-at-view=preview] #themePreview {--at-depth: min(28%, 116px)}
+  #themeDialog.mm-atelier[data-at-view=preview] .at-series {display: block}
+}
+@media (max-width:365px) {
+  body dialog#themeDialog.mm-atelier {--at-pad: 11px; --at-gap: 9px}
+  #themeDialog.mm-atelier .art20-jumps button {font-size: 12px; letter-spacing: 0}
+  #themeDialog.mm-atelier .at-grid .at-art > strong {font-size: 13px}
+  #themeDialog.mm-atelier .theme-options label {font-size: 12px; gap: 5px}
+  #themeDialog.mm-atelier .theme-favorite-actions button {padding-inline: 7px}
+  #themeDialog.mm-atelier .theme-options {gap: 10px}
+  #themeDialog.mm-atelier #themeReset {font-size: 12px}
+}
+@media (max-height:615px) and (max-width:580px) {
+  #themeDialog.mm-atelier .at-stage {flex-basis: clamp(68px, 18dvh, 110px)}
+  #themeDialog.mm-atelier .theme-testbed-heading {min-height: 40px}
+  #themeDialog.mm-atelier .theme-testbed {padding-bottom: 4px}
+  #themeDialog.mm-atelier .at-spot {gap: 3px}
+  #themeDialog.mm-atelier :is(.at-grid, .at-grid.atelier-originals) {grid-template-columns: repeat(3,minmax(0,1fr))}
+  #themeDialog.mm-atelier .at-grid .at-art > strong {font-size: 12px}
+}
+@media (max-height:460px) and (max-width:580px) {
+  #themeDialog.mm-atelier .dialog-head {grid-template-columns: minmax(0,1fr) auto; gap: 9px; padding-top: 0}
+  #themeDialog.mm-atelier #themeTitle {position: absolute; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden}
+  #themeDialog.mm-atelier .art20-jumps {grid-row: 1; grid-column: 1}
+  #themeDialog.mm-atelier .art20-jumps button {font-size: 11px}
+  #themeDialog.mm-atelier .at-stage {display: none}
+  #themeDialog.mm-atelier[data-at-view=preview] .at-stage {display: block}
+}
+
+#themeDialog.mm-atelier .at-packs .at-exports {margin-top: 20px}
+#themeDialog.mm-atelier .at-packs .at-exports .secondary:not(#art20Import) {display: grid; grid-template-columns: 1fr auto auto; align-items: center; width: 100%; min-height: 48px; gap: 12px; padding: 0; border-radius: 0; text-align: start; background: none; border-bottom: 1px solid var(--at-rule)}
+#themeDialog.mm-atelier .at-packs .at-exports strong {font-weight: 500}
+#themeDialog.mm-atelier .at-packs .at-exports small {font: 400 13px/1.5 var(--at-sans); color: var(--at-muted)}
+#themeDialog.mm-atelier .at-packs .at-exports .at-glyph {color: var(--at-warm)}
+
+/* Favorites inherit the album artwork and show a crop of the exact keys.
+   These photographs use the same 420 by 230 frame throughout the gallery. */
+#themeDialog.mm-atelier .at-pairing {display:block;position:relative;width:100%;height:100%;overflow:hidden}
+#themeDialog.mm-atelier .at-pairing .theme-swatch {position:absolute;inset:0;aspect-ratio:auto;height:78%;border-radius:0}
+#themeDialog.mm-atelier .at-pairing :is(.at-strip, .theme-material-sample) {
+ position:absolute;inset:auto 0 0;display:block;width:100%;height:27.8%;border-radius:0;overflow:hidden
+}
+#themeDialog.mm-atelier .at-pairing .at-strip .at-cover {
+ position:absolute;bottom:0;left:0;width:100%;height:auto;max-height:none;object-fit:cover
+}

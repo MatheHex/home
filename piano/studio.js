@@ -3,6 +3,13 @@ import {createDraggableControl} from './controls.js';
 
 const $=id=>document.getElementById(id);
 const paths={
+  scene:'M3.5 6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z M3.5 16 9 10.5 14.5 16 17 13.5 20.5 17 M16 7a1.4 1.4 0 1 1-.001 2.8A1.4 1.4 0 0 1 16 7Z',
+  tempo:'M8.5 3h7L21 21H3zM5 16h14m-7 0 5.5-11m-4.8 5.4 3.7 1.8',
+  keyboard:'M2 6h20v12H2zM7 6v7h2V6M15 6v7h2V6M8 13v5M16 13v5',
+  fingers:'M6.5 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7a6.5 6.5 0 0 1-6.5 6.5c-3.5 0-5-1.6-6.4-4l-2.5-4.3Q2 10.8 4.7 11.3L6.5 13z',
+  sound:'M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
+  options:'M5 12a1 1 0 1 1-2 0 1 1 0 1 1 2 0Zm8 0a1 1 0 1 1-2 0 1 1 0 1 1 2 0Zm8 0a1 1 0 1 1-2 0 1 1 0 1 1 2 0Z',
+  arrow:'m10 5 7 7-7 7',
   previous:'M5 5v14M19 5 9 12l10 7z',
   next:'M19 5v14M5 5l10 7-10 7z',
   down:'m6 9 6 6 6-6',
@@ -49,12 +56,13 @@ export function createLayout({repaint,clearEffects,onFocus}){
  const saved=readPreference('layout',{});
  let compact=saved?.compact===true;
  let ratio=Number.isFinite(saved?.ratio)?clamp(saved.ratio,.15,1):.67;
- let labels=['auto','off','octaves'].includes(saved?.labels)?saved.labels:'auto';
+ let labels=['auto','all','off','octaves'].includes(saved?.labels)?saved.labels:'auto';
  let gesture,anchor=0,keyHeight=0,focused=false;
  function save(){writePreference('layout',{compact,ratio,labels});}
  function place(changed=false){
    const height=wrap.clientHeight,width=wrap.clientWidth;
    if(!height||!width)return;
+   wrap.classList.toggle('panorama',width>height*2.16);
    const hands=wrap.classList.contains('pairOn');
    const normal=Math.round(clamp(Math.min(width*.167,height*(hands?.197:.166)),Math.min(52,height*.25),hands?185:135));
    keyHeight=compact?Math.round(clamp(height*.027,12,21)):normal;
@@ -66,6 +74,18 @@ export function createLayout({repaint,clearEffects,onFocus}){
    wrap.style.setProperty('--strike-y',anchor+'px');
    wrap.style.setProperty('--depth',keyHeight+'px');
    wrap.style.setProperty('--hand-height',handHeight+'px');
+   // Keep current pitch names reachable on a narrow layout. Prefer the space
+   // below the hands. When the keyboard moves down, use the space between
+   // its lip and the fingertips, or float above a very shallow key band.
+   const room=height-anchor;
+   let nameOffset=hands&&!compact&&wrap.dataset.fingers!=='digits'?handHeight+4:keyHeight+27;
+   if(room-nameOffset<23){
+     if(!compact&&keyHeight>=78)nameOffset=5;
+     else if(height<=405&&room-keyHeight>=35)nameOffset=room-19;
+     else if(room-keyHeight>=48)nameOffset=room-23;
+     else nameOffset=-25;
+   }
+   wrap.style.setProperty('--name-offset',nameOffset+'px');
    wrap.classList.toggle('compact',compact);
    wrap.dataset.names=labels;
    const percent=Math.round(100*anchor/height);
@@ -95,6 +115,9 @@ export function createLayout({repaint,clearEffects,onFocus}){
      target.setPointerCapture?.(e.pointerId);
      wrap.classList.add('positioning');
    });
+   target.addEventListener('touchmove',e=>{
+     if(gesture?.target===target&&gesture.dragging&&e.cancelable)e.preventDefault();
+   },{passive:false});
    target.addEventListener('pointermove',e=>{
      if(gesture?.id!==e.pointerId)return;
      const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
@@ -157,9 +180,9 @@ export function dockButtons(actions) {
        if(source!=='pointer'&&source!=='keyboard')return;
        moved.add(id);element.classList.add('detached');
      },
-     onCommit:pos=>{
+     onCommit:(pos,{source})=>{
        const b=$(slot).getBoundingClientRect();
-       if(Math.hypot(b.left-pos.left,b.top-pos.top)<24){
+       if(Math.hypot(b.left-pos.left,b.top-pos.top)<(source==='keyboard'?0.75:24)){
          moved.delete(id);dock();
        }
      }

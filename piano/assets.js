@@ -140,7 +140,16 @@ export const STANDALONE_IMAGE_URLS=[
   "./art/138-d19fe73672.webp",
   "./art/139-b33aeee6cb.webp",
   "./art/140-39a5392f9f.webp",
-  "./art/141-6fa7c4c0c5.webp"
+  "./art/141-6fa7c4c0c5.webp",
+  "./art/nocturne/nocturne.webp",
+  "./art/nocturne/auroral.webp",
+  "./art/nocturne/sidereal.webp",
+  "./art/nocturne/nocturne-tall.webp",
+  "./art/nocturne/auroral-tall.webp",
+  "./art/nocturne/sidereal-tall.webp",
+  "./art/nocturne/nocturne-sm.webp",
+  "./art/nocturne/auroral-sm.webp",
+  "./art/nocturne/sidereal-sm.webp"
 ];
 {
   const rootStyle=document.documentElement?.style;
