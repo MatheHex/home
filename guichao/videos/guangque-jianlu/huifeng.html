@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081e22"><title>归潮 · 回锋｜挥击与周身斩</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:18px 14px 42px;background:#081e22;color:#f7edda;font:15px/1.6 system-ui,'Microsoft YaHei',sans-serif;max-width:860px}header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:9px}h1{font:600 28px/1.3 'Songti SC',serif;margin:4px 0 16px}small{color:#93c1bc;letter-spacing:2px}header span{color:#daba81;font-size:13px}nav{margin:0 0 12px}button,a{font:inherit;color:#abdfd3;border:1px solid #346263;padding:9px 12px;background:transparent;border-radius:6px;cursor:pointer}button[aria-pressed=true]{color:#081e22;background:#9ee5d2;border-color:#9ee5d2}button{flex:1;touch-action:manipulation}video{width:100%;max-height:69vh;display:block;margin:auto;background:#051619;object-fit:contain}video[poster="huifeng.jpg"]{width:min(100%,51.55vh);aspect-ratio:1088/1456}video[poster="huifeng-live.jpg"]{aspect-ratio:16/9}p{color:#bad7d1;margin:12px 0}section{gap:6px;flex-wrap:wrap}section button{font-size:14px;white-space:nowrap;padding:9px 4px}footer{margin-top:25px;color:#9cbeb9;font-size:13px;border-top:1px solid #305256;padding-top:14px}a{display:inline-block;text-decoration:none;margin-top:10px;font-size:14px}
+@media(max-height:540px) and (orientation:landscape){video{max-height:94vh}video[poster="huifeng.jpg"]{width:70vh}h1,header{display:none}}
+</style></head>
+<body><header><small>归潮　/　光阙剑录</small><span>苍梧山门　0.6.1</span></header>
+<h1>回锋 · 挥击与周身斩</h1>
+<nav><button aria-pressed="true">半速对照</button><button aria-pressed="false">原速实战 · 有声</button></nav>
+<video controls playsinline preload="metadata" poster="huifeng.jpg" src="huifeng.mp4" loop></video>
+<p id="intro">上方是新剑光，下方是修改前的 0.6.0。两版使用同一组操作，按半速同步播放，无声。</p>
+<section aria-label="跳转到招式"></section>
+<a href="huifeng.mp4">单独打开对照视频</a>　<a href="huifeng-live.mp4">单独打开实战视频</a>
+<footer>左键挥剑，右键周身斩。看第一剑从剑尖带出的亮线，再看周身斩最后一击的六道剑光如何散开。对照用游戏固定步进录制，实战保留浏览器正常速度和游戏原声。</footer>
+<script>
+const v=document.querySelector('video'),tabs=[...document.querySelectorAll('nav button')],intro=document.querySelector('#intro'),pair=intro.textContent
+const play=()=>v.play().catch(()=>{})
+function select(i,go){
+ tabs.forEach((el,k)=>el.setAttribute('aria-pressed',String(k===i)))
+ const src=i?'huifeng-live':'huifeng'
+ if(go){v.pause();v.poster=src+'.jpg';v.src=src+'.mp4';v.load()}
+ intro.textContent=i?'实战连录，先俯视，再越肩。第二次周身斩从第 8.6 秒开始。':pair
+ const bar=document.querySelector('section')
+ bar.replaceChildren()
+ const names=i?['连挥','第一轮','越肩','第二轮']:['俯视挥击','周身斩','越肩挥击','周身斩']
+ const cues=i?[0,1.45,4.42,8.38]:[0,2.35,5.47,7.82]
+ names.forEach((n,j)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{v.currentTime=cues[j];play()};bar.appendChild(b)})
+ if(go)play()
+}
+tabs.forEach((b,i)=>b.onclick=()=>select(i,true))
+select(0,false)
+</script></body></html>
