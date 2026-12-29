@@ -1,0 +1,9 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>文明长卷 · V14B</title><style>body{background:#fbf7eb;color:#594736;text-align:center;margin:22vh auto;font:18px/2 Georgia,serif}a{color:#176459}</style><body><h1>文明长卷</h1><p id="progress">正在展开长卷 · Loading · Cargando · Wird geladen</p><a href="../#world">原版地图 · Map · Mapa · Karte</a><script>
+(async()=>{try{
+const arr=await Promise.all(Array.from({length:24},async(_,i)=>{const res=await fetch('./book-'+i+'.bin');if(!res.ok)throw Error(res.status);return res.arrayBuffer()}))
+const data=new Uint8Array(await new Blob(arr).arrayBuffer())
+const html=await (data[0]===31?new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).text():new TextDecoder().decode(data))
+if(!html.startsWith('<!doctype html>')||!html.includes('poly14'))throw Error('Invalid edition')
+document.open();document.write(html);document.close()
+}catch(e){document.querySelector('#progress').textContent='加载失败 · Reload / Recargar / Neu laden'}})()
+</script></body></html>
