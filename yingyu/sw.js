@@ -1,5 +1,5 @@
-const cache='yingyu-shell-2';
-const files=['./','index.html','mark.svg','express.svg','express.vlesson','downfall.jpg','studio.css?v=2','fflate.js','package.js','studio.js?v=2','downfall.js'];
+const cache='yingyu-shell-3';
+const files=['./','index.html','mark.svg','express.svg','express.vlesson','downfall.jpg','studio.css?v=3','fflate.js','grammar.css','grammar-lessons.js','package.js?v=3','studio.js?v=3','grammar.js','downfall.js?v=3'];
 const urls=new Map(files.map(v=>{const url=new URL(v,self.registration.scope);return [url.pathname,url.href]}));
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(cache);

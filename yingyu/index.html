@@ -7,12 +7,15 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>映语 · 影片精听</title>
-<link rel="stylesheet" href="studio.css?v=2">
+<link rel="stylesheet" href="studio.css?v=3">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCI+PGNpcmNsZSBjeD0iMjQiIGN5PSIyNCIgcj0iMjMiIGZpbGw9IiNmNGJmNzMiLz48cGF0aCBkPSJNMTIgMjF2N204LTE3djI2bTgtMjF2MTZtOC0xM3Y4IiBzdHJva2U9IiMxNDE2MTgiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+DQo=">
 <script defer src="fflate.js"></script>
-<script defer src="package.js"></script>
-<script defer src="studio.js?v=2"></script>
-<script defer src="downfall.js"></script>
+<link rel="stylesheet" href="grammar.css">
+<script defer src="grammar-lessons.js"></script>
+<script defer src="package.js?v=3"></script>
+<script defer src="studio.js?v=3"></script>
+<script defer src="grammar.js"></script>
+<script defer src="downfall.js?v=3"></script>
 </head>
 <body>
 <header>
@@ -31,7 +34,7 @@
       <div class="featureInfo">
         <span class="filmLabel" lang="de">Der Untergang　·　2004</span>
         <h2 id="filmName">帝国的毁灭</h2>
-        <p>01:57　·　5 章　·　25 句　·　原音与 AI 示范</p>
+        <p>01:57　·　5 章　·　25 条字幕　·　原音与 AI 示范　·　逐词语法</p>
         <div id="movieActions">
           <button id="openMovie" class="gold">进入课程　▶</button>
           <button id="order">00:56　这是命令！</button>
@@ -67,6 +70,7 @@
 <section id="studio" hidden>
   <div id="bar"><h1 id="title"></h1>
     <div class="group" id="tracks"><button id="original">影片原音</button><button id="guide">AI 示范</button></div>
+    <button id="syntaxToggle" hidden aria-controls="micro" aria-expanded="false" title="查看整句结构 · G">句子语法</button>
     <button id="languages">字幕</button>
   </div>
   <div id="workspace">
@@ -102,6 +106,15 @@
   </div>
 </section>
 </main>
+<section id="micro" role="region" aria-label="语法小卡" popover="manual" hidden>
+  <div id="microHead">
+    <button id="passage">本段</button><button id="whole">整句</button><button id="token">逐词</button><button id="sense">词义</button>
+    <span id="microGap"></span>
+    <button id="beforeWord" aria-label="上一个词">‹</button><small id="microIndex"></small><button id="afterWord" aria-label="下一个词">›</button>
+    <button id="closeMicro" aria-label="关闭小卡">×</button>
+  </div>
+  <div id="microBody"></div>
+</section>
 <dialog id="dialog"><div id="head"><strong id="heading"></strong><button id="close" aria-label="关闭">×</button></div><div id="body"></div></dialog>
 <div id="toast" role="status" hidden></div>
 </body></html>

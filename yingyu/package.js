@@ -95,6 +95,7 @@ async function unpack(file){
   check(seen.size===5);
   const m=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(files['manifest.json']));
   verifyLesson(m);
+  indexGrammar(m);
   for(const k of sizes.keys()){
     if(k==='manifest.json')continue;
     const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',files[k]));
@@ -127,4 +128,70 @@ function shelf(action,id,payload){
       tx.onabort=()=>{db.close();reject(tx.error)};
     };
   });
+}
+
+// Each occurrence belongs to one unit, which can extend over several caption cues.
+function indexGrammar(m){
+  const embedded=Object.hasOwn(m,'grammar');
+  const rows=embedded?m.grammar:grammarLessons.find(x=>x.id===m.id&&x.revision===m.revision&&x.media===m.sha256?.['media.mp4'])?.grammar;
+  for(const c of m.cues)delete c.syntax;
+  if(!embedded&&!rows)return;
+  const text=(s,max)=>typeof s==='string'&&s.trim().length>0&&s.length<=max;
+  const seq=(xs,max)=>Array.isArray(xs)&&xs.length&&xs.length<=max;
+  let first=0;
+  function must(ok){check(ok,'第 '+(first+1)+' 条字幕的语法与原词不匹配。')}
+  try{
+    must(seq(rows,m.cues.length));
+    const contextual=rows.some(g=>g&&Object.hasOwn(g,'context'));
+    let passage=null;
+    for(const unit of rows){
+      must(text(unit?.kind,64)&&text(unit.summary,180)&&seq(unit.cues,64)&&seq(unit.parts,128)&&seq(unit.words,512));
+      if(contextual){
+        const ctx=unit.context;
+        must(text(ctx?.role,24)&&text(ctx.note,180));
+        if(Object.hasOwn(ctx,'lead')){
+          must(text(ctx.lead,64));passage=[];
+        }
+        must(passage&&passage.length<64);
+        passage.push({first,last:first+unit.cues.length-1,role:ctx.role,note:ctx.note,lead:ctx.lead});
+      }
+      const at=[], positions=[],starts=[];
+      for(const [k,id] of unit.cues.entries()){
+        const c=m.cues[first+k];
+        must(c&&c.id===id);
+        starts.push(at.length);
+        const raw=c.text[m.sourceLanguage];
+        let p=0;
+        for(const [n,w] of c.words.entries()){
+          const a=unit.words[at.length];
+          must(a&&a.text===w.text&&text(a.pos,52)&&text(a.role,52)&&text(a.why,180)&&
+            ['gloss','lemma'].every(t=>!Object.hasOwn(a,t)||text(a[t],80)));
+          const index=raw.indexOf(w.text,p);
+          must(index>=p);
+          positions.push(index);p=index+w.text.length;
+          at.push({cue:first+k,n,word:w});
+        }
+        const end=at.length;
+        for(let j=starts[k];j<end;j++){
+          at[j].label=raw.slice(j===starts[k]?0:positions[j],j+1<end?positions[j+1]:raw.length);
+          if(j+1===end&&k+1<unit.cues.length)at[j].label+=' ';
+        }
+      }
+      must(at.length===unit.words.length);
+      let offset=0;
+      const parts=unit.parts.map(part=>{
+        must(text(part?.role,36)&&text(part.note,180)&&Number.isInteger(part.size)&&part.size>=1&&part.size<=at.length-offset);
+        const start=offset;offset+=part.size;
+        return {...part,start,end:offset,label:at.slice(start,offset).map(v=>v.label).join('').trim()};
+      });
+      must(offset===at.length);
+      for(const [k,start] of starts.entries())m.cues[first+k].syntax={unit,at,parts,start,first,passage};
+      first+=unit.cues.length;
+    }
+    must(first===m.cues.length);
+  }catch(error){
+    // A different edit of the same legacy video must never inherit unrelated tags.
+    for(const c of m.cues)delete c.syntax;
+    if(embedded)throw error;
+  }
 }

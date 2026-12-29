@@ -1,0 +1,79 @@
+:root{--mint:#99d5c4}
+#syntaxToggle{display:inline-flex;align-items:center;gap:7px;background:#213632;color:var(--mint);padding:9px 14px;white-space:nowrap}
+#syntaxToggle:before{content:'';width:14px;height:13px;display:block;background:linear-gradient(currentColor,currentColor) 0 0/100% 2px,linear-gradient(currentColor,currentColor) 100% 50%/71% 2px,linear-gradient(currentColor,currentColor) 100% 100%/71% 2px,linear-gradient(currentColor,currentColor) 0 0/1px 100%;background-repeat:no-repeat}
+#syntaxToggle:is(:hover,[aria-expanded=true]){background:#2b4741;color:#d0f8ec}
+#captions.studying .lit{color:inherit;background:transparent}
+#captions.studying button.inStudy{background:#36423f;color:#b8efdc;text-decoration:underline;text-decoration-color:var(--mint);text-underline-offset:4px}
+#micro{position:fixed;inset:auto;z-index:80;margin:0;padding:0;overflow:hidden;display:flex;flex-direction:column;
+background:#1d2227;color:var(--fg);border:1px solid #465158;border-radius:14px;
+box-shadow:0 9px 35px #05080bc2,0 1px 3px #0006;font-size:14px;line-height:1.5;max-width:calc(100vw - 18px);text-align:left}
+#micro::backdrop{background:transparent;pointer-events:none}
+#micro button{font-size:13px;padding:5px 9px;background:transparent;border-radius:7px;line-height:1.45}
+#micro button:focus-visible{outline-offset:-2px}
+#micro button:hover{color:white;background:#303841}
+#microHead{flex:none;display:flex;align-items:center;border-bottom:1px solid #343d43;padding:6px 7px;color:#b4bdc5;gap:1px}
+#microHead button[aria-pressed=true]{background:#2b443f;color:#b0ecdc;font-weight:600}
+#microHead #microGap{flex:1}
+#microHead #microIndex{font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center;min-width:35px;margin:0 2px}
+#microHead :is(#beforeWord,#afterWord,#closeMicro){padding:0;width:29px;height:30px;font-size:22px;line-height:1}
+#microHead #closeMicro{font-size:20px;margin-left:3px}
+#microHead :disabled{opacity:.27;cursor:default}
+#microBody{min-height:0;padding:12px 14px 13px;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;overflow-wrap:anywhere}
+#microBody p{color:#e0e3e5;margin:0}
+#micro .syntaxName{font-size:15px;line-height:1.45;letter-spacing:.015em}
+.syntaxParts{display:flex;flex-wrap:wrap;align-items:stretch;gap:5px;margin:10px 0}
+#micro .syntaxPiece{min-width:0;max-width:100%;text-align:left;color:#f5eee0;background:#272e34;box-shadow:inset 0 0 0 1px #394148;
+display:flex;flex-direction:column;justify-content:space-between;padding:5px 8px;font-size:15px}
+#micro .syntaxPiece span{font:500 16px/1.2 var(--serif);overflow-wrap:anywhere}
+.syntaxPiece small{display:block;margin-top:3px;font-size:11.5px;color:var(--mint)}
+.syntaxPiece:nth-child(even) small{color:var(--gold)}
+#micro .syntaxPiece[aria-pressed=true],#micro .syntaxPiece:hover{background:#334540;box-shadow:inset 0 0 0 1px #81ac9f}
+#micro .syntaxTip{font-size:13px;line-height:1.6}
+.wordTop{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px}
+.wordTop strong{font:600 23px/1.2 var(--serif);color:var(--gold)}
+.wordTop span{color:#eee;font-size:14px}
+#micro .wordForm{font-size:13px;color:var(--soft);margin:3px 0 9px}
+#micro .wordPair{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:6px;align-items:baseline;font-size:13px;line-height:1.6;margin-top:3px}
+#micro .wordPair small{color:var(--mint);font-size:12px}
+.wordActions{display:flex;align-items:center;gap:6px;margin-top:10px}
+#micro .wordActions button{background:#2d353c;padding:5px 11px}
+#micro .wordActions button:first-child{color:var(--gold)}
+#micro .wordActions button:last-child{margin-left:auto}
+#micro .wordActions button:hover{background:#3d474f}
+@media(max-width:720px){
+  #bar #syntaxToggle{margin-left:auto;padding:8px 10px;font-size:13px}
+  #bar #languages{margin-left:0}
+  #bar #syntaxToggle[hidden]+#languages{margin-left:auto}
+  #microHead{padding:6px}
+  #microHead button{padding:6px 8px}
+  #microBody{padding:11px 13px 12px}
+}
+@media(max-width:400px){
+  #syntaxToggle:before{display:none}
+  #bar{gap:6px}
+  #bar .group button{padding:6px 7px}
+  #bar #syntaxToggle,#bar #languages{padding:8px 7px;font-size:12px}
+}
+@media(max-width:350px){
+  #microHead button{padding:5px 6px}
+  #microHead :is(#beforeWord,#afterWord,#closeMicro){width:25px}
+  #microHead #microIndex{font-size:11px}
+}
+.boundWord{display:inline-block;max-width:100%;white-space:nowrap}
+#micro .syntaxExcerpt{display:none}
+#micro .tight .syntaxPiece{padding:6px 9px}
+#micro .tight .syntaxPiece span{display:none}
+#micro .tight .syntaxPiece small{font-size:12.5px;margin:0}
+#micro .tight .syntaxParts{margin:8px 0}
+#micro .tight .syntaxExcerpt:not(:empty){display:block;font:500 16px/1.28 var(--serif);color:#f7d7a2;margin-bottom:5px}
+
+#microHead button{padding-inline:6px;transition:none}
+#captions.studying button{transition:none}
+.syntaxSteps{display:flex;gap:5px;flex-wrap:wrap;margin:9px 0}
+#micro .syntaxStep{display:flex;align-items:center;gap:5px;color:#e5e7e9;background:#272e34;box-shadow:inset 0 0 0 1px #394148;padding:6px 8px;max-width:100%}
+#micro .syntaxStep small{color:var(--gold);font-size:11.5px;font-variant-numeric:tabular-nums}
+#micro .syntaxStep:is(:hover,[aria-pressed=true]){background:#334540;box-shadow:inset 0 0 0 1px #81ac9f}
+#micro .goClause{margin-top:6px;color:var(--mint);background:#2b443f}
+@media(max-width:365px){
+  #microHead button{padding-inline:4px}
+}

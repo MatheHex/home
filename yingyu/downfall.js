@@ -58,6 +58,17 @@
     $('amount').removeAttribute('value');
     if(yes)$('movieState').textContent='正在打开…';
   }
+  // Only the public course handles anchors. Imported lessons never create or consume them.
+  let publicPack=null;
+  function visit(){
+    if(!m||pack!==publicPack||opening||pure||dlg.open)return;
+    const match=/^#(de\d{3})(?:\/(passage|(?:part-)?[1-9]\d{0,2}))?$/.exec(location.hash);
+    if(!match)return;
+    const target=m.cues.findIndex(c=>c.id===match[1]);
+    if(target<0)return;
+    jump(target);micro.inspect(match[2]);
+  }
+  addEventListener('hashchange',visit);
   async function start(chapter=null){
     if(request||busy||m)return;
     request=new AbortController();
@@ -74,6 +85,8 @@
       url.searchParams.set('course','downfall');
       if(chapter)url.searchParams.set('chapter',chapter);else url.searchParams.delete('chapter');
       history.replaceState(null,'',url);
+      publicPack=pack;
+      if(opening)film.addEventListener('loadedmetadata',visit,{once:true});else visit();
     }catch(e){
       if(!signal.aborted)say(e.message==='corrupt'?'电影课包不完整，请重新打开。':'未能加载电影课，请检查网络后重试。',5000);
     }finally{
@@ -89,7 +102,7 @@
   document.addEventListener('drop',e=>{
     if(request){e.preventDefault();e.stopImmediatePropagation();$('drop').classList.remove('over')}
   },true);
-  new MutationObserver(update).observe($('library'),{attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(()=>{if(!$('library').hidden)publicPack=null;update()}).observe($('library'),{attributes:true,attributeFilter:['hidden']});
   const params=new URLSearchParams(location.search);
   if(params.get('course')==='downfall'){
     start(params.get('chapter')==='order'?'order':null);
