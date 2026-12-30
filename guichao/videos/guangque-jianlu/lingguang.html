@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#091f24"><title>归潮 · 灵光与留影</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:18px 14px 36px;max-width:650px;background:#091f24;color:#fdf4dd;font:15px/1.65 "PingFang SC","Microsoft YaHei",sans-serif}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}header{font-size:13px;color:#97cfc7;letter-spacing:.08em}
+h1{font:600 30px/1.4 "Songti SC",serif;margin:6px 0 13px}video{width:100%;display:block;max-height:72svh;background:#041517;aspect-ratio:68/91}
+nav{padding:13px 0}button{font:inherit;flex:1;padding:10px 0;color:#bfece3;background:none;border:1px solid #407071;border-radius:5px;cursor:pointer}button[aria-pressed=true]{color:#fae0a3;border-color:#d9b775;background:#373b32}
+a{color:#b1dfd7;text-underline-offset:5px}p{margin:6px auto 12px}footer{font-size:13px;color:#a5c4c1;border-top:1px solid #31505a;padding-top:12px}strong{color:#f2ce8a}
+@media(orientation:landscape) and (max-height:530px){video{max-height:93svh}header,h1{display:none}}
+</style></head><body>
+<header><span>归潮　/　光阙剑录</span><span>苍梧山门　0.7.0</span></header>
+<h1>灵光与留影</h1>
+<video poster="lingguang.jpg" src="lingguang.mp4" controls playsinline muted preload="metadata" aria-label="上方俯视，下方越肩。太极转金，灵光剑引发留影扇斩。"></video>
+<nav><button data-t="0">从头看</button><button data-t="1.7">太极合拢</button><button data-t="3.8">瞬身接剑</button></nav>
+<p>看到太极转金，再按一次挥剑。瞬身后同样能接灵光，<strong>起点的残影会立即斩出一扇剑光。</strong></p>
+<footer>两次普通入境分别录制，按出剑时点对齐。定步采集，三分之一速，无声。<p><a href="lingguang.mp4">直接打开短片</a></p></footer>
+<script>
+const v=document.querySelector('video'),btns=document.querySelectorAll('button')
+for(const b of btns)b.onclick=()=>{v.currentTime=Number(b.dataset.t);v.play().catch(()=>{})}
+v.ontimeupdate=()=>{const index=v.currentTime<1.7?0:v.currentTime<3.8?1:2;btns.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))}
+</script></body></html>
