@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 180 120">
+ <defs>
+  <radialGradient id="sky" cx=".65" cy=".44" r=".63"><stop stop-color="#254d5b"/><stop offset=".62" stop-color="#10263b"/><stop offset="1" stop-color="#081424"/></radialGradient>
+  <radialGradient id="brass"><stop stop-color="#795738"/><stop offset="1" stop-color="#191925"/></radialGradient>
+  <linearGradient id="vein"><stop stop-color="#8cdad0"/><stop offset=".47" stop-color="#ffe7ad"/><stop offset=".8" stop-color="#ecbd72"/><stop offset="1" stop-color="#9ce1dd"/></linearGradient>
+  <g id="sun"><path fill="#143a47" stroke="#9de5da" stroke-width="1.3" d="M0-8A8 8 0 1 1 0 8A8 8 0 0 1 0-8"/><circle r="5.7" stroke="#4a9fa5" fill="none"/><path d="M-4 2.5Q-1 3 1 0T4-3" fill="none" stroke="#c3f9e7" stroke-width="1.2"/></g>
+  <path id="star" d="M0-3 .7-.7 3 0 .7.7 0 3-.7.7-3 0-.7-.7Z"/>
+  <path id="pin" d="M0-41 3-35 0-32 -3-35Z" stroke="#edc98d" fill="#493929"/>
+ </defs>
+ <path d="M0 0H180V120H0Z" fill="url(#sky)"/>
+ <g fill="#f6d99c">
+  <use xlink:href="#star" x="137" y="12"/><use xlink:href="#star" x="154" y="96"/><use xlink:href="#star" x="74" y="39"/><use xlink:href="#star" x="101" y="106"/>
+  <circle cx="161" cy="48" r=".9"/><circle cx="172" cy="103" r="1.2"/><circle cx="91" cy="88" r=".9"/><circle cx="53" cy="111" r="1.1"/><circle cx="62" cy="53" r="1.2"/><circle cx="102" cy="16" r="1.2"/>
+ </g>
+ <g fill="none" stroke="#cead72" stroke-width=".65" opacity=".52" transform="translate(116 60)">
+  <circle r="46"/><circle r="51" stroke-dasharray="1 3"/><circle r="62" stroke-opacity=".72"/>
+  <ellipse rx="72" ry="35" transform="rotate(40)"/><ellipse rx="74" ry="35" transform="rotate(-31)"/>
+  <path d="M0-60V60M-90 0H72M-53-53 53 53M-53 53 53-53"/>
+ </g>
+ <path d="M-2 73C55 73 54 60 116 60S150 28 190 24M0 14C75 14 56 60 116 60S149 81 185 81M0 110C67 110 50 60 116 60" stroke="url(#vein)" stroke-width="1.7" fill="none"/>
+ <use xlink:href="#sun" x="165" y="31"/><use xlink:href="#sun" x="176" y="81"/><use xlink:href="#sun" x="63" y="87"/>
+ <g transform="translate(116 60)">
+  <g stroke="#edc784"><circle r="35" fill="#0e1e2b" stroke-width="1.4"/><circle r="32.4" fill="url(#brass)" stroke-dasharray="1.7 2.1"/><circle r="29" fill="none" stroke-width=".9"/></g>
+  <use xlink:href="#pin"/><use xlink:href="#pin" transform="rotate(90)"/><use xlink:href="#pin" transform="rotate(180)"/><use xlink:href="#pin" transform="rotate(-90)"/>
+  <path d="M12-15C12-20 6-20 4-14C1-6 0 7-4 14C-6 20-12 20-12 15" fill="none" stroke="#ffe6a8" stroke-width="3.6"/>
+  <g fill="#ffe6a8"><circle cx="12" cy="-15" r="2.45"/><circle cx="-12" cy="15" r="2.45"/></g>
+ </g>
+</svg>

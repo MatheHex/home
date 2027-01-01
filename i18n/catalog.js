@@ -1,5 +1,10 @@
 /* Source text is Chinese; record values [English, Spanish]. Preserve source HTML. */
 window.MatheHexCatalog = {
+  "数学的进化": ["The Evolution of Mathematics", "La evolución de las matemáticas"],
+  "沿着问题，追溯数学工具的由来。": [
+    "Trace each tool back to a problem.",
+    "Sigue cada herramienta hasta el problema que la inspiró."
+  ],
   "映语": ["Yingyu", "Yingyu"],
   "逐句听原声，点词学外语。": [
     "Replay a line and tap a word to learn it.",
