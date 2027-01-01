@@ -1,5 +1,7 @@
 /* Source text is Chinese; record values [English, Spanish]. Preserve source HTML. */
 window.MatheHexCatalog = {
+  "科学的历史脚印": ["Footprints in the History of Science", "Huellas en la historia de la ciencia"],
+  "六张图，追踪问题与工具。": ["Six maps of problems and tools.", "Seis mapas de preguntas y herramientas."],
   "数学的进化": ["The Evolution of Mathematics", "La evolución de las matemáticas"],
   "沿着问题，追溯数学工具的由来。": [
     "Trace each tool back to a problem.",
